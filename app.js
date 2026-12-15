@@ -183,7 +183,7 @@ async function restorePendingGenerator() {
   if (!currentUser?.token) return;
   try {
     const result = await api("/pending", { auth: true });
-    if (!result?.pending) return;
+    if (!result?.pending) { if (result?.expired) $("generatorMessage").textContent = "Sesi verifikasi sudah kedaluwarsa. Mulai permintaan magic link baru."; return; }
     const pending = result.pending; generatorStep = 1;
     $("generatorServer").value = pending.serverId; $("generatorEmail").value = pending.email;
     const mailbox = getTempMailboxes().find(item => item.email === pending.email);
