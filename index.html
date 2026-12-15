@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css?v=navfix2">
-  <link rel="stylesheet" href="./tools.css?v=2">
+  <link rel="stylesheet" href="./tools.css?v=3">
 </head>
 <body>
   <div class="grain"></div>
@@ -104,14 +104,20 @@
           <option value="server3">SERVER 03</option>
         </select>
       </label>
-      <label>ACCOUNT EMAIL<input id="generatorEmail" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+      <div class="generator-modes" id="generatorModeTabs"><button type="button" id="modePersonal" class="active">AKUN PRIBADI</button><button type="button" id="modeBulk">AM BULK</button></div>
+      <label id="generatorEmailLabel">ACCOUNT EMAIL<input id="generatorEmail" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+      <section id="generatorBulkPanel" class="generator-bulk hidden">
+      <div class="bulk-current"><span>EMAIL AM BULK AKTIF</span><strong id="generatorBulkEmail">Belum ada email</strong></div>
+      <div class="bulk-actions"><button type="button" class="button button-outline" id="generatorBulkCreate">BUAT EMAIL BARU</button><button type="button" class="button button-dark" id="generatorBulkRefresh" disabled>CEK INBOX ↻</button></div>
+      <div id="generatorBulkInbox" class="generator-bulk-inbox" aria-live="polite">Inbox akan muncul di sini.</div>
+      </section>
       <label id="magicLinkWrap" class="hidden">MAGIC LINK<input id="magicLink" type="url" autocomplete="off" placeholder="Paste the link from your email"></label>
       <button class="button button-red full" id="generatorSubmit" type="submit">SEND MAGIC LINK ↗</button>
       <p id="generatorMessage" class="auth-message" role="status"></p>
     </form>
   </dialog>
   <div id="toast" class="toast" role="status"></div>
-  <script type="module" src="./app.js?v=toolbox1"></script>
-  <script type="module" src="./tools.js?v=2"></script>
+  <script type="module" src="./app.js?v=magicflow1"></script>
+  <script type="module" src="./tools.js?v=3"></script>
 </body>
 </html>
