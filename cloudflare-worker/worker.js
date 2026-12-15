@@ -12,7 +12,12 @@ export default {async fetch(request,env){
  try{
   const path=new URL(request.url).pathname;
   if(path==="/health")return json({ok:true,service:"AM Premium Free API",version:API_VERSION});
-  if(path==="/activity"&&request.method==="GET"){const d=await readDB(env);const activities=(Array.isArray(d.activity_events)?d.activity_events:[]).slice(-12).reverse().map(x=>({label:String(x.label||"AM Premium berhasil dibuat").slice(0,90),created_at:Number(x.created_at)||0}));return json({activities,updated_at:Date.now()});}
+  if(path==="/activity"&&request.method==="GET"){const d=await readDB(env);const posts=(Array.isArray(d.announcements)?d.announcements:[]).filter(x=>x.show_ticker!==false).slice(-8).reverse().map(x=>({label:announcementLabel(x),created_at:Number(x.created_at)||0}));const activities=(Array.isArray(d.activity_events)?d.activity_events:[]).slice(-12).reverse().map(x=>({label:String(x.label||"AM Premium berhasil dibuat").slice(0,120),created_at:Number(x.created_at)||0}));return json({activities:[...posts,...activities].sort((a,b)=>b.created_at-a.created_at).slice(0,12),updated_at:Date.now()});}
+  if(path==="/announcements"&&request.method==="GET"){const username=await authenticate(request,env);if(!username)return json({error:"Unauthorized"},401);const d=await readDB(env);return json({announcements:(Array.isArray(d.announcements)?d.announcements:[]).slice(-50).reverse().map(x=>({...x,can_delete:roleRank(getRole(d.users.find(u=>u.username===username)))===4}))});}
+  if(path==="/admin/users"&&request.method==="GET"){const username=await authenticate(request,env);if(!username)return json({error:"Unauthorized"},401);const d=await readDB(env),actor=getRole(d.users.find(u=>u.username===username));if(roleRank(actor)<2)return json({error:"Akses ditolak."},403);return json({users:d.users.map(u=>({username:u.username,role:getRole(u),total_success:Number(u.total_success)||0,used_today:u.usage_date===jakartaDate()?Number(u.used_today)||0:0})).sort((a,b)=>a.username.localeCompare(b.username))});}
+  if(path==="/admin/role"&&request.method==="POST"){const username=await authenticate(request,env);if(!username)return json({error:"Unauthorized"},401);const b=await request.json(),targetName=cleanUsername(b.username),nextRole=String(b.role||"MEMBER").toUpperCase(),d=await readDB(env),actorUser=d.users.find(u=>u.username===username),actorRank=roleRank(getRole(actorUser));if(!targetName||!["MEMBER","PREMIUM","MODERATOR","ADMIN","DEVELOPER"].includes(nextRole))return json({error:"Data role tidak valid."},400);if(actorRank<1)return json({error:"Akses ditolak."},403);const target=d.users.find(u=>u.username.toLowerCase()===targetName.toLowerCase());if(!target)return json({error:"Pengguna tidak ditemukan."},404);const targetRole=getRole(target),targetRank=roleRank(targetRole),nextRank=roleRank(nextRole);if(target.username.toLowerCase()==="rappsxyz00"&&username.toLowerCase()!=="rappsxyz00")return json({error:"Akun pemilik utama dilindungi."},403);if(target.username.toLowerCase()===username.toLowerCase()&&username.toLowerCase()!=="rappsxyz00")return json({error:"Role akun sendiri tidak dapat diubah."},403);if(actorRank!==4&&(targetRank>=actorRank||nextRank>=actorRank))return json({error:"Lu hanya bisa mengelola role di bawah posisi lu."},403);target.role=nextRole;await writeDB(env,d);return json({ok:true,username:target.username,role:nextRole});}
+  if(path==="/announcements"&&request.method==="POST"){const username=await authenticate(request,env);if(!username)return json({error:"Unauthorized"},401);const d=await readDB(env),actor=d.users.find(u=>u.username===username),role=getRole(actor),rank=roleRank(role);if(rank<3)return json({error:"Hanya ADMIN dan DEVELOPER yang bisa membuat pengumuman."},403);const b=await request.json(),message=String(b.message||"").trim();if(!message||message.length>500)return json({error:"Pengumuman harus 1–500 karakter."},400);d.announcements=Array.isArray(d.announcements)?d.announcements:[];const post={id:crypto.randomUUID(),message,username,role,created_at:Date.now(),show_ticker:b.show_ticker!==false};d.announcements.push(post);if(d.announcements.length>100)d.announcements=d.announcements.slice(-100);await writeDB(env,d);return json({ok:true,announcement:post},201);}
+  if(path.startsWith("/announcements/")&&request.method==="DELETE"){const username=await authenticate(request,env);if(!username)return json({error:"Unauthorized"},401);const d=await readDB(env),actor=d.users.find(u=>u.username===username);if(roleRank(getRole(actor))!==4)return json({error:"Hanya DEVELOPER yang bisa menghapus pengumuman."},403);const id=path.split("/").pop();d.announcements=(Array.isArray(d.announcements)?d.announcements:[]).filter(x=>x.id!==id);await writeDB(env,d);return json({ok:true});}
   if(path==="/stats"&&request.method==="GET"){const d=await readDB(env),today=jakartaDate(),all=[...d.users,...(d.telegram_users||[])];return json({total_users:all.length,total_success:all.reduce((n,u)=>n+(Number(u.total_success)||0),0),used_today:all.reduce((n,u)=>n+(u.usage_date===today?(Number(u.used_today)||0):0),0),date:today,updated_at:Date.now()});}
   if(path==="/telegram/generate"&&request.method==="POST"){
    const auth=(request.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");
@@ -76,7 +81,7 @@ export default {async fetch(request,env){
   if(path==="/me"&&request.method==="GET"){
    const u=await authenticate(request,env);if(!u)return json({error:"Unauthorized"},401);
    const d=await readDB(env),x=d.users.find(x=>x.username===u);if(!x)return json({error:"Account not found"},404);
-   const isAdmin=u.toLowerCase()==="rappsxyz00";return json({username:u,total_success:Number(x.total_success)||0,used_today:x.usage_date===jakartaDate()?Number(x.used_today)||0:0,daily_limit:isAdmin?null:dailyLimit(env),unlimited:isAdmin,role:isAdmin?"DEVELOPER":"USER",verified:isAdmin});
+   const role=getRole(x),unlimited=roleRank(role)>=1;return json({username:u,total_success:Number(x.total_success)||0,used_today:x.usage_date===jakartaDate()?Number(x.used_today)||0:0,daily_limit:unlimited?null:dailyLimit(env),unlimited,role,verified:role!=="MEMBER"});
   }
   if(path==="/generate"&&request.method==="POST"){
    const username=await authenticate(request,env);if(!username)return json({error:"Unauthorized"},401);
@@ -86,13 +91,13 @@ export default {async fetch(request,env){
    if(action==="send-link"){
     const email=String(b.email||"").trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)return json({error:"Format email tidak valid."},400);
     if(user.usage_date!==jakartaDate()){user.usage_date=jakartaDate();user.used_today=0;}
-    const isAdmin=username.toLowerCase()==="rappsxyz00",limit=dailyLimit(env),used=Number(user.used_today)||0;if(!isAdmin&&used>=limit){await writeDB(env,d);return json({error:"Kuota harian sudah habis. Coba lagi setelah reset harian.",used_today:used,daily_limit:limit},429);}
-    const cooldown=60000-(Date.now()-(Number(user.last_request_at)||0));if(!isAdmin&&cooldown>0)return json({error:"Tunggu "+Math.ceil(cooldown/1000)+" detik sebelum meminta link baru."},429);
+    const unlimited=roleRank(getRole(user))>=1,limit=dailyLimit(env),used=Number(user.used_today)||0;if(!unlimited&&used>=limit){await writeDB(env,d);return json({error:"Kuota harian sudah habis. Coba lagi setelah reset harian.",used_today:used,daily_limit:limit},429);}
+    const cooldown=60000-(Date.now()-(Number(user.last_request_at)||0));if(!unlimited&&cooldown>0)return json({error:"Tunggu "+Math.ceil(cooldown/1000)+" detik sebelum meminta link baru."},429);
     const result=await providerRequest(serverId,"send",{email},server.ts);
     if(serverId==="server3"&&result.data?.status==="premium")return json({ok:true,already_premium:true,message:"Akun ini sudah berstatus premium."});
     if(serverId!=="server3"&&result.data?.success!==true)return json({error:String(result.data?.message||result.data?.error||"Layanan menolak permintaan.").slice(0,300)},502);
-    if(!isAdmin)user.used_today=used+1;user.usage_date=jakartaDate();user.last_request_at=Date.now();user.pending={email,serverId,created_at:Date.now()};
-    await writeDB(env,d);return json({ok:true,message:"Magic link diminta. Periksa email milik lu.",used_today:user.used_today,daily_limit:isAdmin?null:limit,unlimited:isAdmin});
+    if(!unlimited)user.used_today=used+1;user.usage_date=jakartaDate();user.last_request_at=Date.now();user.pending={email,serverId,created_at:Date.now()};
+    await writeDB(env,d);return json({ok:true,message:"Magic link diminta. Periksa email milik lu.",used_today:user.used_today,daily_limit:unlimited?null:limit,unlimited});
    }
    if(action==="verify-link"){
     const email=String(b.email||"").trim(),link=String(b.magicLink||"").trim(),pending=user.pending;
@@ -112,6 +117,9 @@ export default {async fetch(request,env){
   return json({error:"Not found"},404);
  }catch(e){console.error("[AM API ERROR]",{url:new URL(request.url).pathname,message:String(e?.message||e),stack:e?.stack||null});return json({error:"Internal server error"},500);}
 }};
+function getRole(user){if(!user)return "MEMBER";if(String(user.username||"").toLowerCase()==="rappsxyz00")return "DEVELOPER";const role=String(user.role||"MEMBER").toUpperCase();return ["MEMBER","PREMIUM","MODERATOR","ADMIN","DEVELOPER"].includes(role)?role:"MEMBER";}
+function roleRank(role){return ({MEMBER:0,PREMIUM:1,MODERATOR:2,ADMIN:3,DEVELOPER:4})[role]??0;}
+function announcementLabel(x){const role=String(x.role||"MEMBER").toUpperCase(),message=String(x.message||"").slice(0,500);return role==="DEVELOPER"?"[ PENGUMUMAN RESMI ] "+message+" [ DEVELOPER ]":"[ "+role+" ] "+message;}
 function addActivityEvent(d,event){d.activity_events=Array.isArray(d.activity_events)?d.activity_events:[];d.activity_events.push({label:event.label,source:event.source,created_at:Date.now()});if(d.activity_events.length>40)d.activity_events=d.activity_events.slice(-40);}
 function cleanUsername(v){v=String(v||"").trim();return /^[a-zA-Z0-9_]{3,24}$/.test(v)?v:null;}
 function dailyLimit(e){const n=Number(e.DAILY_LIMIT||10);return Number.isInteger(n)&&n>0?n:10;}
