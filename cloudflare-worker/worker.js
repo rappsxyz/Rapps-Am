@@ -12,7 +12,8 @@ export default {async fetch(request,env){
  try{
   const path=new URL(request.url).pathname;
   if(path==="/health")return json({ok:true,service:"AM Premium Free API",version:API_VERSION});
-  if(path==="/activity"&&request.method==="GET"){const d=await readDB(env);const activities=(Array.isArray(d.activity_events)?d.activity_events:[]).slice(-12).reverse().map(x=>({label:String(x.label||"AM Premium berhasil dibuat").slice(0,90),created_at:Number(x.created_at)||0}));return json({activities,updated_at:Date.now()});}\n  if(path==="/stats"&&request.method==="GET"){const d=await readDB(env),today=jakartaDate(),all=[...d.users,...(d.telegram_users||[])];return json({total_users:all.length,total_success:all.reduce((n,u)=>n+(Number(u.total_success)||0),0),used_today:all.reduce((n,u)=>n+(u.usage_date===today?(Number(u.used_today)||0):0),0),date:today,updated_at:Date.now()});}
+  if(path==="/activity"&&request.method==="GET"){const d=await readDB(env);const activities=(Array.isArray(d.activity_events)?d.activity_events:[]).slice(-12).reverse().map(x=>({label:String(x.label||"AM Premium berhasil dibuat").slice(0,90),created_at:Number(x.created_at)||0}));return json({activities,updated_at:Date.now()});}
+  if(path==="/stats"&&request.method==="GET"){const d=await readDB(env),today=jakartaDate(),all=[...d.users,...(d.telegram_users||[])];return json({total_users:all.length,total_success:all.reduce((n,u)=>n+(Number(u.total_success)||0),0),used_today:all.reduce((n,u)=>n+(u.usage_date===today?(Number(u.used_today)||0):0),0),date:today,updated_at:Date.now()});}
   if(path==="/telegram/generate"&&request.method==="POST"){
    const auth=(request.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");
    if(!env.TELEGRAM_BOT_TOKEN||auth!==env.TELEGRAM_BOT_TOKEN)return json({error:"Unauthorized"},401);
