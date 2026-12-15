@@ -52,6 +52,7 @@ function setSignedIn(user, persist = true) {
   $("signOut").classList.toggle("hidden", !user);
   $("accountAction").textContent = user ? "ACCOUNT CONNECTED ✓" : "SIGN IN TO CONTINUE ↗";
   $("profileName").textContent = user ? user.username.toUpperCase() : "GUEST PLAYER";
+  const roleEl = $("profileRole"); if (roleEl) roleEl.innerHTML = "";
   $("profileEmail").textContent = user ? "GITHUB JSON ACCOUNT" : "Sign in to load your profile";
   $("avatar").textContent = user ? user.username.slice(0, 1).toUpperCase() : "?";
   if (user) loadDashboard();
@@ -93,12 +94,14 @@ async function loadDashboard() {
   try {
     const me = await api("/me", { auth: true });
     $("profileName").textContent = me.username.toUpperCase();
-    $("planValue").textContent = "FREE";
+    const roleEl = $("profileRole"); if (roleEl) roleEl.innerHTML = me.role === "DEVELOPER" && me.verified ? '<span class="role-badge">DEVELOPER</span><span class="verified-badge" title="Verified developer"><i data-lucide="badge-check"></i></span>' : '<span class="role-badge role-user">USER</span>';
+    if (window.lucide) window.lucide.createIcons();
+    $("planValue").textContent = me.unlimited ? "DEVELOPER · UNLIMITED" : "FREE";
     $("telegramValue").textContent = "WEB ACCOUNT";
-    $("quotaUsed").textContent = me.used_today ?? 0;
-    $("quotaLimit").textContent = me.daily_limit ?? 10;
+    $("quotaUsed").textContent = me.unlimited ? "∞" : (me.used_today ?? 0);
+    $("quotaLimit").textContent = me.unlimited ? "∞" : (me.daily_limit ?? 10);
     const limit = Number(me.daily_limit || 10);
-    $("quotaBar").style.width = Math.min(100, (Number(me.used_today || 0) / limit) * 100) + "%";
+    $("quotaBar").style.width = me.unlimited ? "100%" : Math.min(100, (Number(me.used_today || 0) / limit) * 100) + "%";
     $("quotaReset").textContent = "RESETS DAILY · ASIA/JAKARTA";
     $("notificationList").innerHTML = '<p class="empty-state">Platform notifications will appear here.</p>';
     $("jobList").innerHTML = '<p class="empty-state">Your processing history will appear here.</p>';
