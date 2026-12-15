@@ -136,3 +136,65 @@ main{width:100%;min-width:0}
 @keyframes announcementMarquee{from{transform:translateX(0)}to{transform:translateX(-100%)}}
 .announcement-popup-note{display:block;margin-top:10px;text-align:center;color:var(--muted);font:8px var(--mono);letter-spacing:1px}
 @media(max-width:600px){.announcement-popup{right:14px;bottom:14px;width:calc(100vw - 28px);padding:15px;box-shadow:5px 5px 0 var(--red)}}
+
+
+/* ANNOUNCEMENT POPUP: TOP POSITION + MESSAGE-FIRST HIERARCHY */
+.announcement-popup{
+  top:120px;
+  bottom:auto;
+  right:18px;
+  width:min(370px,calc(100vw - 28px));
+  padding:12px;
+  box-shadow:5px 5px 0 var(--red);
+}
+.announcement-popup-head{
+  gap:8px;
+  margin-bottom:6px;
+  font-size:9px;
+  letter-spacing:.7px;
+}
+.announcement-popup-badge{
+  margin-left:5px;
+  padding:2px 4px;
+  font-size:7px;
+}
+.announcement-popup-close{
+  width:22px;
+  height:22px;
+  font-size:16px;
+}
+.announcement-popup-marquee{
+  padding:10px 0;
+  margin-bottom:8px;
+}
+.announcement-popup-track{
+  font-size:16px;
+  font-weight:800;
+  line-height:1.45;
+}
+.announcement-popup .announcement-read-button,
+.announcement-popup .button{
+  width:auto;
+  min-height:0;
+  margin:0;
+  padding:7px 9px;
+  font-size:8px;
+}
+.announcement-popup-note{
+  margin-top:6px;
+  font-size:7px;
+  letter-spacing:.6px;
+}
+@media(max-width:600px){
+  .announcement-popup{
+    top:116px;
+    bottom:auto;
+    right:10px;
+    width:calc(100vw - 20px);
+    padding:10px;
+    box-shadow:4px 4px 0 var(--red);
+  }
+  .announcement-popup-head{margin-bottom:5px}
+  .announcement-popup-marquee{padding:9px 0;margin-bottom:7px}
+  .announcement-popup-track{font-size:15px}
+}
