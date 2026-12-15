@@ -86,9 +86,10 @@ main{width:100%;min-width:0}
 .activity-live.is-idle{color:#26834e}.activity-live.is-idle i{background:#22c55e;animation:activityPulse 1.7s ease-out infinite;box-shadow:0 0 0 0 #22c55e66}
 @keyframes activityPulse{0%{box-shadow:0 0 0 0 #22c55e66;transform:scale(.92)}70%{box-shadow:0 0 0 8px #22c55e00;transform:scale(1)}100%{box-shadow:0 0 0 0 #22c55e00;transform:scale(.92)}}
 .activity-window{min-width:0;flex:1;overflow:hidden;white-space:nowrap}
-.activity-message{display:block;width:max-content;max-width:none;font:700 11px var(--mono);letter-spacing:.4px;color:var(--ink)}
-.activity-message.is-moving{max-width:none;padding-left:0;will-change:transform;animation:activityTravel 22s linear infinite}
-@keyframes activityTravel{from{transform:translateX(100vw)}to{transform:translateX(-100%)}}
+.activity-message{display:flex;align-items:center;width:max-content;max-width:none;font:700 11px var(--mono);letter-spacing:.4px;color:var(--ink);transform:translateX(0)}
+.activity-copy{display:block;flex:0 0 auto;padding-right:3.5rem;white-space:nowrap}
+.activity-message.is-moving{max-width:none;padding-left:0;will-change:transform;animation:activityTravel 28s linear infinite}
+@keyframes activityTravel{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .activity-message:hover{animation-play-state:paused}
 [data-lucide],.drawer-link svg{width:17px;height:17px;stroke-width:2;vertical-align:middle;flex:0 0 auto}
 .menu-toggle svg{width:20px;height:20px}.icon-btn svg{width:18px;height:18px}.top-actions .button svg{width:14px;height:14px}
