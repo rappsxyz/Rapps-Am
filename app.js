@@ -68,11 +68,22 @@ function setSignedIn(user, persist = true) {
 }
 
 async function loadStats() {
+  const setNumber = (id, value) => {
+    const element = $(id);
+    if (element) element.textContent = Number(value || 0).toLocaleString("id-ID");
+  };
   try {
     const stats = await api("/stats");
-    $("totalUsers").textContent = Number(stats.total_users || 0).toLocaleString("id-ID");
+    setNumber("totalUsers", stats.total_users);
+    setNumber("totalAmCreations", stats.total_success);
+    setNumber("todayAmUsage", stats.used_today);
+    const updated = $("statsUpdatedAt");
+    if (updated) updated.textContent = "UPDATED " + new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
   } catch (error) {
-    $("totalUsers").textContent = "—";
+    ["totalUsers", "totalAmCreations", "todayAmUsage"].forEach(id => {
+      const element = $(id);
+      if (element) element.textContent = "—";
+    });
     console.error("Stats:", error);
   }
 }
@@ -366,6 +377,9 @@ async function restoreSession() {
 }
 restoreSession();
 loadStats();
+setInterval(() => { if (!document.hidden) loadStats(); }, 10000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) loadStats(); });
+window.addEventListener("focus", loadStats);
 
 // Drawer navigation and independent page views.
 (function setupPageNavigation(){
@@ -406,7 +420,21 @@ loadStats();
   const grid = document.createElement("div"); grid.className="workspace-grid";
   if(accountCard) grid.append(accountCard);
   if(quotaCard) grid.append(quotaCard);
-  home.append(grid);
+  const statsPanel = document.createElement("section");
+  statsPanel.className = "global-stats";
+  statsPanel.setAttribute("aria-label", "Statistik global AM");
+  statsPanel.innerHTML = `
+    <div class="global-stats-head">
+      <div><div class="eyebrow">GLOBAL ACTIVITY / ALL USERS</div><h2>LIVE <span>STATISTICS.</span></h2></div>
+      <div class="stats-live"><i></i> REALTIME · AUTO REFRESH</div>
+    </div>
+    <div class="global-stats-grid">
+      <article class="global-stat"><span>01 / TOTAL PENGGUNA</span><strong id="totalUsers">—</strong><small>WEB + TELEGRAM</small></article>
+      <article class="global-stat"><span>02 / TOTAL PEMBUATAN AM</span><strong id="totalAmCreations">—</strong><small>BERHASIL · ALL TIME</small></article>
+      <article class="global-stat"><span>03 / TERPAKAI HARI INI</span><strong id="todayAmUsage">—</strong><small>RESET SETIAP HARI · WIB</small></article>
+    </div>
+    <div class="stats-updated" id="statsUpdatedAt">MENUNGGU DATA…</div>`;
+  home.append(statsPanel, grid);
   if(serviceMain) services.append(serviceMain);
   if(historyCard) history.append(historyCard);
   if(inboxCard) inbox.append(inboxCard);
