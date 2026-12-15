@@ -37,3 +37,25 @@
 .tool-download-link[data-kind="audio"]{background:var(--red);color:#fff}
 .tool-empty{font-size:11px;line-height:1.6;color:var(--muted)}
 @media(max-width:760px){.toolbox-intro{align-items:flex-start;flex-direction:column}.tools-grid{grid-template-columns:1fr}.tiktok-panel{grid-column:auto}.tool-panel{padding:17px}.tool-panel>p{min-height:0}.tt-download-results{grid-template-columns:1fr}.tool-download-link{width:100%}}
+
+/* AM Premium personal / AM Bulk flow */
+.generator-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
+.generator-modes button{min-height:42px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:10px var(--mono);letter-spacing:.6px}
+.generator-modes button.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.generator-bulk{padding:13px;border:1px solid var(--line);background:var(--paper);margin:12px 0}
+.bulk-current{display:grid;gap:7px}
+.bulk-current span{font:9px var(--mono);color:var(--muted);letter-spacing:.7px}
+.bulk-current strong{font:700 13px var(--mono);overflow-wrap:anywhere}
+.bulk-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.bulk-actions button{flex:1;min-width:120px;font-size:9px}
+.generator-bulk-inbox{display:grid;gap:9px;max-height:270px;overflow:auto;font-size:11px;line-height:1.6;color:var(--muted)}
+.generator-mail-item{display:grid;gap:7px;padding:11px;border:1px solid var(--line);background:var(--card);overflow-wrap:anywhere}
+.generator-mail-item strong{font-size:11px;color:var(--ink)}
+.generator-mail-item small{font:9px var(--mono);color:var(--muted)}
+.generator-mail-item p{margin:0;font-size:10px}
+.generator-link-actions{display:flex;gap:7px;flex-wrap:wrap}
+.generator-link-actions button{flex:1;min-width:110px;font-size:9px;padding:9px}
+.generator-original-link{font:9px var(--mono);color:var(--red);text-decoration:underline}
+.temp-link-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.temp-link-actions a,.temp-link-actions button{flex:1;min-width:120px;font-size:9px;text-align:center}
+@media(max-width:480px){.generator-modes button{font-size:9px}.bulk-actions{flex-direction:column}.bulk-actions button{width:100%}.generator-link-actions{flex-direction:column}}
