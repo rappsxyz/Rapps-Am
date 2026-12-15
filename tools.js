@@ -1,182 +1,55 @@
-// RAPPSXYZ Toolbox — independent browser integrations using public APIs.
-const $tool = (id) => document.getElementById(id);
-const toolbox = document.getElementById("page-tools");
-if (toolbox) {
-  toolbox.insertAdjacentHTML("beforeend", `
-    <div class="toolbox-intro">
-      <p>Utilitas tambahan yang terhubung ke layanan API publik. Setiap layanan dapat mengalami batas permintaan atau gangguan dari penyedianya.</p>
-      <span>RAPPSXYZ / PUBLIC API COLLECTION</span>
-    </div>
-    <div class="tools-grid">
-      <article class="tool-panel">
-        <div class="tool-kicker">TOOL / 001 · EXCHANGE RATE</div>
-        <h2>Currency <span>Converter.</span></h2>
-        <p>Konversi nilai mata uang berdasarkan kurs referensi terbaru yang tersedia.</p>
-        <form id="fxForm" class="tool-form">
-          <label>JUMLAH<input id="fxAmount" type="number" min="0.000001" step="any" value="1" required></label>
-          <div class="tool-fields">
-            <label>DARI<select id="fxFrom"></select></label>
-            <label>KE<select id="fxTo"></select></label>
-          </div>
-          <button class="button button-red full" type="submit" id="fxSubmit">CONVERT ↗</button>
-        </form>
-        <div class="tool-result" id="fxResult" aria-live="polite">Masukkan jumlah untuk memulai konversi.</div>
-        <small class="tool-attribution">Rates by <a href="https://www.exchangerate-api.com/" target="_blank" rel="noreferrer">ExchangeRate-API</a>. Data open access diperbarui berkala; bukan kurs transaksi bank.</small>
-      </article>
+// RAPPSXYZ Toolbox: AM Finder, AM Bulk, TikTok Downloader.
+const $t = id => document.getElementById(id);
+const page = $t("page-tools");
+if (page) {
+page.insertAdjacentHTML("beforeend", \`
+<div class="toolbox-intro"><p>Tiga utilitas utama RAPPSXYZ dalam satu workspace. Gunakan hanya untuk konten dan akun yang memang boleh kamu akses.</p><span>RAPPSXYZ / AM TOOLBOX</span></div>
+<div class="tools-grid">
+<article class="tool-panel"><div class="tool-kicker">TOOL / 001 · PRESET SEARCH</div><h2>AM <span>Finder.</span></h2><p>Tempel link video TikTok untuk mencari tautan preset Alight Motion yang dibagikan.</p><form id="amFindForm" class="tool-form"><label>LINK VIDEO TIKTOK<input id="amFindUrl" type="url" placeholder="https://www.tiktok.com/@user/video/..." required></label><button class="button button-red full" id="amFindSubmit">CARI PRESET ↗</button></form><div class="tool-result" id="amFindStatus" aria-live="polite">Masukkan link TikTok untuk mulai mencari.</div><div class="amfind-results" id="amFindResults"></div><small class="tool-attribution">Hasil bergantung pada ketersediaan API dan tautan preset publik.</small></article>
+<article class="tool-panel"><div class="tool-kicker">TOOL / 002 · TEMPORARY MAIL</div><h2>AM <span>Bulk.</span></h2><p>Buat alamat email sementara, periksa pesan masuk, dan baca isi pesan.</p><button class="button button-red full" id="tempCreate">BUAT EMAIL BARU ↗</button><div class="temp-mailbox"><span class="temp-label">EMAIL AKTIF</span><div class="temp-address" id="tempAddress">Belum ada email</div><div class="temp-meta" id="tempExpiry">Buat email untuk memulai.</div><div class="temp-controls"><button class="button button-outline" id="tempCopy" disabled>SALIN</button><button class="button button-dark" id="tempRefresh" disabled>CEK INBOX ↻</button></div></div><div class="tool-result temp-inbox" id="tempInbox" aria-live="polite">Inbox akan tampil di sini.</div><div class="temp-read" id="tempRead"></div><small class="tool-attribution">Jangan gunakan email sementara untuk akun penting, data pribadi, atau pemulihan akun.</small></article>
+<article class="tool-panel tiktok-panel"><div class="tool-kicker">TOOL / 003 · VIDEO & AUDIO</div><h2>TikTok <span>Downloader.</span></h2><p>Ambil pilihan video atau audio MP3 dari tautan TikTok publik. Pastikan kamu memiliki hak untuk menggunakan kontennya.</p><form id="ttDownloadForm" class="tool-form"><label>LINK VIDEO TIKTOK<input id="ttDownloadUrl" type="url" placeholder="https://vt.tiktok.com/..." required></label><button class="button button-red full" id="ttDownloadSubmit">PROSES LINK ↗</button></form><div class="tool-result" id="ttDownloadStatus" aria-live="polite">Tempel link TikTok untuk melihat pilihan unduhan.</div><div class="tt-download-results" id="ttDownloadResults"></div><small class="tool-attribution">Ketersediaan media mengikuti respons penyedia API.</small></article>
+</div>\`);
+const json = async (url, options={}, timeout=30000) => {
+ const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),timeout);
+ try { const response=await fetch(url,{...options,signal:controller.signal,headers:{Accept:"application/json",...(options.headers||{})}}); const raw=await response.text(); let data; try{data=JSON.parse(raw)}catch{data=raw} if(!response.ok)throw new Error(data?.message||data?.error||"HTTP "+response.status); return data; }
+ finally{clearTimeout(timer)}
+};
+const busy=(button,on,label)=>{if(on){button.dataset.old=button.textContent;button.disabled=true;button.textContent=label||"MEMPROSES…"}else{button.disabled=false;if(button.dataset.old)button.textContent=button.dataset.old;delete button.dataset.old}};
+const err=(el,e)=>el.textContent=e?.name==="AbortError"?"Waktu permintaan habis. Coba lagi.":(e?.message||"Layanan sedang tidak tersedia.") ;
+const validTikTok=value=>{try{const u=new URL(value);return /^https?:$/.test(u.protocol)&&/(^|\.)tiktok\.com$/i.test(u.hostname)}catch{return false}};
+const allowedPreset=value=>{try{const u=new URL(value);return /^https?:$/.test(u.protocol)&&/(^|\.)((alightcreative\.com)|(alight\.link)|(alightmotion\.com)|(drive\.google\.com)|(docs\.google\.com)|(mediafire\.com)|(mega\.nz)|(dropbox\.com)|(gofile\.io)|(terabox\.com)|(sfile\.mobi))$/i.test(u.hostname)}catch{return false}};
 
-      <article class="tool-panel quran-panel">
-        <div class="tool-kicker">TOOL / 002 · QURAN READER</div>
-        <h2>Al-Qur’an <span>Reader.</span></h2>
-        <p>Pilih surah untuk membaca teks Arab dan terjemahan Bahasa Indonesia.</p>
-        <form id="quranForm" class="tool-form">
-          <label>PILIH SURAH<select id="surahSelect" required><option value="">Memuat daftar surah…</option></select></label>
-          <button class="button button-dark full" type="submit" id="quranSubmit">BUKA SURAH ↗</button>
-        </form>
-        <div class="tool-result quran-result" id="quranResult" aria-live="polite">Pilih surah untuk mulai membaca.</div>
-        <button class="button button-outline full hidden" id="quranMore" type="button">TAMPILKAN AYAT BERIKUTNYA</button>
-        <small class="tool-attribution">Sumber teks: <a href="https://alquran.cloud/" target="_blank" rel="noreferrer">AlQuran Cloud API</a>.</small>
-      </article>
+// AM FINDER: two public lookup sources, merge and deduplicate links.
+$t("amFindForm").addEventListener("submit",async e=>{
+ e.preventDefault();const url=$t("amFindUrl").value.trim(),status=$t("amFindStatus"),out=$t("amFindResults"),btn=$t("amFindSubmit");
+ if(!validTikTok(url)){status.textContent="Masukkan URL TikTok yang valid.";return}
+ busy(btn,true,"MENCARI PRESET…");status.textContent="Menghubungi sumber pencarian preset…";out.replaceChildren();
+ const engines=[
+ async()=>{const d=await json("https://apiii-xrina.my.id/search/amfinder?url="+encodeURIComponent(url),{},35000);if(d?.status!==true||!d.data)throw new Error(d?.message||"Rin API tidak menemukan preset.");const v=d.data.video||{},s=v.stats||{};return{source:"Rin API",title:v.title||"",author:d.data.author||"",links:(d.data.presetLinks||[]).map(x=>({label:x.title||x.type||"Preset Alight Motion",url:x.url})).filter(x=>allowedPreset(x.url))}},
+ async()=>{const d=await json("https://preset-finder.izzcs.my.id/?cari="+encodeURIComponent(url),{headers:{Accept:"application/json, text/html;q=0.9, */*;q=0.8"}},45000);const raw=typeof d==="string"?d:JSON.stringify(d);let parsed=d;if(typeof d==="string"){try{parsed=JSON.parse(d)}catch{parsed=null}}const strings=[];const walk=(v,n=0)=>{if(n>8||v==null)return;if(typeof v==="string")strings.push(v);else if(Array.isArray(v))v.forEach(x=>walk(x,n+1));else if(typeof v==="object")Object.values(v).forEach(x=>walk(x,n+1))};walk(parsed||raw.replace(/&amp;/g,"&"));const found=new Set();strings.forEach(v=>(v.match(/https?:\/\/[^\s"'<>\\)]+/g)||[]).forEach(x=>found.add(x.replace(/[.,;]+$/,""))));const links=[...found].filter(allowedPreset).map(x=>({label:/alightcreative\.com|alight\.link|alightmotion\.com/i.test(new URL(x).hostname)?"Preset Alight Motion":"File preset / XML",url:x}));if(!links.length)throw new Error("Preset Finder tidak menemukan tautan preset.");const field=(...keys)=>{for(const scope of [parsed,parsed?.data,parsed?.result])if(scope&&typeof scope==="object")for(const k of keys)if(typeof scope[k]==="string"&&scope[k].trim())return scope[k].trim();return""};return{source:"Preset Finder",title:field("title","judul","caption","desc"),author:field("author","creator","username","nickname"),links}}
+ ];
+ try{
+  const settled=await Promise.allSettled(engines.map(fn=>fn())),good=settled.filter(x=>x.status==="fulfilled").map(x=>x.value),unique=new Map();
+  good.flatMap(x=>x.links).forEach(x=>{const k=x.url.replace(/#.*$/,"").replace(/\/+$/,"").toLowerCase();if(!unique.has(k))unique.set(k,x)});
+  const links=[...unique.values()];if(!links.length)throw settled.find(x=>x.status==="rejected")?.reason||new Error("Preset belum ditemukan.");
+  const meta=[good.find(x=>x.title)?.title,good.find(x=>x.author)?.author?"Creator: "+good.find(x=>x.author).author:""].filter(Boolean).join(" · ");
+  status.textContent="Ditemukan "+links.length+" tautan · Sumber: "+good.map(x=>x.source).join(" + ");
+  if(meta){const p=document.createElement("p");p.className="amfind-meta";p.textContent=meta;out.append(p)}
+  links.forEach((x,i)=>{const card=document.createElement("div");card.className="amfind-link";const name=document.createElement("strong");name.textContent=(i+1)+". "+x.label;const link=document.createElement("span");link.textContent=x.url;const a=document.createElement("a");a.href=x.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="BUKA PRESET ↗";card.append(name,link,a);out.append(card)});
+ }catch(e){err(status,e)}finally{busy(btn,false)}
+});
 
-      <article class="tool-panel nasa-panel">
-        <div class="tool-kicker">TOOL / 003 · NASA IMAGE LIBRARY</div>
-        <h2>Space <span>Explorer.</span></h2>
-        <p>Cari koleksi foto antariksa dari NASA Image and Video Library.</p>
-        <form id="nasaForm" class="tool-form nasa-search">
-          <label>KATA KUNCI<input id="nasaQuery" type="search" maxlength="100" placeholder="Contoh: nebula, moon, mars" required></label>
-          <button class="button button-red" type="submit" id="nasaSubmit">SEARCH ↗</button>
-        </form>
-        <div class="nasa-results" id="nasaResults" aria-live="polite"><p class="tool-empty">Masukkan kata kunci untuk mencari koleksi NASA.</p></div>
-        <small class="tool-attribution">Images and metadata: <a href="https://images.nasa.gov/" target="_blank" rel="noreferrer">NASA Image and Video Library</a>. Hak penggunaan tiap aset mengikuti keterangan sumbernya.</small>
-      </article>
-    </div>
-  `);
+// AM BULK: Tempail mailbox token is kept in this browser profile.
+const STORE="rappsxyz_am_bulk_mailboxes_v1";
+const getMails=()=>{try{const x=JSON.parse(localStorage.getItem(STORE)||"[]");return Array.isArray(x)?x:[]}catch{return[]}};
+let mailbox=getMails()[0]||null;
+const renderMail=()=>{$t("tempAddress").textContent=mailbox?.email||"Belum ada email";$t("tempExpiry").textContent=mailbox?.deletedIn?"Masa aktif hingga: "+mailbox.deletedIn:"Buat email untuk memulai.";$t("tempRefresh").disabled=!mailbox?.token;$t("tempCopy").disabled=!mailbox?.email};
+renderMail();
+$t("tempCreate").addEventListener("click",async()=>{const b=$t("tempCreate"),box=$t("tempInbox");busy(b,true,"MEMBUAT EMAIL…");box.textContent="Meminta alamat email sementara…";$t("tempRead").replaceChildren();try{const d=await json("https://tempail.top/api/email/create/ApiTempail",{method:"POST",headers:{"Content-Type":"application/json"},body:"null"},25000);if(d?.status!=="success"||!d.data?.email||!d.data?.email_token)throw new Error(d?.message||"Penyedia tidak mengembalikan email.");mailbox={email:d.data.email,token:d.data.email_token,deletedIn:d.data.deleted_in,createdAt:Date.now()};const all=getMails().filter(x=>x.email!==mailbox.email);all.unshift(mailbox);localStorage.setItem(STORE,JSON.stringify(all.slice(0,5)));renderMail();box.textContent="Email berhasil dibuat. Tekan CEK INBOX untuk memeriksa pesan."}catch(e){err(box,e)}finally{busy(b,false)}});
+$t("tempCopy").addEventListener("click",async()=>{if(!mailbox?.email)return;try{await navigator.clipboard.writeText(mailbox.email);$t("tempCopy").textContent="TERSALIN ✓";setTimeout(()=>$t("tempCopy").textContent="SALIN",1500)}catch{$t("tempInbox").textContent="Clipboard tidak tersedia. Pilih alamat lalu salin manual."}});
+async function readTemp(id){const box=$t("tempRead");box.textContent="Memuat isi pesan…";try{const d=await json("https://tempail.top/api/message/"+encodeURIComponent(id)+"/ApiTempail",{},20000);if(d?.status!=="success"||!d.data?.[0])throw new Error(d?.message||"Pesan tidak tersedia.");const m=d.data[0];box.replaceChildren();const title=document.createElement("strong");title.textContent=m.subject||"(Tanpa subjek)";const sender=document.createElement("small");sender.textContent="Dari: "+(m.from_email||m.from||"-")+" · "+(m.receivedAt||"");const body=document.createElement("pre");body.className="temp-message-body";body.textContent=String(m.content||"").replace(/<br\s*\/?>/gi,"\n").replace(/<\/p\s*>/gi,"\n").replace(/<[^>]*>/g," ").trim()||"(Pesan kosong)";box.append(title,sender,body)}catch(e){err(box,e)}}
+$t("tempRefresh").addEventListener("click",async()=>{if(!mailbox?.token)return;const b=$t("tempRefresh"),box=$t("tempInbox");busy(b,true,"MEMERIKSA…");box.textContent="Memuat inbox…";$t("tempRead").replaceChildren();try{const d=await json("https://tempail.top/api/messages/"+encodeURIComponent(mailbox.token)+"/ApiTempail",{},20000);if(d?.status!=="success")throw new Error(d?.message||"Gagal mengambil inbox.");const messages=d.data?.messages||[];box.replaceChildren();const h=document.createElement("p");h.className="temp-inbox-heading";h.textContent="INBOX · "+(d.data.mailbox||mailbox.email)+" · "+messages.length+" pesan";box.append(h);if(!messages.length){const p=document.createElement("p");p.className="tool-empty";p.textContent="Belum ada pesan masuk.";box.append(p)}messages.forEach(m=>{const row=document.createElement("div");row.className="temp-message";const subject=document.createElement("strong");subject.textContent=m.subject||"(Tanpa subjek)";const from=document.createElement("small");from.textContent=m.from_email||m.from||"Pengirim tidak diketahui";const btn=document.createElement("button");btn.type="button";btn.className="button button-outline";btn.textContent="BACA PESAN";btn.addEventListener("click",()=>readTemp(m.id));row.append(subject,from,btn);box.append(row)})}catch(e){err(box,e)}finally{busy(b,false)}});
 
-  const apiJson = async (url) => {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 12000);
-    try {
-      const response = await fetch(url, { signal: controller.signal, headers: { Accept: "application/json" } });
-      if (!response.ok) throw new Error("Layanan merespons HTTP " + response.status);
-      return await response.json();
-    } finally { clearTimeout(timer); }
-  };
-  const setBusy = (button, busy, label) => {
-    button.disabled = busy;
-    if (busy) { button.dataset.label = button.textContent; button.textContent = label || "LOADING…"; }
-    else if (button.dataset.label) { button.textContent = button.dataset.label; delete button.dataset.label; }
-  };
-  const showError = (el, error) => { el.textContent = error.name === "AbortError" ? "Permintaan terlalu lama. Coba lagi." : (error.message || "Layanan sedang tidak tersedia."); };
-
-  // Currency converter
-  const currencies = ["IDR","USD","EUR","SGD","MYR","JPY","GBP","AUD","SAR","CNY","KRW","THB","PHP","INR","CAD"];
-  const fromSelect = $tool("fxFrom"), toSelect = $tool("fxTo");
-  currencies.forEach(code => {
-    const a = document.createElement("option"); a.value = code; a.textContent = code; fromSelect.append(a);
-    const b = document.createElement("option"); b.value = code; b.textContent = code; toSelect.append(b);
-  });
-  fromSelect.value = "IDR"; toSelect.value = "USD";
-  const rateCache = new Map();
-  async function getRates(base) {
-    if (rateCache.has(base)) return rateCache.get(base);
-    const data = await apiJson("https://open.er-api.com/v6/latest/" + encodeURIComponent(base));
-    if (data.result !== "success" || !data.rates) throw new Error("Data kurs belum tersedia.");
-    rateCache.set(base, data);
-    return data;
-  }
-  $tool("fxForm").addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const amount = Number($tool("fxAmount").value);
-    const from = fromSelect.value, to = toSelect.value, result = $tool("fxResult"), button = $tool("fxSubmit");
-    if (!Number.isFinite(amount) || amount <= 0) { result.textContent = "Jumlah harus lebih besar dari 0."; return; }
-    setBusy(button, true, "CONVERTING…");
-    result.textContent = "Mengambil data kurs…";
-    try {
-      const data = await getRates(from);
-      const rate = data.rates[to];
-      if (!Number.isFinite(rate)) throw new Error("Mata uang tidak tersedia.");
-      const converted = amount * rate;
-      result.textContent = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 6 }).format(amount) + " " + from + " = " + new Intl.NumberFormat("id-ID", { maximumFractionDigits: 6 }).format(converted) + " " + to + " · " + (data.time_last_update_utc || "waktu pembaruan tidak tersedia");
-    } catch (error) { showError(result, error); }
-    finally { setBusy(button, false); }
-  });
-
-  // Quran reader
-  const surahSelect = $tool("surahSelect"), quranResult = $tool("quranResult"), quranMore = $tool("quranMore");
-  let currentAyahs = [], visibleAyahs = 0;
-  const renderAyahs = () => {
-    const fragment = document.createDocumentFragment();
-    currentAyahs.slice(visibleAyahs, visibleAyahs + 10).forEach(ayah => {
-      const article = document.createElement("article"); article.className = "ayah-item";
-      const meta = document.createElement("div"); meta.className = "ayah-number"; meta.textContent = "AYAT " + ayah.numberInSurah;
-      const arabic = document.createElement("p"); arabic.className = "ayah-arabic"; arabic.lang = "ar"; arabic.dir = "rtl"; arabic.textContent = ayah.arabic;
-      const translation = document.createElement("p"); translation.className = "ayah-translation"; translation.textContent = ayah.translation;
-      article.append(meta, arabic, translation); fragment.append(article);
-    });
-    quranResult.append(fragment);
-    visibleAyahs = Math.min(visibleAyahs + 10, currentAyahs.length);
-    quranMore.classList.toggle("hidden", visibleAyahs >= currentAyahs.length);
-    quranMore.textContent = "TAMPILKAN AYAT BERIKUTNYA (" + visibleAyahs + "/" + currentAyahs.length + ")";
-  };
-  async function loadSurah(number) {
-    const data = await apiJson("https://api.alquran.cloud/v1/surah/" + number + "/editions/quran-uthmani,id.indonesian");
-    if (data.code !== 200 || !Array.isArray(data.data) || data.data.length < 2) throw new Error("Data surah tidak lengkap.");
-    const arabic = data.data[0], translation = data.data[1];
-    currentAyahs = arabic.ayahs.map((ayah, index) => ({ numberInSurah: ayah.numberInSurah, arabic: ayah.text, translation: translation.ayahs[index]?.text || "" }));
-    visibleAyahs = 0;
-    quranResult.replaceChildren();
-    const heading = document.createElement("div"); heading.className = "surah-heading";
-    const name = document.createElement("strong"); name.textContent = arabic.englishName + " · " + arabic.name;
-    const detail = document.createElement("small"); detail.textContent = arabic.numberOfAyahs + " AYAT · " + arabic.revelationType;
-    heading.append(name, detail); quranResult.append(heading);
-    renderAyahs();
-  }
-  (async () => {
-    try {
-      const data = await apiJson("https://api.alquran.cloud/v1/surah");
-      if (data.code !== 200 || !Array.isArray(data.data)) throw new Error("Daftar surah gagal dimuat.");
-      surahSelect.replaceChildren();
-      const placeholder = document.createElement("option"); placeholder.value = ""; placeholder.textContent = "Pilih surah"; surahSelect.append(placeholder);
-      data.data.forEach(surah => {
-        const option = document.createElement("option"); option.value = String(surah.number); option.textContent = surah.number + ". " + surah.englishName + " — " + surah.name; surahSelect.append(option);
-      });
-    } catch (error) { surahSelect.replaceChildren(); const option = document.createElement("option"); option.value = ""; option.textContent = "Daftar surah tidak tersedia"; surahSelect.append(option); }
-  })();
-  $tool("quranForm").addEventListener("submit", async event => {
-    event.preventDefault();
-    if (!surahSelect.value) return;
-    const button = $tool("quranSubmit"); setBusy(button, true, "MEMUAT…"); quranResult.textContent = "Memuat surah…"; quranMore.classList.add("hidden");
-    try { await loadSurah(surahSelect.value); }
-    catch (error) { showError(quranResult, error); }
-    finally { setBusy(button, false); }
-  });
-  quranMore.addEventListener("click", renderAyahs);
-
-  // NASA image search
-  $tool("nasaForm").addEventListener("submit", async event => {
-    event.preventDefault();
-    const query = $tool("nasaQuery").value.trim(), results = $tool("nasaResults"), button = $tool("nasaSubmit");
-    if (!query) return;
-    setBusy(button, true, "SEARCHING…"); results.replaceChildren();
-    const loading = document.createElement("p"); loading.className = "tool-empty"; loading.textContent = "Mencari koleksi NASA…"; results.append(loading);
-    try {
-      const url = "https://images-api.nasa.gov/search?q=" + encodeURIComponent(query) + "&media_type=image&page=1";
-      const data = await apiJson(url), items = data.collection?.items || [];
-      results.replaceChildren();
-      if (!items.length) { const empty = document.createElement("p"); empty.className = "tool-empty"; empty.textContent = "Tidak ada hasil untuk pencarian ini."; results.append(empty); return; }
-      items.slice(0, 8).forEach(item => {
-        const info = item.data?.[0] || {}, preview = item.links?.find(link => link.rel === "preview")?.href;
-        if (!preview || !preview.startsWith("https://")) return;
-        const card = document.createElement("article"); card.className = "nasa-card";
-        const image = document.createElement("img"); image.src = preview; image.alt = info.title || "NASA image"; image.loading = "lazy";
-        const title = document.createElement("strong"); title.textContent = info.title || "Untitled";
-        const date = document.createElement("small"); date.textContent = info.date_created ? new Date(info.date_created).toLocaleDateString("id-ID") : "Tanggal tidak tersedia";
-        card.append(image, title, date);
-        const nasaId = info.nasa_id;
-        if (nasaId) { const link = document.createElement("a"); link.href = "https://images.nasa.gov/details/" + encodeURIComponent(nasaId); link.target = "_blank"; link.rel = "noreferrer"; link.textContent = "BUKA DETAIL ↗"; card.append(link); }
-        results.append(card);
-      });
-      if (!results.children.length) { const empty = document.createElement("p"); empty.className = "tool-empty"; empty.textContent = "Hasil ditemukan, tetapi gambar pratinjau tidak tersedia."; results.append(empty); }
-    } catch (error) { results.replaceChildren(); const message = document.createElement("p"); message.className = "tool-empty"; showError(message, error); results.append(message); }
-    finally { setBusy(button, false); }
-  });
+// TikTok downloader: YuuLabs first, TikWM fallback; provider-hosted download URLs.
+$t("ttDownloadForm").addEventListener("submit",async e=>{e.preventDefault();const url=$t("ttDownloadUrl").value.trim(),status=$t("ttDownloadStatus"),out=$t("ttDownloadResults"),b=$t("ttDownloadSubmit");if(!validTikTok(url)){status.textContent="Masukkan URL TikTok yang valid.";return}busy(b,true,"MEMPROSES LINK…");status.textContent="Mengambil informasi video…";out.replaceChildren();try{let media=[],title="",author="",provider="";try{const d=await json("https://api.yuulabs.web.id/api/downloader/tiktok?url="+encodeURIComponent(url),{},35000);if(!d?.status||!d.result)throw new Error(d?.message||"YuuLabs tidak mengembalikan media.");const r=d.result;title=r.description||"";author=r.author||"";provider="YuuLabs";if(r.videoUrl)media.push({type:"video",label:"Video tanpa watermark",url:r.videoUrl});if(r.hdVideo)media.push({type:"video",label:"Video HD",url:r.hdVideo});if(r.audioUrl)media.push({type:"audio",label:"Audio MP3",url:r.audioUrl})}catch(primary){const endpoint="https://www.tikwm.com/api/?url="+encodeURIComponent(url)+"&count=12&cursor=0&web=1&hd=1";const d=await json(endpoint,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8",Origin:"https://www.tikwm.com",Referer:"https://www.tikwm.com/"},body:""},35000);const r=d?.data;if(!r)throw new Error(primary?.message||d?.msg||"TikTok API tidak mengembalikan data.");title=r.title||"";author=r.author?.nickname||r.author?.unique_id||"";provider="TikWM";const abs=x=>{try{return new URL(x,"https://www.tikwm.com").href}catch{return""}};if(r.hdplay)media.push({type:"video",label:"Video HD",url:abs(r.hdplay)});if(r.play)media.push({type:"video",label:"Video tanpa watermark",url:abs(r.play)});const audio=r.music_info?.play||r.music;if(audio)media.push({type:"audio",label:"Audio MP3",url:abs(audio)})}media=media.filter(x=>/^https?:\/\//i.test(x.url||""));if(!media.length)throw new Error("Link unduhan tidak ditemukan untuk video ini.");status.textContent="Media ditemukan · "+provider+(author?" · @"+author:"")+(title?" · "+title:"");media.forEach(x=>{const a=document.createElement("a");a.className="tool-download-link";a.href=x.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=x.label+" ↗";a.dataset.kind=x.type;out.append(a)})}catch(e){err(status,e)}finally{busy(b,false)}});
 }
