@@ -243,3 +243,83 @@ const sideLinks = [...document.querySelectorAll(".side-link")];
 sideLinks.forEach(link => link.addEventListener("click", () => {
  sideLinks.forEach(item => item.classList.toggle("active", item === link));
 }));
+
+
+// Drawer navigation and independent page views.
+(function setupPageNavigation(){
+  const main = document.querySelector("main");
+  if (!main || document.getElementById("page-home")) return;
+  const hero = main.querySelector(".hero");
+  const ticker = main.querySelector(".ticker");
+  const workspaceHead = main.querySelector("#workspace");
+  const workspaceGrid = main.querySelector(".workspace-grid");
+  const serviceHead = main.querySelector(".service-heading");
+  const servicesGrid = main.querySelector(".services-grid");
+  const bottomBanner = main.querySelector(".bottom-banner");
+  const accountCard = main.querySelector(".account-card");
+  const quotaCard = main.querySelector(".quota-card");
+  const serverCard = main.querySelector(".server-card");
+  const inboxCard = main.querySelector(".notifications-card");
+  const serviceMain = main.querySelector(".service-main");
+  const historyCard = main.querySelector(".service-history");
+
+  const makePage = (id, eyebrow, title, subtitle) => {
+    const page = document.createElement("section");
+    page.className = "page-view";
+    page.id = "page-" + id;
+    const heading = document.createElement("div");
+    heading.className = "page-heading";
+    heading.innerHTML = '<div><div class="eyebrow">' + eyebrow + '</div><h1>' + title + '</h1></div><div class="page-subtitle">' + subtitle + '</div>';
+    page.append(heading);
+    main.append(page);
+    return page;
+  };
+  const home = makePage("home","AM MULTI SERVICE / OVERVIEW","BERANDA <span>.</span>","ACCOUNT STATUS<br>DAILY USAGE");
+  const services = makePage("services","CHAPTER 01 / WORKSPACE","LAYANAN <span>.</span>","AVAILABLE TOOLS<br>START A PROCESS");
+  const history = makePage("history","CHAPTER 02 / ACTIVITY","RIWAYAT <span>.</span>","RECENT REQUESTS<br>PROCESS LOG");
+  const inbox = makePage("inbox","CHAPTER 03 / UPDATES","NOTIFIKASI <span>.</span>","ACCOUNT & PLATFORM<br>ANNOUNCEMENTS");
+  const system = makePage("system","SYSTEM / STATUS","SISTEM <span>.</span>","SERVER NETWORK<br>LIVE STATUS");
+
+  const grid = document.createElement("div"); grid.className="workspace-grid";
+  if(accountCard) grid.append(accountCard);
+  if(quotaCard) grid.append(quotaCard);
+  home.append(grid);
+  if(serviceMain) services.append(serviceMain);
+  if(historyCard) history.append(historyCard);
+  if(inboxCard) inbox.append(inboxCard);
+  const systemGrid=document.createElement("div");systemGrid.className="workspace-grid";
+  if(serverCard)systemGrid.append(serverCard);
+  system.append(systemGrid);
+  [hero,ticker,workspaceHead,workspaceGrid,serviceHead,servicesGrid,bottomBanner].forEach(el=>el?.remove());
+
+  const navItems=[
+    ["home","⌂","Beranda"],
+    ["services","✳","Layanan"],
+    ["history","▤","Riwayat"],
+    ["inbox","✉","Notifikasi"],
+    ["system","◉","Sistem"]
+  ];
+  const shade=document.createElement("div");shade.className="drawer-shade";shade.id="drawerShade";
+  const drawer=document.createElement("aside");drawer.className="menu-drawer";drawer.setAttribute("aria-label","Navigasi utama");
+  drawer.innerHTML='<div class="drawer-head"><div class="drawer-brand">AM<span>!</span> CONTROL DECK</div><button class="drawer-close" id="drawerClose" aria-label="Tutup menu">×</button></div><div class="drawer-caption">NAVIGATION / PAGES</div><nav class="drawer-links" id="drawerLinks"></nav><div class="drawer-foot">AM MULTI SERVICE<br>WEB × TELEGRAM ECOSYSTEM</div>';
+  document.body.append(shade,drawer);
+  const links=drawer.querySelector("#drawerLinks");
+  navItems.forEach(([id,icon,label])=>{
+    const a=document.createElement("a");a.href="#"+id;a.className="drawer-link";a.dataset.page=id;
+    a.innerHTML="<span>"+icon+"</span><b>"+label+"</b>";
+    a.addEventListener("click",e=>{e.preventDefault();showPage(id);});
+    links.append(a);
+  });
+  const toggle=document.getElementById("menuToggle");
+  const close=()=>{document.body.classList.remove("menu-open");toggle?.setAttribute("aria-expanded","false");};
+  const showPage=id=>{
+    document.querySelectorAll(".page-view").forEach(p=>p.classList.toggle("active",p.id==="page-"+id));
+    links.querySelectorAll(".drawer-link").forEach(a=>a.classList.toggle("active",a.dataset.page===id));
+    close();window.scrollTo({top:0,behavior:"smooth"});
+  };
+  toggle?.addEventListener("click",()=>{const open=!document.body.classList.contains("menu-open");document.body.classList.toggle("menu-open",open);toggle.setAttribute("aria-expanded",String(open));});
+  drawer.querySelector("#drawerClose").addEventListener("click",close);
+  shade.addEventListener("click",close);
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
+  showPage("home");
+})();
