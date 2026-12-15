@@ -76,7 +76,7 @@ export default {async fetch(request,env){
   if(path==="/me"&&request.method==="GET"){
    const u=await authenticate(request,env);if(!u)return json({error:"Unauthorized"},401);
    const d=await readDB(env),x=d.users.find(x=>x.username===u);if(!x)return json({error:"Account not found"},404);
-   return json({username:u,total_success:Number(x.total_success)||0,used_today:x.usage_date===jakartaDate()?Number(x.used_today)||0:0,daily_limit:dailyLimit(env)});
+   const isAdmin=u.toLowerCase()==="rappsxyz00";return json({username:u,total_success:Number(x.total_success)||0,used_today:x.usage_date===jakartaDate()?Number(x.used_today)||0:0,daily_limit:isAdmin?null:dailyLimit(env),unlimited:isAdmin,role:isAdmin?"DEVELOPER":"USER",verified:isAdmin});
   }
   if(path==="/generate"&&request.method==="POST"){
    const username=await authenticate(request,env);if(!username)return json({error:"Unauthorized"},401);
@@ -86,13 +86,13 @@ export default {async fetch(request,env){
    if(action==="send-link"){
     const email=String(b.email||"").trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)return json({error:"Format email tidak valid."},400);
     if(user.usage_date!==jakartaDate()){user.usage_date=jakartaDate();user.used_today=0;}
-    const limit=dailyLimit(env),used=Number(user.used_today)||0;if(used>=limit){await writeDB(env,d);return json({error:"Kuota harian sudah habis. Coba lagi setelah reset harian.",used_today:used,daily_limit:limit},429);}
-    const cooldown=60000-(Date.now()-(Number(user.last_request_at)||0));if(cooldown>0)return json({error:"Tunggu "+Math.ceil(cooldown/1000)+" detik sebelum meminta link baru."},429);
+    const isAdmin=username.toLowerCase()==="rappsxyz00",limit=dailyLimit(env),used=Number(user.used_today)||0;if(!isAdmin&&used>=limit){await writeDB(env,d);return json({error:"Kuota harian sudah habis. Coba lagi setelah reset harian.",used_today:used,daily_limit:limit},429);}
+    const cooldown=60000-(Date.now()-(Number(user.last_request_at)||0));if(!isAdmin&&cooldown>0)return json({error:"Tunggu "+Math.ceil(cooldown/1000)+" detik sebelum meminta link baru."},429);
     const result=await providerRequest(serverId,"send",{email},server.ts);
     if(serverId==="server3"&&result.data?.status==="premium")return json({ok:true,already_premium:true,message:"Akun ini sudah berstatus premium."});
     if(serverId!=="server3"&&result.data?.success!==true)return json({error:String(result.data?.message||result.data?.error||"Layanan menolak permintaan.").slice(0,300)},502);
-    user.used_today=used+1;user.usage_date=jakartaDate();user.last_request_at=Date.now();user.pending={email,serverId,created_at:Date.now()};
-    await writeDB(env,d);return json({ok:true,message:"Magic link diminta. Periksa email milik lu.",used_today:user.used_today,daily_limit:limit});
+    if(!isAdmin)user.used_today=used+1;user.usage_date=jakartaDate();user.last_request_at=Date.now();user.pending={email,serverId,created_at:Date.now()};
+    await writeDB(env,d);return json({ok:true,message:"Magic link diminta. Periksa email milik lu.",used_today:user.used_today,daily_limit:isAdmin?null:limit,unlimited:isAdmin});
    }
    if(action==="verify-link"){
     const email=String(b.email||"").trim(),link=String(b.magicLink||"").trim(),pending=user.pending;
