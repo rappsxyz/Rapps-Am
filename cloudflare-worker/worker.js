@@ -1,4 +1,4 @@
-const API_VERSION="0.2.0",UA="RappsXYZ-AM-Premium-Free/1.0";
+const API_VERSION="0.3.0",UA="RappsXYZ-AM-Premium-Free/1.0";
 const SERVERS={
  server1:{base:"https://alightmotionpremium.zone.id/api",send:"/send-link",verify:"/verify-link",ts:30000,tv:60000},
  server2:{base:"https://am.kyzzz.xyz",send:"/api/send-link",verify:"/api/verify",ts:30000,tv:60000},
@@ -12,7 +12,7 @@ export default {async fetch(request,env){
  try{
   const path=new URL(request.url).pathname;
   if(path==="/health")return json({ok:true,service:"AM Premium Free API",version:API_VERSION});
-  if(path==="/stats"&&request.method==="GET"){const d=await readDB(env),today=jakartaDate(),all=[...d.users,...(d.telegram_users||[])];return json({total_users:all.length,total_success:all.reduce((n,u)=>n+(Number(u.total_success)||0),0),used_today:all.reduce((n,u)=>n+(u.usage_date===today?(Number(u.used_today)||0):0),0),date:today,updated_at:Date.now()});}
+  if(path==="/activity"&&request.method==="GET"){const d=await readDB(env);const activities=(Array.isArray(d.activity_events)?d.activity_events:[]).slice(-12).reverse().map(x=>({label:String(x.label||"AM Premium berhasil dibuat").slice(0,90),created_at:Number(x.created_at)||0}));return json({activities,updated_at:Date.now()});}\n  if(path==="/stats"&&request.method==="GET"){const d=await readDB(env),today=jakartaDate(),all=[...d.users,...(d.telegram_users||[])];return json({total_users:all.length,total_success:all.reduce((n,u)=>n+(Number(u.total_success)||0),0),used_today:all.reduce((n,u)=>n+(u.usage_date===today?(Number(u.used_today)||0):0),0),date:today,updated_at:Date.now()});}
   if(path==="/telegram/generate"&&request.method==="POST"){
    const auth=(request.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");
    if(!env.TELEGRAM_BOT_TOKEN||auth!==env.TELEGRAM_BOT_TOKEN)return json({error:"Unauthorized"},401);
@@ -45,7 +45,7 @@ export default {async fetch(request,env){
     const result=await providerRequest(serverId,"verify",payload,server.tv);
     const success=serverId==="server3"?result.data?.status==="premium":serverId==="server2"?(result.data?.success??true)===true:result.data?.success===true;
     if(!success){user.total_failed=(Number(user.total_failed)||0)+1;await writeDB(env,d);return json({success:false,message:String(result.data?.message||result.data?.error||"Verifikasi belum berhasil.").slice(0,350)});}
-    user.pending=null;user.total_success=(Number(user.total_success)||0)+1;await writeDB(env,d);
+    user.pending=null;user.total_success=(Number(user.total_success)||0)+1;addActivityEvent(d,{label:"AM Premium berhasil dibuat",source:"telegram"});await writeDB(env,d);
     const notification_sent=await notifyTelegram(env,{username:"Telegram "+tid,email,serverId,totalSuccess:user.total_success});
     return json({success:true,data:result.data,total_success:user.total_success,notification_sent});
    }
@@ -102,7 +102,7 @@ export default {async fetch(request,env){
     const result=await providerRequest(serverId,"verify",payload,server.tv);
     const success=serverId==="server3"?result.data?.status==="premium":serverId==="server2"?(result.data?.success??true)===true:result.data?.success===true;
     if(!success)return json({error:String(result.data?.message||result.data?.error||"Verifikasi belum berhasil. Coba lagi.") .slice(0,350)},422);
-    user.pending=null;user.total_success=(Number(user.total_success)||0)+1;await writeDB(env,d);
+    user.pending=null;user.total_success=(Number(user.total_success)||0)+1;addActivityEvent(d,{label:"AM Premium berhasil dibuat",source:"web"});await writeDB(env,d);
     const notification_sent=await notifyTelegram(env,{username:user.username,email,serverId,totalSuccess:user.total_success});
     return json({ok:true,success:true,message:"Proses berhasil diselesaikan.",total_success:user.total_success,notification_sent});
    }
@@ -111,7 +111,7 @@ export default {async fetch(request,env){
   return json({error:"Not found"},404);
  }catch(e){console.error("[AM API ERROR]",{url:new URL(request.url).pathname,message:String(e?.message||e),stack:e?.stack||null});return json({error:"Internal server error"},500);}
 }};
-function cleanUsername(v){v=String(v||"").trim();return /^[a-zA-Z0-9_]{3,24}$/.test(v)?v:null;}
+function addActivityEvent(d,event){d.activity_events=Array.isArray(d.activity_events)?d.activity_events:[];d.activity_events.push({label:event.label,source:event.source,created_at:Date.now()});if(d.activity_events.length>40)d.activity_events=d.activity_events.slice(-40);}\nfunction cleanUsername(v){v=String(v||"").trim();return /^[a-zA-Z0-9_]{3,24}$/.test(v)?v:null;}
 function dailyLimit(e){const n=Number(e.DAILY_LIMIT||10);return Number.isInteger(n)&&n>0?n:10;}
 function jakartaDate(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}
 function validMagicLink(v){try{const u=new URL(v);return u.protocol==="https:"&&u.hostname==="alight-creative.firebaseapp.com"&&!u.username&&!u.password;}catch{return false;}}
