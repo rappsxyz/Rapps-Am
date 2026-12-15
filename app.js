@@ -97,7 +97,7 @@ async function loadDashboard() {
     const isDeveloper = me.role === "DEVELOPER";
     const roleEl = $("profileRole");
     if (roleEl) roleEl.innerHTML = isDeveloper
-      ? (me.verified ? '<span class="role-badge">DEVELOPER</span><span class="verified-badge" title="Verified developer" aria-label="Verified developer"><i data-lucide="badge-check"></i></span>' : '<span class="role-badge">DEVELOPER</span>')
+      ? (me.verified ? '<span class="role-badge">DEVELOPER</span><span class="verified-badge" title="Verified developer" aria-label="Verified developer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#e6322b" stroke="#171717" stroke-width="2"/><path d="m7.4 12.2 3 3.1 6.4-6.6" fill="none" stroke="#fff" stroke-width="2.7" stroke-linecap="square" stroke-linejoin="miter"/></svg></span>' : '<span class="role-badge">DEVELOPER</span>')
       : '<span class="role-badge role-user">MEMBER</span>';
     $("profileEmail").textContent = isDeveloper ? "DEVELOPER ACCOUNT" : "MEMBER ACCOUNT";
     if (window.lucide) window.lucide.createIcons();
