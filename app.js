@@ -94,21 +94,23 @@ async function loadDashboard() {
   try {
     const me = await api("/me", { auth: true });
     $("profileName").textContent = me.username.toUpperCase();
-    const isDeveloper = me.role === "DEVELOPER";
+    const role = String(me.role || "MEMBER").toUpperCase();
+    const rank = ({MEMBER:0,PREMIUM:1,MODERATOR:2,ADMIN:3,DEVELOPER:4})[role] ?? 0;
     const roleEl = $("profileRole");
-    if (roleEl) roleEl.innerHTML = isDeveloper
-      ? (me.verified ? '<span class="role-badge">DEVELOPER</span><span class="verified-badge" title="Verified developer" aria-label="Verified developer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#e6322b" stroke="#171717" stroke-width="2"/><path d="m7.4 12.2 3 3.1 6.4-6.6" fill="none" stroke="#fff" stroke-width="2.7" stroke-linecap="square" stroke-linejoin="miter"/></svg></span>' : '<span class="role-badge">DEVELOPER</span>')
-      : '<span class="role-badge role-user">MEMBER</span>';
-    $("profileEmail").textContent = isDeveloper ? "DEVELOPER ACCOUNT" : "MEMBER ACCOUNT";
+    if (roleEl) roleEl.innerHTML = role === "MEMBER" ? '<span class="role-badge role-member">MEMBER</span>' : '<span class="role-badge role-outline role-' + role.toLowerCase() + '">' + role + '</span>' + (role === "PREMIUM" ? "" : '<span class="verified-badge" title="Verified ' + role + '" aria-label="Verified ' + role + '"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#f4f0e8" stroke="#171717" stroke-width="2"/><path d="m7.4 12.2 3 3.1 6.4-6.6" fill="none" stroke="#171717" stroke-width="2.7"/></svg></span>');
+    $("profileEmail").textContent = role + " ACCOUNT";
     if (window.lucide) window.lucide.createIcons();
-    $("planValue").textContent = me.unlimited ? "DEVELOPER · UNLIMITED" : "FREE";
+    $("planValue").textContent = me.unlimited ? role + " · UNLIMITED" : "FREE";
+    updateRoleToolsNav(role);
+    loadAnnouncements();
+    if (rank >= 2) loadAdminUsers();
     $("telegramValue").textContent = "WEB ACCOUNT";
     $("quotaUsed").textContent = me.unlimited ? "∞" : (me.used_today ?? 0);
     $("quotaLimit").textContent = me.unlimited ? "∞" : (me.daily_limit ?? 10);
     const limit = Number(me.daily_limit || 10);
     $("quotaBar").style.width = me.unlimited ? "100%" : Math.min(100, (Number(me.used_today || 0) / limit) * 100) + "%";
     $("quotaReset").textContent = "RESETS DAILY · ASIA/JAKARTA";
-    $("notificationList").innerHTML = '<p class="empty-state">Platform notifications will appear here.</p>';
+    $("notificationList").innerHTML = '<p class="empty-state">Memuat pengumuman…</p>';
     $("jobList").innerHTML = '<p class="empty-state">Your processing history will appear here.</p>';
   } catch (error) {
     console.warn("Dashboard refresh failed:", error);
@@ -435,6 +437,10 @@ window.addEventListener("focus", loadStats);
   const inbox = makePage("inbox","CHAPTER 03 / UPDATES","NOTIFIKASI <span>.</span>","ACCOUNT & PLATFORM<br>ANNOUNCEMENTS");
   const system = makePage("system","SYSTEM / STATUS","SISTEM <span>.</span>","SERVER NETWORK<br>LIVE STATUS");
   const toolsPage = makePage("tools","CHAPTER 04 / PUBLIC API TOOLS","TOOLBOX <span>.</span>","PUBLIC API INTEGRATIONS<br>RAPPSXYZ WORKSPACE");
+  const managementPage = makePage("management","ROLE CONTROL / ADMINISTRATION","TOOLS <span>.</span>","ROLE MANAGEMENT<br>ANNOUNCEMENT CENTER");
+  managementPage.insertAdjacentHTML("beforeend", '<div class="role-tools-grid"><section class="comic-card"><div class="card-top"><span>ROLE MANAGEMENT</span><span class="card-symbol">◇</span></div><p class="role-tools-copy">Kelola akun sesuai tingkat akses role lu.</p><div id="adminUserList" class="admin-user-list"><p class="empty-state">Memuat pengguna…</p></div></section><section class="comic-card" id="announcementComposer"><div class="card-top"><span>ANNOUNCEMENT CENTER</span><span class="card-symbol">!</span></div><form id="announcementForm" class="announcement-form"><label for="announcementMessage">ISI PENGUMUMAN</label><textarea id="announcementMessage" maxlength="500" required placeholder="Tulis pengumuman…"></textarea><label class="ticker-check"><input id="announcementTicker" type="checkbox" checked> Tampilkan juga di ticker</label><button class="button button-primary" type="submit">POST PENGUMUMAN ↗</button><p id="announcementStatus" class="empty-state"></p></form></section></div>');
+  window.AMManagementNav = function(){ if(!navItems.some(x=>x[0]==="management")) navItems.push(["management","shield","Tools Role"]); renderNavItems(); };
+
 
   const grid = document.createElement("div"); grid.className="workspace-grid";
   if(accountCard) grid.append(accountCard);
@@ -475,12 +481,13 @@ window.addEventListener("focus", loadStats);
   drawer.innerHTML='<div class="drawer-head"><div class="drawer-brand">AM<span>!</span> CONTROL DECK</div><button class="drawer-close" id="drawerClose" aria-label="Tutup menu">×</button></div><div class="drawer-caption">NAVIGATION / PAGES</div><nav class="drawer-links" id="drawerLinks"></nav><div class="drawer-foot">AM MULTI SERVICE<br>WEB × TELEGRAM ECOSYSTEM</div>';
   document.body.append(shade,drawer);
   const links=drawer.querySelector("#drawerLinks");
-  navItems.forEach(([id,icon,label])=>{
+  const renderNavItems = () => { links.innerHTML=""; navItems.forEach(([id,icon,label])=>{
     const a=document.createElement("a");a.href="#"+id;a.className="drawer-link";a.dataset.page=id;
     a.innerHTML="<span><i data-lucide='"+icon+"'></i></span><b>"+label+"</b>";
     a.addEventListener("click",e=>{e.preventDefault();showPage(id);});
     links.append(a);
-  });
+  }); };
+  renderNavItems();
   const toggle=document.getElementById("menuToggle");
   if (!toggle) { console.error("AM navigation: menuToggle button missing"); return; }
   const close=()=>{document.body.classList.remove("menu-open");toggle?.setAttribute("aria-expanded","false");};
@@ -495,8 +502,39 @@ window.addEventListener("focus", loadStats);
   document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
   showPage("home");
   if(window.lucide)window.lucide.createIcons();
+  managementPage.querySelector("#announcementForm").addEventListener("submit", postAnnouncement);
 })();
 
+
+
+function updateRoleToolsNav(role){
+ const rank=({MEMBER:0,PREMIUM:1,MODERATOR:2,ADMIN:3,DEVELOPER:4})[role]??0;
+ if(rank>=2)window.AMManagementNav?.();
+ const h=document.querySelector("#page-management .page-heading h1");if(h)h.innerHTML="TOOLS <span>"+role+"</span>";
+ const c=$("announcementComposer");if(c)c.classList.toggle("hidden",rank<3);
+}
+function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function loadAnnouncements(){
+ if(!currentUser?.token)return;
+ try{const d=await api("/announcements",{auth:true}),items=Array.isArray(d.announcements)?d.announcements:[],box=$("notificationList");if(!box)return;
+ box.innerHTML=items.length?items.map(x=>'<article class="notification-item announcement-item"><div class="announcement-tag">'+(x.role==="DEVELOPER"?"[ PENGUMUMAN RESMI ]":"[ "+escapeHTML(x.role)+" ]")+'</div><strong>'+escapeHTML(x.message)+'</strong><p>'+escapeHTML(x.username)+' · '+escapeHTML(x.role)+'</p><time>'+new Date(Number(x.created_at)||Date.now()).toLocaleString("id-ID")+'</time>'+(x.can_delete?'<button class="announcement-delete" data-id="'+escapeHTML(x.id)+'">HAPUS</button>':"")+'</article>').join(""):'<p class="empty-state">Belum ada pengumuman.</p>';
+ box.querySelectorAll(".announcement-delete").forEach(b=>b.addEventListener("click",async()=>{if(!confirm("Hapus pengumuman ini?"))return;try{await api("/announcements/"+encodeURIComponent(b.dataset.id),{method:"DELETE",auth:true});loadAnnouncements();loadGlobalActivity();}catch(e){toast(e.message);}}));
+ }catch(e){console.warn("Announcements:",e);}
+}
+async function loadAdminUsers(){
+ if(!currentUser?.token)return;
+ try{const d=await api("/admin/users",{auth:true}),box=$("adminUserList");if(!box)return;
+ const role=($("profileRole")?.querySelector(".role-badge")?.textContent||"MEMBER").trim(),rank=({MEMBER:0,PREMIUM:1,MODERATOR:2,ADMIN:3,DEVELOPER:4})[role]??0;
+ const choices=rank===4?["MEMBER","PREMIUM","MODERATOR","ADMIN","DEVELOPER"]:rank===3?["MEMBER","PREMIUM","MODERATOR"]:["PREMIUM"];
+ box.innerHTML=d.users.map(u=>'<div class="admin-user-row"><div><strong>'+escapeHTML(u.username)+'</strong><small>'+escapeHTML(u.role)+' · '+Number(u.total_success||0)+' sukses</small></div><select data-user="'+escapeHTML(u.username)+'">'+choices.map(r=>'<option value="'+r+'" '+(u.role===r?"selected":"")+'>'+r+'</option>').join("")+'</select></div>').join("");
+ box.querySelectorAll("select").forEach(s=>s.addEventListener("change",async()=>{try{const r=await api("/admin/role",{method:"POST",auth:true,body:JSON.stringify({username:s.dataset.user,role:s.value})});toast(r.username+" sekarang "+r.role);loadAdminUsers();}catch(e){toast(e.message);loadAdminUsers();}}));
+ }catch(e){const box=$("adminUserList");if(box)box.innerHTML='<p class="empty-state">'+escapeHTML(e.message)+'</p>';}
+}
+async function postAnnouncement(e){
+ e.preventDefault();const message=$("announcementMessage").value.trim(),status=$("announcementStatus"),btn=e.currentTarget.querySelector("button[type=submit]");if(!message)return;btn.disabled=true;status.textContent="Mengirim…";
+ try{await api("/announcements",{method:"POST",auth:true,body:JSON.stringify({message,show_ticker:$("announcementTicker").checked})});$("announcementMessage").value="";status.textContent="Pengumuman berhasil diposting.";toast("Pengumuman terkirim.");loadAnnouncements();loadGlobalActivity();}
+ catch(err){status.textContent=err.message;toast(err.message);}finally{btn.disabled=false;}
+}
 
 // Seamless global activity ticker: two identical text groups create an unbroken marquee.
 function setActivityTicker(text){
