@@ -438,7 +438,7 @@ window.addEventListener("focus", loadStats);
   const system = makePage("system","SYSTEM / STATUS","SISTEM <span>.</span>","SERVER NETWORK<br>LIVE STATUS");
   const toolsPage = makePage("tools","CHAPTER 04 / PUBLIC API TOOLS","TOOLBOX <span>.</span>","PUBLIC API INTEGRATIONS<br>RAPPSXYZ WORKSPACE");
   const managementPage = makePage("management","ROLE CONTROL / ADMINISTRATION","TOOLS <span>.</span>","ROLE MANAGEMENT<br>ANNOUNCEMENT CENTER");
-  managementPage.insertAdjacentHTML("beforeend", '<div class="role-tools-grid"><section class="comic-card"><div class="card-top"><span>ROLE MANAGEMENT</span><span class="card-symbol">◇</span></div><p class="role-tools-copy">Kelola akun sesuai tingkat akses role lu.</p><div id="adminUserList" class="admin-user-list"><p class="empty-state">Memuat pengguna…</p></div></section><section class="comic-card" id="announcementComposer"><div class="card-top"><span>ANNOUNCEMENT CENTER</span><span class="card-symbol">!</span></div><form id="announcementForm" class="announcement-form"><label for="announcementMessage">ISI PENGUMUMAN</label><textarea id="announcementMessage" maxlength="500" required placeholder="Tulis pengumuman…"></textarea><label class="ticker-check"><input id="announcementTicker" type="checkbox" checked> Tampilkan juga di ticker</label><button class="button button-primary" type="submit">POST PENGUMUMAN ↗</button><p id="announcementStatus" class="empty-state"></p></form></section></div>');
+  managementPage.insertAdjacentHTML("beforeend", '<div class="role-tools-grid"><section class="comic-card"><div class="card-top"><span>ROLE MANAGEMENT</span><span class="card-symbol">◇</span></div><p class="role-tools-copy">Kelola akun sesuai tingkat akses role lu.</p><div id="adminUserList" class="admin-user-list"><p class="empty-state">Memuat pengguna…</p></div></section><section class="comic-card" id="announcementComposer"><div class="card-top"><span>ANNOUNCEMENT CENTER</span><span class="card-symbol">!</span></div><form id="announcementForm" class="announcement-form"><label for="announcementMessage">ISI PENGUMUMAN</label><textarea id="announcementMessage" maxlength="500" required placeholder="Tulis pengumuman…"></textarea><button class="button button-primary" type="submit">POST PENGUMUMAN ↗</button><p id="announcementStatus" class="empty-state"></p></form></section></div>');
   window.AMManagementNav = function(){ if(!navItems.some(x=>x[0]==="management")) navItems.push(["management","shield-check","TOOLS ROLE"]); renderNavItems(); };
 
 
@@ -586,7 +586,7 @@ async function loadAdminUsers(){
 }
 async function postAnnouncement(e){
  e.preventDefault();const message=$("announcementMessage").value.trim(),status=$("announcementStatus"),btn=e.currentTarget.querySelector("button[type=submit]");if(!message)return;btn.disabled=true;status.textContent="Mengirim…";
- try{await api("/announcements",{method:"POST",auth:true,body:JSON.stringify({message,show_ticker:$("announcementTicker").checked})});$("announcementMessage").value="";status.textContent="Pengumuman berhasil diposting.";toast("Pengumuman terkirim.");loadAnnouncements();loadGlobalActivity();}
+ try{await api("/announcements",{method:"POST",auth:true,body:JSON.stringify({message})});$("announcementMessage").value="";status.textContent="Pengumuman berhasil diposting.";toast("Pengumuman terkirim.");loadAnnouncements();loadGlobalActivity();}
  catch(err){status.textContent=err.message;toast(err.message);}finally{btn.disabled=false;}
 }
 
