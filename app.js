@@ -524,11 +524,55 @@ function updateRoleToolsNav(role){
  const c=$("announcementComposer");if(c)c.classList.toggle("hidden",rank<3);
 }
 function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-async function loadAnnouncements(){
+
+let announcementPopupTimer=null,announcementPopupId=null;
+const ANNOUNCEMENT_POPUP_SEEN="am_announcement_popup_seen_v1";
+function popupSeenIds(){try{return JSON.parse(sessionStorage.getItem(ANNOUNCEMENT_POPUP_SEEN)||"[]")}catch{return[]}}
+function markPopupSeen(id){const ids=popupSeenIds();if(!ids.includes(id))ids.push(id);sessionStorage.setItem(ANNOUNCEMENT_POPUP_SEEN,JSON.stringify(ids.slice(-100)));}
+function closeAnnouncementPopup(){const p=$("announcementPopup");if(p)p.classList.remove("is-visible");clearTimeout(announcementPopupTimer);announcementPopupTimer=null;announcementPopupId=null;}
+function ensureAnnouncementPopup(){
+ let p=$("announcementPopup");if(p)return p;
+ p=document.createElement("section");p.id="announcementPopup";p.className="announcement-popup";p.setAttribute("role","dialog");p.setAttribute("aria-live","polite");p.setAttribute("aria-label","Pengumuman terbaru");
+ const head=document.createElement("div");head.className="announcement-popup-head";
+ const tag=document.createElement("strong");tag.id="announcementPopupTag";tag.textContent="[ PENGUMUMAN ]";
+ const close=document.createElement("button");close.type="button";close.className="announcement-popup-close";close.textContent="×";close.setAttribute("aria-label","Tutup pengumuman");close.addEventListener("click",closeAnnouncementPopup);
+ head.append(tag,close);
+ const marquee=document.createElement("div");marquee.className="announcement-popup-marquee";
+ const track=document.createElement("div");track.id="announcementPopupText";track.className="announcement-popup-track";marquee.append(track);
+ const button=document.createElement("button");button.type="button";button.id="announcementMarkRead";button.className="button button-red full";button.textContent="TANDAI SUDAH DIBACA";
+ const note=document.createElement("small");note.className="announcement-popup-note";note.textContent="POPUP OTOMATIS TERTUTUP DALAM 60 DETIK";
+ p.append(head,marquee,button,note);document.body.append(p);return p;
+}
+function showAnnouncementPopup(item){
+ if(!item||item.read||popupSeenIds().includes(item.id))return;
+ ensureAnnouncementPopup();const p=$("announcementPopup"),tag=$("announcementPopupTag"),track=$("announcementPopupText"),button=$("announcementMarkRead");
+ closeAnnouncementPopup();announcementPopupId=item.id;markPopupSeen(item.id);tag.replaceChildren(document.createTextNode("[ PENGUMUMAN ]"));
+ if(item.role==="DEVELOPER"){const badge=document.createElement("span");badge.className="announcement-popup-badge";badge.textContent="DEVELOPER ✓";tag.append(badge);}
+ track.textContent=String(item.message||"");p.classList.add("is-visible");
+ button.onclick=async()=>{const id=announcementPopupId;if(!id)return;button.disabled=true;try{await api("/announcements/read",{method:"POST",auth:true,body:JSON.stringify({id})});closeAnnouncementPopup();await loadAnnouncements(false);toast("Pengumuman ditandai sudah dibaca.");}catch(e){toast(e.message||"Gagal memperbarui notifikasi.");}finally{button.disabled=false;}};
+ announcementPopupTimer=setTimeout(closeAnnouncementPopup,60000);
+}
+async function loadAnnouncements(allowPopup=true){
  if(!currentUser?.token)return;
- try{const d=await api("/announcements",{auth:true}),items=Array.isArray(d.announcements)?d.announcements:[],box=$("notificationList");if(!box)return;
- box.innerHTML=items.length?items.map(x=>'<article class="notification-item announcement-item"><div class="announcement-tag">'+(x.role==="DEVELOPER"?"[ PENGUMUMAN RESMI ]":"[ "+escapeHTML(x.role)+" ]")+'</div><strong>'+escapeHTML(x.message)+(x.role==='DEVELOPER'?' [ DEVELOPER ]':'')+'</strong><p>'+escapeHTML(x.username)+' · '+escapeHTML(x.role)+'</p><time>'+new Date(Number(x.created_at)||Date.now()).toLocaleString("id-ID")+'</time>'+(x.can_delete?'<button class="announcement-delete" data-id="'+escapeHTML(x.id)+'">HAPUS</button>':"")+'</article>').join(""):'<p class="empty-state">Belum ada pengumuman.</p>';
- box.querySelectorAll(".announcement-delete").forEach(b=>b.addEventListener("click",async()=>{if(!confirm("Hapus pengumuman ini?"))return;try{await api("/announcements/"+encodeURIComponent(b.dataset.id),{method:"DELETE",auth:true});loadAnnouncements();loadGlobalActivity();}catch(e){toast(e.message);}}));
+ try{
+  const d=await api("/announcements",{auth:true}),items=Array.isArray(d.announcements)?d.announcements:[],box=$("notificationList");if(!box)return;
+  const unread=items.filter(x=>!x.read);box.replaceChildren();
+  const count=document.createElement("div");count.className="notification-unread-count";count.textContent=unread.length+" BELUM DIBACA";box.append(count);
+  if(!items.length){const empty=document.createElement("p");empty.className="empty-state";empty.textContent="Belum ada pengumuman.";box.append(empty);}
+  items.forEach(x=>{
+   const card=document.createElement("article");card.className="notification-item announcement-item "+(x.read?"is-read":"is-unread");
+   const tag=document.createElement("div");tag.className="announcement-tag";tag.textContent=x.role==="DEVELOPER"?"[ PENGUMUMAN ]":"[ "+String(x.role||"MEMBER")+" ]";
+   if(x.role==="DEVELOPER"){const badge=document.createElement("span");badge.className="announcement-inline-badge";badge.textContent="DEVELOPER ✓";tag.append(" ",badge);}
+   const message=document.createElement("strong");message.textContent=String(x.message||"");
+   const author=document.createElement("p");author.textContent=String(x.username||"")+" · "+String(x.role||"");
+   const time=document.createElement("time");time.textContent=new Date(Number(x.created_at)||Date.now()).toLocaleString("id-ID");
+   const state=document.createElement("span");state.className="announcement-read-state";state.textContent=x.read?"SUDAH DIBACA":"BELUM DIBACA";
+   card.append(tag,message,author,time,state);
+   if(!x.read){const read=document.createElement("button");read.className="announcement-read-button";read.textContent="TANDAI SUDAH DIBACA";read.addEventListener("click",async()=>{read.disabled=true;try{await api("/announcements/read",{method:"POST",auth:true,body:JSON.stringify({id:x.id})});if(announcementPopupId===x.id)closeAnnouncementPopup();await loadAnnouncements(false);}catch(e){toast(e.message);}finally{read.disabled=false;}});card.append(read);}
+   if(x.can_delete){const del=document.createElement("button");del.className="announcement-delete";del.textContent="HAPUS";del.addEventListener("click",async()=>{if(!confirm("Hapus pengumuman ini?"))return;try{await api("/announcements/"+encodeURIComponent(x.id),{method:"DELETE",auth:true});loadAnnouncements(false);loadGlobalActivity();}catch(e){toast(e.message);}});card.append(del);}
+   box.append(card);
+  });
+  if(allowPopup&&unread.length){const candidate=unread.find(x=>!popupSeenIds().includes(x.id));if(candidate)showAnnouncementPopup(candidate);}
  }catch(e){console.warn("Announcements:",e);}
 }
 async function loadAdminUsers(){
