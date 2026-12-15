@@ -439,7 +439,7 @@ window.addEventListener("focus", loadStats);
   const toolsPage = makePage("tools","CHAPTER 04 / PUBLIC API TOOLS","TOOLBOX <span>.</span>","PUBLIC API INTEGRATIONS<br>RAPPSXYZ WORKSPACE");
   const managementPage = makePage("management","ROLE CONTROL / ADMINISTRATION","TOOLS <span>.</span>","ROLE MANAGEMENT<br>ANNOUNCEMENT CENTER");
   managementPage.insertAdjacentHTML("beforeend", '<div class="role-tools-grid"><section class="comic-card"><div class="card-top"><span>ROLE MANAGEMENT</span><span class="card-symbol">◇</span></div><p class="role-tools-copy">Kelola akun sesuai tingkat akses role lu.</p><div id="adminUserList" class="admin-user-list"><p class="empty-state">Memuat pengguna…</p></div></section><section class="comic-card" id="announcementComposer"><div class="card-top"><span>ANNOUNCEMENT CENTER</span><span class="card-symbol">!</span></div><form id="announcementForm" class="announcement-form"><label for="announcementMessage">ISI PENGUMUMAN</label><textarea id="announcementMessage" maxlength="500" required placeholder="Tulis pengumuman…"></textarea><label class="ticker-check"><input id="announcementTicker" type="checkbox" checked> Tampilkan juga di ticker</label><button class="button button-primary" type="submit">POST PENGUMUMAN ↗</button><p id="announcementStatus" class="empty-state"></p></form></section></div>');
-  window.AMManagementNav = function(){ if(!navItems.some(x=>x[0]==="management")) navItems.push(["management","shield","Tools Role"]); renderNavItems(); };
+  window.AMManagementNav = function(){ if(!navItems.some(x=>x[0]==="management")) navItems.push(["management","shield-check","TOOLS ROLE"]); renderNavItems(); };
 
 
   const grid = document.createElement("div"); grid.className="workspace-grid";
@@ -481,12 +481,22 @@ window.addEventListener("focus", loadStats);
   drawer.innerHTML='<div class="drawer-head"><div class="drawer-brand">AM<span>!</span> CONTROL DECK</div><button class="drawer-close" id="drawerClose" aria-label="Tutup menu">×</button></div><div class="drawer-caption">NAVIGATION / PAGES</div><nav class="drawer-links" id="drawerLinks"></nav><div class="drawer-foot">AM MULTI SERVICE<br>WEB × TELEGRAM ECOSYSTEM</div>';
   document.body.append(shade,drawer);
   const links=drawer.querySelector("#drawerLinks");
-  const renderNavItems = () => { links.innerHTML=""; navItems.forEach(([id,icon,label])=>{
-    const a=document.createElement("a");a.href="#"+id;a.className="drawer-link";a.dataset.page=id;
-    a.innerHTML="<span><i data-lucide='"+icon+"'></i></span><b>"+label+"</b>";
-    a.addEventListener("click",e=>{e.preventDefault();showPage(id);});
-    links.append(a);
-  }); };
+  const renderNavItems = () => {
+    links.innerHTML="";
+    navItems.forEach(([id,icon,label])=>{
+      const a=document.createElement("a");
+      a.href="#"+id;
+      a.className="drawer-link";
+      a.dataset.page=id;
+      a.innerHTML="<span class='drawer-icon'><i data-lucide='"+icon+"' aria-hidden='true'></i></span><b>"+label+"</b>";
+      a.addEventListener("click",e=>{e.preventDefault();showPage(id);});
+      links.append(a);
+    });
+    // Re-render Lucide icons after every menu rebuild, including role tools added after login.
+    if(window.lucide && typeof window.lucide.createIcons==="function"){
+      window.lucide.createIcons({attrs:{"stroke-width":2}});
+    }
+  };
   renderNavItems();
   const toggle=document.getElementById("menuToggle");
   if (!toggle) { console.error("AM navigation: menuToggle button missing"); return; }
