@@ -228,3 +228,18 @@ async function restoreSession() {
 }
 restoreSession();
 loadStats();
+
+document.addEventListener("gesturestart", event => event.preventDefault(), {passive:false});
+document.addEventListener("gesturechange", event => event.preventDefault(), {passive:false});
+document.addEventListener("gestureend", event => event.preventDefault(), {passive:false});
+document.addEventListener("wheel", event => { if (event.ctrlKey) event.preventDefault(); }, {passive:false});
+let lastTouchEnd = 0;
+document.addEventListener("touchend", event => {
+ const now = Date.now();
+ if (now - lastTouchEnd <= 300) event.preventDefault();
+ lastTouchEnd = now;
+}, {passive:false});
+const sideLinks = [...document.querySelectorAll(".side-link")];
+sideLinks.forEach(link => link.addEventListener("click", () => {
+ sideLinks.forEach(item => item.classList.toggle("active", item === link));
+}));
