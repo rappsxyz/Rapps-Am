@@ -2,6 +2,7 @@ const API = "https://am-premium-free-api.rappsxyz.workers.dev";
 const $ = (id) => document.getElementById(id);
 let currentUser = null;
 let isSignUp = false;
+let generatorStep = 0;
 let toastTimer;
 
 function toast(message) {
@@ -13,9 +14,10 @@ function toast(message) {
 }
 
 async function api(path, options = {}) {
-  const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
-  if (options.auth && currentUser?.token) headers.Authorization = "Bearer " + currentUser.token;
-  const response = await fetch(API + path, { ...options, headers });
+  const { auth, ...fetchOptions } = options;
+  const headers = { "Content-Type": "application/json", ...(fetchOptions.headers || {}) };
+  if (auth && currentUser?.token) headers.Authorization = "Bearer " + currentUser.token;
+  const response = await fetch(API + path, { ...fetchOptions, headers });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data.error || "Request gagal (" + response.status + ")");
   return data;
@@ -73,18 +75,29 @@ async function loadDashboard() {
     const me = await api("/me", { auth: true });
     $("profileName").textContent = me.username.toUpperCase();
     $("planValue").textContent = "FREE";
-    $("telegramValue").textContent = "BOT NOT LINKED";
+    $("telegramValue").textContent = "WEB ACCOUNT";
     $("quotaUsed").textContent = me.used_today ?? 0;
     $("quotaLimit").textContent = me.daily_limit ?? 10;
     const limit = Number(me.daily_limit || 10);
     $("quotaBar").style.width = Math.min(100, (Number(me.used_today || 0) / limit) * 100) + "%";
-    $("quotaReset").textContent = "DAILY LIMIT";
+    $("quotaReset").textContent = "RESETS DAILY · ASIA/JAKARTA";
     $("notificationList").innerHTML = '<p class="empty-state">Platform notifications will appear here.</p>';
     $("jobList").innerHTML = '<p class="empty-state">Your processing history will appear here.</p>';
   } catch (error) {
     toast(error.message);
     setSignedIn(null);
   }
+}
+
+function resetGenerator() {
+  generatorStep = 0;
+  $("generatorForm").reset();
+  $("magicLinkWrap").classList.add("hidden");
+  $("magicLink").required = false;
+  $("generatorEmail").disabled = false;
+  $("generatorServer").disabled = false;
+  $("generatorSubmit").textContent = "SEND MAGIC LINK ↗";
+  $("generatorMessage").textContent = "";
 }
 
 $("authOpen").addEventListener("click", openAuth);
@@ -102,10 +115,9 @@ $("authForm").addEventListener("submit", async (event) => {
   try {
     if (isSignUp) {
       await api("/register", { method: "POST", body: JSON.stringify({ username, password }) });
-      $("authMessage").textContent = "Account created. Sign in with your new username.";
-      $("password").value = "";
       setAuthMode(false);
       $("usernameAuth").value = username;
+      $("password").value = "";
       $("authMessage").textContent = "Account created. You can sign in now.";
     } else {
       const result = await api("/login", { method: "POST", body: JSON.stringify({ username, password }) });
@@ -120,6 +132,70 @@ $("authForm").addEventListener("submit", async (event) => {
   } finally {
     submit.disabled = false;
     submit.textContent = isSignUp ? "CREATE ACCOUNT ↗" : "SIGN IN ↗";
+  }
+});
+
+$("openGenerator").addEventListener("click", () => {
+  if (!currentUser) return openAuth();
+  resetGenerator();
+  $("generatorDialog").showModal();
+});
+
+$("generatorForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!currentUser) return openAuth();
+  const submit = $("generatorSubmit");
+  submit.disabled = true;
+  $("generatorMessage").textContent = "";
+  try {
+    if (generatorStep === 0) {
+      const result = await api("/generate", {
+        method: "POST",
+        auth: true,
+        body: JSON.stringify({
+          action: "send-link",
+          serverId: $("generatorServer").value,
+          email: $("generatorEmail").value.trim()
+        })
+      });
+      if (result.already_premium) {
+        $("generatorMessage").textContent = "This account is already premium. No request was charged.";
+        loadDashboard();
+        return;
+      }
+      generatorStep = 1;
+      $("magicLinkWrap").classList.remove("hidden");
+      $("magicLink").required = true;
+      $("generatorEmail").disabled = true;
+      $("generatorServer").disabled = true;
+      $("generatorSubmit").textContent = "VERIFY MAGIC LINK ↗";
+      $("generatorMessage").textContent = "Magic link requested. Check your own email inbox or spam, then paste the link here.";
+      loadDashboard();
+    } else {
+      const result = await api("/generate", {
+        method: "POST",
+        auth: true,
+        body: JSON.stringify({
+          action: "verify-link",
+          serverId: $("generatorServer").value,
+          email: $("generatorEmail").value.trim(),
+          magicLink: $("magicLink").value.trim()
+        })
+      });
+      $("generatorMessage").textContent = result.message || "Process completed successfully.";
+      toast("AM process completed.");
+      loadDashboard();
+      loadStats();
+      setTimeout(() => {
+        $("generatorDialog").close();
+        resetGenerator();
+      }, 1300);
+    }
+  } catch (error) {
+    $("generatorMessage").textContent = error.message || "Process failed.";
+    if (generatorStep === 0) loadDashboard();
+  } finally {
+    submit.disabled = false;
   }
 });
 
