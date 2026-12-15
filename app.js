@@ -479,13 +479,24 @@ window.addEventListener("focus", loadStats);
 })();
 
 
-// Global public activity ticker. The message keeps moving even when there are no recent events.
+// Seamless global activity ticker: two identical text groups create an unbroken marquee.
 function setActivityTicker(text){
  const message=$("activityMessage"),live=$("activityLive");if(!message||!live)return;
- message.textContent=text;
- message.classList.remove("is-moving");
- void message.offsetWidth;
- message.classList.add("is-moving");
+ const nextText=String(text||"HARAP GUNAKAN LAYANAN DENGAN BIJAK");
+ if(message.dataset.tickerText!==nextText){
+  message.dataset.tickerText=nextText;
+  message.replaceChildren();
+  for(let i=0;i<2;i++){
+   const copy=document.createElement("span");
+   copy.className="activity-copy";
+   copy.textContent=nextText;
+   if(i===1)copy.setAttribute("aria-hidden","true");
+   message.appendChild(copy);
+  }
+  message.classList.remove("is-moving");
+  void message.offsetWidth;
+  message.classList.add("is-moving");
+ }
  live.classList.remove("is-idle");
 }
 async function loadGlobalActivity(){
@@ -495,7 +506,10 @@ async function loadGlobalActivity(){
   const data=await response.json();
   const items=Array.isArray(data.activities)?data.activities:[];
   const labels=items.slice(0,8).map(item=>String(item.label||"AM Premium berhasil dibuat")).filter(Boolean);
-  setActivityTicker(labels.length?labels.join("     •     ")+"     •     RAPPSXYZ AM":"HARAP GUNAKAN LAYANAN DENGAN BIJAK");
+  const tickerText=labels.length
+   ? labels.join("     |     ")+"     |     RAPPSXYZ AM"
+   : "HARAP GUNAKAN LAYANAN DENGAN BIJAK";
+  setActivityTicker(tickerText);
  }catch(error){
   setActivityTicker("HARAP GUNAKAN LAYANAN DENGAN BIJAK");
   console.warn("Global activity:",error);
