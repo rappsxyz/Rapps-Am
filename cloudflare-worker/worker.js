@@ -121,7 +121,7 @@ export default {async fetch(request,env){
 function getRole(user){if(!user)return "MEMBER";if(String(user.username||"").toLowerCase()==="rappsxyz00")return "DEVELOPER";const role=String(user.role||"MEMBER").toUpperCase();return ["MEMBER","PREMIUM","MODERATOR","ADMIN","DEVELOPER"].includes(role)?role:"MEMBER";}
 function roleRank(role){return ({MEMBER:0,PREMIUM:1,MODERATOR:2,ADMIN:3,DEVELOPER:4})[role]??0;}
 function announcementLabel(x){const role=String(x.role||"MEMBER").toUpperCase(),message=String(x.message||"").slice(0,500);return role==="DEVELOPER"?"[ PENGUMUMAN RESMI ] "+message+" [ DEVELOPER ]":"[ "+role+" ] "+message;}
-function addActivityEvent(d,event){d.activity_events=Array.isArray(d.activity_events)?d.activity_events:[];d.activity_events.push({label:event.label,source:event.source,created_at:Date.now()});if(d.activity_events.length>40)d.activity_events=d.activity_events.slice(-40);}
+function addActivityEvent(d,event){d.activity_events=Array.isArray(d.activity_events)?d.activity_events:[];d.activity_events.push({label:event.label,username:event.username||"",action:event.action||"Berhasil Premium",source:event.source,created_at:Date.now()});if(d.activity_events.length>40)d.activity_events=d.activity_events.slice(-40);}
 function cleanUsername(v){v=String(v||"").trim();return /^[a-zA-Z0-9_]{3,24}$/.test(v)?v:null;}
 function dailyLimit(e){const n=Number(e.DAILY_LIMIT||10);return Number.isInteger(n)&&n>0?n:10;}
 function jakartaDate(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}
