@@ -525,7 +525,7 @@ async function loadAdminUsers(){
  if(!currentUser?.token)return;
  try{const d=await api("/admin/users",{auth:true}),box=$("adminUserList");if(!box)return;
  const role=($("profileRole")?.querySelector(".role-badge")?.textContent||"MEMBER").trim(),rank=({MEMBER:0,PREMIUM:1,MODERATOR:2,ADMIN:3,DEVELOPER:4})[role]??0;
- const choices=rank===4?["MEMBER","PREMIUM","MODERATOR","ADMIN","DEVELOPER"]:rank===3?["MEMBER","PREMIUM","MODERATOR"]:["PREMIUM"];
+ const choices=rank===4?["MEMBER","PREMIUM","MODERATOR","ADMIN","DEVELOPER"]:rank===3?["MEMBER","PREMIUM","MODERATOR"]:["MEMBER","PREMIUM"];
  box.innerHTML=d.users.map(u=>'<div class="admin-user-row"><div><strong>'+escapeHTML(u.username)+'</strong><small>'+escapeHTML(u.role)+' · '+Number(u.total_success||0)+' sukses</small></div><select data-user="'+escapeHTML(u.username)+'">'+choices.map(r=>'<option value="'+r+'" '+(u.role===r?"selected":"")+'>'+r+'</option>').join("")+'</select></div>').join("");
  box.querySelectorAll("select").forEach(s=>s.addEventListener("change",async()=>{try{const r=await api("/admin/role",{method:"POST",auth:true,body:JSON.stringify({username:s.dataset.user,role:s.value})});toast(r.username+" sekarang "+r.role);loadAdminUsers();}catch(e){toast(e.message);loadAdminUsers();}}));
  }catch(e){const box=$("adminUserList");if(box)box.innerHTML='<p class="empty-state">'+escapeHTML(e.message)+'</p>';}
