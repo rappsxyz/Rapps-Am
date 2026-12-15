@@ -198,3 +198,23 @@ main{width:100%;min-width:0}
   .announcement-popup-marquee{padding:9px 0;margin-bottom:7px}
   .announcement-popup-track{font-size:15px}
 }
+
+
+/* INBOX: FILTER TABS + INDEPENDENT SCROLLING HISTORY */
+.notification-list{min-width:0}
+.notification-unread-count{font:700 9px var(--mono);letter-spacing:.8px;color:var(--red);padding:0 0 10px}
+.notification-tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0 0 10px}
+.notification-tab{border:1.5px solid var(--ink);background:transparent;color:var(--ink);padding:9px 7px;font:700 9px var(--mono);text-transform:uppercase;cursor:pointer;transition:background .18s,color .18s,transform .18s}
+.notification-tab.active{background:var(--ink);color:var(--paper);box-shadow:3px 3px 0 var(--red)}
+.notification-tab:active{transform:translateY(1px)}
+.notification-items-scroll{max-height:340px;overflow-y:auto;overscroll-behavior:contain;padding:0 7px 8px 0;scrollbar-width:thin;scrollbar-color:var(--red) transparent}
+.notification-items-scroll::-webkit-scrollbar{width:5px}
+.notification-items-scroll::-webkit-scrollbar-thumb{background:var(--red);border-radius:8px}
+.notification-items-scroll .notification-item{padding:12px 0}
+.notification-items-scroll .notification-item strong{display:block;font-size:14px;line-height:1.45;margin:5px 0 7px;overflow-wrap:anywhere}
+.notification-items-scroll .announcement-tag{font:700 9px var(--mono);letter-spacing:.5px}
+.notification-items-scroll .announcement-read-state{display:inline-block;margin:7px 0 9px;padding:4px 6px;border:1px solid currentColor;font:700 8px var(--mono);color:var(--muted)}
+.notification-items-scroll .announcement-read-button,.notification-items-scroll .announcement-delete{display:inline-flex;width:auto;min-height:0;margin:5px 6px 0 0;padding:7px 9px;font:700 8px var(--mono);cursor:pointer}
+.notification-items-scroll .announcement-hide-button{border-color:var(--ink);background:transparent;color:var(--ink)}
+.notification-items-scroll .announcement-global-delete{border-color:var(--red);background:var(--red);color:#fff}
+@media(max-width:600px){.notification-items-scroll{max-height:300px}.notification-tab{font-size:8px;padding:9px 4px}}
