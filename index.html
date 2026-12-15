@@ -9,15 +9,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=globalstats1">
+  <link rel="stylesheet" href="./styles.css?v=activityticker1">
   <link rel="stylesheet" href="./tools.css?v=4">
 </head>
 <body>
   <div class="grain"></div>
-<header class="topbar" id="home"><button id="menuToggle" class="menu-toggle" aria-label="Buka menu" aria-expanded="false">☰</button>
+<header class="topbar" id="home"><button id="menuToggle" class="menu-toggle" aria-label="Buka menu" aria-expanded="false"><i data-lucide="menu"></i></button>
     <a class="brand" href="#"><span class="brand-mark">AM<span>!</span></span><span class="brand-copy">MULTI SERVICE<small>THE MOTION CHAPTER</small></span></a>
-    <div class="top-actions"><span class="issue-tag">ISSUE Nº 001</span><button id="themeToggle" class="icon-btn" aria-label="Toggle theme">◐</button><button id="authOpen" class="button button-dark">SIGN IN ↗</button><button id="signOut" class="button button-dark hidden">SIGN OUT ↗</button></div>
+    <div class="top-actions"><span class="issue-tag">ISSUE Nº 001</span><button id="themeToggle" class="icon-btn" aria-label="Toggle theme"><i data-lucide="contrast"></i></button><button id="authOpen" class="button button-dark">SIGN IN <i data-lucide="arrow-up-right"></i></button><button id="signOut" class="button button-dark hidden">SIGN OUT <i data-lucide="log-out"></i></button></div>
   </header>
+
+  <section class="activity-ticker" id="activityTicker" aria-label="Aktivitas terbaru"><span class="activity-live" id="activityLive"><i></i> LIVE</span><div class="activity-window"><div class="activity-message" id="activityMessage">HARAP GUNAKAN LAYANAN DENGAN BIJAK</div></div></section>
 
   <main>
     <section class="hero">
@@ -117,7 +119,8 @@
     </form>
   </dialog>
   <div id="toast" class="toast" role="status"></div>
-  <script type="module" src="./app.js?v=globalstats1"></script>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <script type="module" src="./app.js?v=activityticker1"></script>
   <script type="module" src="./tools.js?v=4"></script>
 </body>
 </html>
