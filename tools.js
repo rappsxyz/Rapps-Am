@@ -80,6 +80,73 @@ async function readTemp(id){
 $t("tempUseForPremium").addEventListener("click",()=>{if(!mailbox?.email)return;window.dispatchEvent(new CustomEvent("am-bulk-use-email",{detail:{email:mailbox.email}}));});
 $t("tempRefresh").addEventListener("click",async()=>{if(!mailbox?.token)return;const b=$t("tempRefresh"),box=$t("tempInbox");busy(b,true,"MEMERIKSA…");box.textContent="Memuat inbox…";$t("tempRead").replaceChildren();try{const d=await json("https://tempail.top/api/messages/"+encodeURIComponent(mailbox.token)+"/ApiTempail",{},20000);if(d?.status!=="success")throw new Error(d?.message||"Gagal mengambil inbox.");const messages=d.data?.messages||[];box.replaceChildren();const h=document.createElement("p");h.className="temp-inbox-heading";h.textContent="INBOX · "+(d.data.mailbox||mailbox.email)+" · "+messages.length+" pesan";box.append(h);if(!messages.length){const p=document.createElement("p");p.className="tool-empty";p.textContent="Belum ada pesan masuk.";box.append(p)}messages.forEach(m=>{const row=document.createElement("div");row.className="temp-message";const subject=document.createElement("strong");subject.textContent=m.subject||"(Tanpa subjek)";const from=document.createElement("small");from.textContent=m.from_email||m.from||"Pengirim tidak diketahui";const btn=document.createElement("button");btn.type="button";btn.className="button button-outline";btn.textContent="BACA PESAN";btn.addEventListener("click",()=>readTemp(m.id));row.append(subject,from,btn);box.append(row)})}catch(e){err(box,e)}finally{busy(b,false)}});
 
-// TikTok downloader: YuuLabs first, TikWM fallback; provider-hosted download URLs.
-$t("ttDownloadForm").addEventListener("submit",async e=>{e.preventDefault();const url=$t("ttDownloadUrl").value.trim(),status=$t("ttDownloadStatus"),out=$t("ttDownloadResults"),b=$t("ttDownloadSubmit");if(!validTikTok(url)){status.textContent="Masukkan URL TikTok yang valid.";return}busy(b,true,"MEMPROSES LINK…");status.textContent="Mengambil informasi video…";out.replaceChildren();try{let media=[],title="",author="",provider="";try{const d=await json("https://api.yuulabs.web.id/api/downloader/tiktok?url="+encodeURIComponent(url),{},35000);if(!d?.status||!d.result)throw new Error(d?.message||"YuuLabs tidak mengembalikan media.");const r=d.result;title=r.description||"";author=r.author||"";provider="YuuLabs";if(r.videoUrl)media.push({type:"video",label:"Video tanpa watermark",url:r.videoUrl});if(r.hdVideo)media.push({type:"video",label:"Video HD",url:r.hdVideo});if(r.audioUrl)media.push({type:"audio",label:"Audio MP3",url:r.audioUrl})}catch(primary){const endpoint="https://www.tikwm.com/api/?url="+encodeURIComponent(url)+"&count=12&cursor=0&web=1&hd=1";const d=await json(endpoint,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:""},35000);const r=d?.data;if(!r)throw new Error(primary?.message||d?.msg||"TikTok API tidak mengembalikan data.");title=r.title||"";author=r.author?.nickname||r.author?.unique_id||"";provider="TikWM";const abs=x=>{try{return new URL(x,"https://www.tikwm.com").href}catch{return""}};if(r.hdplay)media.push({type:"video",label:"Video HD",url:abs(r.hdplay)});if(r.play)media.push({type:"video",label:"Video tanpa watermark",url:abs(r.play)});const audio=r.music_info?.play||r.music;if(audio)media.push({type:"audio",label:"Audio MP3",url:abs(audio)})}media=media.filter(x=>/^https?:\/\//i.test(x.url||""));if(!media.length)throw new Error("Link unduhan tidak ditemukan untuk video ini.");status.textContent="Media ditemukan · "+provider+(author?" · @"+author:"")+(title?" · "+title:"");media.forEach(x=>{const a=document.createElement("a");a.className="tool-download-link";a.href=x.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=x.label+" ↗";a.dataset.kind=x.type;out.append(a)})}catch(e){err(status,e)}finally{busy(b,false)}});
+// TikTok downloader: show an inline preview and download media without leaving the toolbox.
+const downloadMedia=async(item,button)=>{
+ const old=button.textContent;button.disabled=true;button.textContent="MENYIAPKAN…";
+ try{
+  const response=await fetch(item.url,{mode:"cors"});
+  if(!response.ok)throw new Error("HTTP "+response.status);
+  const blob=await response.blob();
+  if(!blob.size)throw new Error("File kosong.");
+  const ext=item.type==="audio"?"mp3":"mp4";
+  const objectUrl=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=objectUrl;a.download="Rappsxyz-TikTok-"+Date.now()+"."+ext;
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(objectUrl),60000);
+  button.textContent="BERHASIL ✓";
+ }catch(error){
+  const fallback=document.createElement("a");fallback.href=item.url;fallback.target="_blank";fallback.rel="noopener noreferrer";fallback.className="tt-direct-fallback";fallback.textContent="BUKA FILE MEDIA ↗";
+  button.insertAdjacentElement("afterend",fallback);
+  button.textContent="UNDUHAN LANGSUNG DIBATASI";
+  status.textContent="Browser atau server media membatasi unduhan langsung. Gunakan tautan file media di samping tombol; ini bukan halaman downloader.";
+ }finally{button.disabled=false;if(button.textContent==="MENYIAPKAN…")button.textContent=old}
+};
+$t("ttDownloadForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const url=$t("ttDownloadUrl").value.trim(),status=$t("ttDownloadStatus"),out=$t("ttDownloadResults"),b=$t("ttDownloadSubmit");
+ if(!validTikTok(url)){status.textContent="Masukkan URL TikTok yang valid.";return}
+ busy(b,true,"MEMPROSES LINK…");status.textContent="Mengambil informasi video…";out.replaceChildren();
+ try{
+  let media=[],title="",author="",provider="",cover="";
+  try{
+   const d=await json("https://api.yuulabs.web.id/api/downloader/tiktok?url="+encodeURIComponent(url),{},35000);
+   if(!d?.status||!d.result)throw new Error(d?.message||"YuuLabs tidak mengembalikan media.");
+   const r=d.result;title=r.description||"";author=r.author||"";cover=r.cover||r.coverUrl||r.thumbnail||"";provider="YuuLabs";
+   if(r.videoUrl)media.push({type:"video",label:"Video tanpa watermark",url:r.videoUrl});
+   if(r.hdVideo)media.push({type:"video",label:"Video HD",url:r.hdVideo});
+   if(r.audioUrl)media.push({type:"audio",label:"Audio MP3",url:r.audioUrl});
+  }catch(primary){
+   const endpoint="https://www.tikwm.com/api/?url="+encodeURIComponent(url)+"&count=12&cursor=0&web=1&hd=1";
+   const d=await json(endpoint,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:""},35000);
+   const r=d?.data;if(!r)throw new Error(primary?.message||d?.msg||"TikTok API tidak mengembalikan data.");
+   title=r.title||"";author=r.author?.nickname||r.author?.unique_id||"";cover=r.cover||r.origin_cover||"";provider="TikWM";
+   const abs=x=>{try{return new URL(x,"https://www.tikwm.com").href}catch{return""}};
+   if(r.hdplay)media.push({type:"video",label:"Video HD",url:abs(r.hdplay)});
+   if(r.play)media.push({type:"video",label:"Video tanpa watermark",url:abs(r.play)});
+   const audio=r.music_info?.play||r.music;if(audio)media.push({type:"audio",label:"Audio MP3",url:abs(audio)});
+  }
+  media=media.filter(x=>/^https?:\/\//i.test(x.url||""));
+  if(!media.length)throw new Error("Link unduhan tidak ditemukan untuk video ini.");
+  const video=media.find(x=>x.type==="video");
+  status.textContent="Media ditemukan · "+provider+(author?" · @"+author:"");
+  const preview=document.createElement("section");preview.className="tt-preview";
+  if(video){
+   const player=document.createElement("video");player.className="tt-preview-video";player.controls=true;player.playsInline=true;player.preload="metadata";player.src=video.url;
+   if(cover&&/^https?:\/\//i.test(cover))player.poster=cover;
+   preview.append(player);
+  }
+  const info=document.createElement("div");info.className="tt-preview-info";
+  const heading=document.createElement("strong");heading.textContent=title||"VIDEO TIKTOK";
+  const byline=document.createElement("small");byline.textContent=(author?"@"+author+" · ":"")+provider;
+  info.append(heading,byline);preview.append(info);
+  const actions=document.createElement("div");actions.className="tt-media-actions";
+  media.forEach(item=>{
+   const wrap=document.createElement("div");wrap.className="tt-media-action";
+   const label=document.createElement("span");label.textContent=item.label;
+   const button=document.createElement("button");button.type="button";button.className="button button-red full";button.textContent="DOWNLOAD "+(item.type==="audio"?"MP3":"VIDEO")+" ↓";
+   button.addEventListener("click",()=>downloadMedia(item,button));
+   wrap.append(label,button);actions.append(wrap);
+  });
+  preview.append(actions);out.append(preview);
+ }catch(e){err(status,e)}finally{busy(b,false)}
+});
 }
