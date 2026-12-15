@@ -87,8 +87,8 @@ main{width:100%;min-width:0}
 @keyframes activityPulse{0%{box-shadow:0 0 0 0 #22c55e66;transform:scale(.92)}70%{box-shadow:0 0 0 8px #22c55e00;transform:scale(1)}100%{box-shadow:0 0 0 0 #22c55e00;transform:scale(.92)}}
 .activity-window{min-width:0;flex:1;overflow:hidden;white-space:nowrap}
 .activity-message{display:block;width:max-content;max-width:100%;font:700 11px var(--mono);letter-spacing:.4px;color:var(--ink)}
-.activity-message.is-moving{max-width:none;padding-left:100%;animation:activityTravel 18s linear infinite}
-@keyframes activityTravel{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+.activity-message.is-moving{max-width:none;padding-left:0;animation:activityTravel 18s linear infinite}
+@keyframes activityTravel{from{transform:translateX(-100%)}to{transform:translateX(100vw)}}
 .activity-message:hover{animation-play-state:paused}
 [data-lucide],.drawer-link svg{width:17px;height:17px;stroke-width:2;vertical-align:middle;flex:0 0 auto}
 .menu-toggle svg{width:20px;height:20px}.icon-btn svg{width:18px;height:18px}.top-actions .button svg{width:14px;height:14px}
