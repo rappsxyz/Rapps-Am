@@ -224,8 +224,9 @@ main{width:100%;min-width:0}
 
 
 
-/* Alight Motion icon: strict bounds prevent the source image from expanding the service panel */
-.service-graphic{min-width:0;min-height:0}
-.service-graphic>img.service-app-icon{display:block!important;width:112px!important;height:112px!important;min-width:112px!important;max-width:112px!important;min-height:112px!important;max-height:112px!important;object-fit:contain!important;aspect-ratio:1/1;flex:none;position:relative;z-index:1;border:3px solid #171717;border-radius:23px;box-shadow:6px 6px 0 #e6322b;transform:rotate(3deg);background:#171717}
-@media(max-width:760px){.service-graphic>img.service-app-icon{width:100px!important;height:100px!important;min-width:100px!important;max-width:100px!important;min-height:100px!important;max-height:100px!important;border-radius:21px}}
-@media(max-width:420px){.service-graphic>img.service-app-icon{width:88px!important;height:88px!important;min-width:88px!important;max-width:88px!important;min-height:88px!important;max-height:88px!important;border-radius:18px}}
+
+
+/* Flat AM theme icon, centered with breathing room inside the small service frame */
+.service-graphic>img.service-app-icon{display:block!important;width:112px!important;height:112px!important;min-width:0!important;max-width:calc(100% - 24px)!important;min-height:0!important;max-height:calc(100% - 24px)!important;object-fit:contain!important;aspect-ratio:1/1;flex:none;position:relative;z-index:1;border:0;border-radius:0;box-shadow:none;transform:rotate(-4deg);background:transparent}
+@media(max-width:760px){.service-graphic>img.service-app-icon{width:104px!important;height:104px!important;max-width:calc(100% - 20px)!important;max-height:calc(100% - 20px)!important}}
+@media(max-width:420px){.service-graphic>img.service-app-icon{width:100px!important;height:100px!important;max-width:calc(100% - 18px)!important;max-height:calc(100% - 18px)!important}}
