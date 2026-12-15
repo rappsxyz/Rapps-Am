@@ -311,13 +311,14 @@ sideLinks.forEach(link => link.addEventListener("click", () => {
     links.append(a);
   });
   const toggle=document.getElementById("menuToggle");
+  if (!toggle) { console.error("AM navigation: menuToggle button missing"); return; }
   const close=()=>{document.body.classList.remove("menu-open");toggle?.setAttribute("aria-expanded","false");};
   const showPage=id=>{
     document.querySelectorAll(".page-view").forEach(p=>p.classList.toggle("active",p.id==="page-"+id));
     links.querySelectorAll(".drawer-link").forEach(a=>a.classList.toggle("active",a.dataset.page===id));
     close();window.scrollTo({top:0,behavior:"smooth"});
   };
-  toggle?.addEventListener("click",()=>{const open=!document.body.classList.contains("menu-open");document.body.classList.toggle("menu-open",open);toggle.setAttribute("aria-expanded",String(open));});
+  toggle.addEventListener("click",()=>{const open=!document.body.classList.contains("menu-open");document.body.classList.toggle("menu-open",open);toggle.setAttribute("aria-expanded",String(open));});
   drawer.querySelector("#drawerClose").addEventListener("click",close);
   shade.addEventListener("click",close);
   document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
