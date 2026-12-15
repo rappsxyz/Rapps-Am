@@ -111,6 +111,8 @@ function setGeneratorMode(mode) {
   generatorMode = mode === "bulk" ? "bulk" : "personal";
   $("modePersonal").classList.toggle("active", generatorMode === "personal");
   $("modeBulk").classList.toggle("active", generatorMode === "bulk");
+  $("modePersonal").disabled = generatorStep === 1;
+  $("modeBulk").disabled = generatorStep === 1;
   $("generatorEmailLabel").classList.toggle("hidden", generatorMode === "bulk");
   $("generatorBulkPanel").classList.toggle("hidden", generatorMode !== "bulk");
   $("generatorEmail").required = generatorMode === "personal";
@@ -306,6 +308,7 @@ $("generatorForm").addEventListener("submit", async (event) => {
         return;
       }
       generatorStep = 1;
+      setGeneratorMode(generatorMode);
       $("generatorEmail").value = requestEmail;
       $("generatorEmail").disabled = true;
       $("generatorServer").disabled = true;
