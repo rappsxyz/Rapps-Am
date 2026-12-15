@@ -182,8 +182,9 @@ $("generatorForm").addEventListener("submit", async (event) => {
           magicLink: $("magicLink").value.trim()
         })
       });
-      $("generatorMessage").textContent = result.message || "Process completed successfully.";
-      toast("AM process completed.");
+      const notice = result.notification_sent ? "Process berhasil. Notifikasi Telegram terkirim." : "Proses berhasil, tetapi notifikasi Telegram belum terkonfirmasi.";
+      $("generatorMessage").textContent = notice;
+      toast(result.notification_sent ? "AM process completed." : "AM completed; notification pending.");
       loadDashboard();
       loadStats();
       setTimeout(() => {
