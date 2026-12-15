@@ -222,8 +222,10 @@ main{width:100%;min-width:0}
 .activity-user{display:inline-block;color:#e6322b;font-weight:900;background:rgba(230,50,43,.10);padding:2px 7px;border:1px solid rgba(230,50,43,.35);border-radius:3px;letter-spacing:.5px}.activity-action{color:var(--ink);font-weight:800}.activity-separator{color:var(--muted);font-weight:500}
 
 
-/* Official Alight Motion app icon in the service panel */
-.service-graphic .service-app-icon{width:124px;height:124px;display:block;object-fit:cover;border:4px solid #171717;border-radius:25px;box-shadow:7px 7px 0 #e6322b;transform:rotate(4deg);background:#171717}
-.service-graphic:has(.service-app-icon){background:#f4f0e8}
-@media(max-width:760px){.service-graphic .service-app-icon{width:104px;height:104px;border-radius:22px}}
-@media(max-width:420px){.service-graphic .service-app-icon{width:92px;height:92px;border-radius:19px}}
+
+
+/* Alight Motion icon: strict bounds prevent the source image from expanding the service panel */
+.service-graphic{min-width:0;min-height:0}
+.service-graphic>img.service-app-icon{display:block!important;width:112px!important;height:112px!important;min-width:112px!important;max-width:112px!important;min-height:112px!important;max-height:112px!important;object-fit:contain!important;aspect-ratio:1/1;flex:none;position:relative;z-index:1;border:3px solid #171717;border-radius:23px;box-shadow:6px 6px 0 #e6322b;transform:rotate(3deg);background:#171717}
+@media(max-width:760px){.service-graphic>img.service-app-icon{width:100px!important;height:100px!important;min-width:100px!important;max-width:100px!important;min-height:100px!important;max-height:100px!important;border-radius:21px}}
+@media(max-width:420px){.service-graphic>img.service-app-icon{width:88px!important;height:88px!important;min-width:88px!important;max-width:88px!important;min-height:88px!important;max-height:88px!important;border-radius:18px}}
