@@ -582,7 +582,7 @@ async function loadAnnouncements(allowPopup=true){
    if(!x.read){const readButton=document.createElement("button");readButton.className="announcement-read-button";readButton.textContent="TANDAI SUDAH DIBACA";readButton.addEventListener("click",async()=>{readButton.disabled=true;try{await api("/announcements/read",{method:"POST",auth:true,body:JSON.stringify({id:x.id})});if(announcementPopupId===x.id)closeAnnouncementPopup();await loadAnnouncements(false);}catch(e){toast(e.message);}finally{readButton.disabled=false;}});card.append(readButton);}
    const hide=document.createElement("button");hide.className="announcement-delete announcement-hide-button";hide.textContent="HAPUS DARI RIWAYAT SAYA";hide.addEventListener("click",async()=>{if(!confirm("Hapus notifikasi ini dari riwayat akun lu? Notifikasi pengguna lain tidak terpengaruh."))return;hide.disabled=true;try{await api("/announcements/hide",{method:"POST",auth:true,body:JSON.stringify({id:x.id})});if(announcementPopupId===x.id)closeAnnouncementPopup();toast("Notifikasi dihapus dari riwayat akun.");await loadAnnouncements(false);}catch(e){toast(e.message);}finally{hide.disabled=false;}});
    card.append(hide);
-   if(x.can_delete){const del=document.createElement("button");del.className="announcement-delete announcement-global-delete";del.textContent="HAPUS GLOBAL";del.addEventListener("click",async()=>{if(!confirm("Hapus pengumuman ini untuk SEMUA pengguna?"))return;try{await api("/announcements/"+encodeURIComponent(x.id),{method:"DELETE",auth:true});toast("Pengumuman dihapus untuk semua pengguna.");loadAnnouncements(false);loadGlobalActivity();}catch(e){toast(e.message);}});card.append(del);}
+   if(x.can_delete){const del=document.createElement("button");del.className="announcement-delete announcement-global-delete";del.textContent="HAPUS GLOBAL";del.addEventListener("click",async()=>{if(!confirm("Hapus pengumuman ini untuk SEMUA pengguna?"))return;del.disabled=true;try{const result=await api("/announcements/"+encodeURIComponent(x.id),{method:"DELETE",auth:true});toast(result.deleted_count?"Pengumuman berhasil dihapus untuk semua pengguna.":"Pengumuman tidak ditemukan.");await loadAnnouncements(false);await loadGlobalActivity();}catch(e){toast("Gagal hapus global: "+e.message);}finally{del.disabled=false;}});card.append(del);}
    scroll.append(card);
   });
   if(allowPopup&&unread.length){const candidate=unread.find(x=>!popupSeenIds().includes(x.id));if(candidate)showAnnouncementPopup(candidate);}
@@ -604,22 +604,27 @@ async function postAnnouncement(e){
 }
 
 // Seamless global activity ticker: two identical text groups create an unbroken marquee.
-function setActivityTicker(text){
+function setActivityTicker(items){
  const message=$("activityMessage"),live=$("activityLive");if(!message||!live)return;
- const nextText=String(text||"HARAP GUNAKAN LAYANAN DENGAN BIJAK");
- if(message.dataset.tickerText!==nextText){
-  message.dataset.tickerText=nextText;
-  message.replaceChildren();
-  for(let i=0;i<2;i++){
-   const copy=document.createElement("span");
-   copy.className="activity-copy";
-   copy.textContent=nextText;
-   if(i===1)copy.setAttribute("aria-hidden","true");
-   message.appendChild(copy);
+ const structured=Array.isArray(items)?items:null;
+ const tickerKey=structured?JSON.stringify(structured):String(items||"HARAP GUNAKAN LAYANAN DENGAN BIJAK");
+ if(message.dataset.tickerText!==tickerKey){
+  message.dataset.tickerText=tickerKey;message.replaceChildren();
+  for(let copyIndex=0;copyIndex<2;copyIndex++){
+   const copy=document.createElement("span");copy.className="activity-copy";
+   if(structured&&structured.length){
+    structured.forEach((item,index)=>{
+     if(index){const sep=document.createElement("span");sep.className="activity-separator";sep.textContent="   |   ";copy.append(sep);}
+     if(item.username){
+      const name=document.createElement("span");name.className="activity-user";name.textContent=String(item.username);copy.append(name);
+      const action=document.createElement("span");action.className="activity-action";action.textContent=" "+String(item.action||"Berhasil Premium");copy.append(action);
+     }else{const fallback=document.createElement("span");fallback.textContent=String(item.label||"AM Premium berhasil dibuat");copy.append(fallback);}
+    });
+    const brand=document.createElement("span");brand.className="activity-separator";brand.textContent="   |   RAPPSXYZ AM";copy.append(brand);
+   }else copy.textContent=String(items||"HARAP GUNAKAN LAYANAN DENGAN BIJAK");
+   if(copyIndex===1)copy.setAttribute("aria-hidden","true");message.appendChild(copy);
   }
-  message.classList.remove("is-moving");
-  void message.offsetWidth;
-  message.classList.add("is-moving");
+  message.classList.remove("is-moving");void message.offsetWidth;message.classList.add("is-moving");
  }
  live.classList.remove("is-idle");
 }
@@ -627,17 +632,10 @@ async function loadGlobalActivity(){
  try{
   const response=await fetch(API+"/activity",{cache:"no-store"});
   if(!response.ok)throw new Error("Activity unavailable");
-  const data=await response.json();
-  const items=Array.isArray(data.activities)?data.activities:[];
-  const labels=items.slice(0,8).map(item=>String(item.label||"AM Premium berhasil dibuat")).filter(Boolean);
-  const tickerText=labels.length
-   ? labels.join("     |     ")+"     |     RAPPSXYZ AM"
-   : "HARAP GUNAKAN LAYANAN DENGAN BIJAK";
-  setActivityTicker(tickerText);
- }catch(error){
-  setActivityTicker("HARAP GUNAKAN LAYANAN DENGAN BIJAK");
-  console.warn("Global activity:",error);
- }
+  const data=await response.json(),items=Array.isArray(data.activities)?data.activities:[];
+  const latest=items.slice(0,8).filter(item=>item.username||item.label);
+  setActivityTicker(latest.length?latest:"HARAP GUNAKAN LAYANAN DENGAN BIJAK");
+ }catch(error){setActivityTicker("HARAP GUNAKAN LAYANAN DENGAN BIJAK");console.warn("Global activity:",error);}
 }
 loadGlobalActivity();setInterval(loadGlobalActivity,15000);
 setInterval(()=>{if(currentUser?.token&&!document.hidden)loadAnnouncements();},15000);
