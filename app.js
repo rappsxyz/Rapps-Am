@@ -1,7 +1,7 @@
 const API = "https://am-premium-free-api.rappsxyz.workers.dev";
 const SESSION_KEY = "am_premium_free_session_v1";
 const $ = (id) => document.getElementById(id);
-let currentUser = null;
+let currentUser = null;\nlet activeAnnouncementTab = "unread";
 let isSignUp = false;
 let generatorStep = 0;
 let generatorMode = "personal";
@@ -556,10 +556,20 @@ async function loadAnnouncements(allowPopup=true){
  if(!currentUser?.token)return;
  try{
   const d=await api("/announcements",{auth:true}),items=Array.isArray(d.announcements)?d.announcements:[],box=$("notificationList");if(!box)return;
-  const unread=items.filter(x=>!x.read);box.replaceChildren();
+  const unread=items.filter(x=>!x.read),read=items.filter(x=>x.read);
+  box.replaceChildren();
   const count=document.createElement("div");count.className="notification-unread-count";count.textContent=unread.length+" BELUM DIBACA";box.append(count);
-  if(!items.length){const empty=document.createElement("p");empty.className="empty-state";empty.textContent="Belum ada pengumuman.";box.append(empty);}
-  items.forEach(x=>{
+  const tabs=document.createElement("div");tabs.className="notification-tabs";
+  [["unread","Belum dibaca",unread.length],["read","Sudah dibaca",read.length]].forEach(([key,label,total])=>{
+   const tab=document.createElement("button");tab.type="button";tab.className="notification-tab"+(activeAnnouncementTab===key?" active":"");tab.textContent=label+" · "+total;
+   tab.setAttribute("aria-pressed",String(activeAnnouncementTab===key));
+   tab.addEventListener("click",()=>{activeAnnouncementTab=key;loadAnnouncements(false);});tabs.append(tab);
+  });
+  box.append(tabs);
+  const scroll=document.createElement("div");scroll.className="notification-items-scroll";box.append(scroll);
+  const visible=activeAnnouncementTab==="unread"?unread:read;
+  if(!visible.length){const empty=document.createElement("p");empty.className="empty-state";empty.textContent=activeAnnouncementTab==="unread"?"Tidak ada notifikasi yang belum dibaca.":"Belum ada notifikasi yang sudah dibaca.";scroll.append(empty);}
+  visible.forEach(x=>{
    const card=document.createElement("article");card.className="notification-item announcement-item "+(x.read?"is-read":"is-unread");
    const tag=document.createElement("div");tag.className="announcement-tag";tag.textContent=x.role==="DEVELOPER"?"[ PENGUMUMAN ]":"[ "+String(x.role||"MEMBER")+" ]";
    if(x.role==="DEVELOPER"){const badge=document.createElement("span");badge.className="announcement-inline-badge";badge.textContent="DEVELOPER ✓";tag.append(" ",badge);}
@@ -568,9 +578,11 @@ async function loadAnnouncements(allowPopup=true){
    const time=document.createElement("time");time.textContent=new Date(Number(x.created_at)||Date.now()).toLocaleString("id-ID");
    const state=document.createElement("span");state.className="announcement-read-state";state.textContent=x.read?"SUDAH DIBACA":"BELUM DIBACA";
    card.append(tag,message,author,time,state);
-   if(!x.read){const read=document.createElement("button");read.className="announcement-read-button";read.textContent="TANDAI SUDAH DIBACA";read.addEventListener("click",async()=>{read.disabled=true;try{await api("/announcements/read",{method:"POST",auth:true,body:JSON.stringify({id:x.id})});if(announcementPopupId===x.id)closeAnnouncementPopup();await loadAnnouncements(false);}catch(e){toast(e.message);}finally{read.disabled=false;}});card.append(read);}
-   if(x.can_delete){const del=document.createElement("button");del.className="announcement-delete";del.textContent="HAPUS";del.addEventListener("click",async()=>{if(!confirm("Hapus pengumuman ini?"))return;try{await api("/announcements/"+encodeURIComponent(x.id),{method:"DELETE",auth:true});loadAnnouncements(false);loadGlobalActivity();}catch(e){toast(e.message);}});card.append(del);}
-   box.append(card);
+   if(!x.read){const readButton=document.createElement("button");readButton.className="announcement-read-button";readButton.textContent="TANDAI SUDAH DIBACA";readButton.addEventListener("click",async()=>{readButton.disabled=true;try{await api("/announcements/read",{method:"POST",auth:true,body:JSON.stringify({id:x.id})});if(announcementPopupId===x.id)closeAnnouncementPopup();await loadAnnouncements(false);}catch(e){toast(e.message);}finally{readButton.disabled=false;}});card.append(readButton);}
+   const hide=document.createElement("button");hide.className="announcement-delete announcement-hide-button";hide.textContent="HAPUS DARI RIWAYAT SAYA";hide.addEventListener("click",async()=>{if(!confirm("Hapus notifikasi ini dari riwayat akun lu? Notifikasi pengguna lain tidak terpengaruh."))return;hide.disabled=true;try{await api("/announcements/hide",{method:"POST",auth:true,body:JSON.stringify({id:x.id})});if(announcementPopupId===x.id)closeAnnouncementPopup();toast("Notifikasi dihapus dari riwayat akun.");await loadAnnouncements(false);}catch(e){toast(e.message);}finally{hide.disabled=false;}});
+   card.append(hide);
+   if(x.can_delete){const del=document.createElement("button");del.className="announcement-delete announcement-global-delete";del.textContent="HAPUS GLOBAL";del.addEventListener("click",async()=>{if(!confirm("Hapus pengumuman ini untuk SEMUA pengguna?"))return;try{await api("/announcements/"+encodeURIComponent(x.id),{method:"DELETE",auth:true});toast("Pengumuman dihapus untuk semua pengguna.");loadAnnouncements(false);loadGlobalActivity();}catch(e){toast(e.message);}});card.append(del);}
+   scroll.append(card);
   });
   if(allowPopup&&unread.length){const candidate=unread.find(x=>!popupSeenIds().includes(x.id));if(candidate)showAnnouncementPopup(candidate);}
  }catch(e){console.warn("Announcements:",e);}
