@@ -1,7 +1,8 @@
 const API = "https://am-premium-free-api.rappsxyz.workers.dev";
 const SESSION_KEY = "am_premium_free_session_v1";
 const $ = (id) => document.getElementById(id);
-let currentUser = null;\nlet activeAnnouncementTab = "unread";
+let currentUser = null;
+let activeAnnouncementTab = "unread";
 let isSignUp = false;
 let generatorStep = 0;
 let generatorMode = "personal";
