@@ -227,6 +227,6 @@ main{width:100%;min-width:0}
 
 
 /* Flat AM theme icon, centered with breathing room inside the small service frame */
-.service-graphic>img.service-app-icon{display:block!important;width:112px!important;height:112px!important;min-width:0!important;max-width:calc(100% - 24px)!important;min-height:0!important;max-height:calc(100% - 24px)!important;object-fit:contain!important;aspect-ratio:1/1;flex:none;position:relative;z-index:1;border:0;border-radius:0;box-shadow:none;transform:rotate(-4deg);background:transparent}
+.service-graphic>img.service-app-icon{display:block!important;width:112px!important;height:112px!important;min-width:0!important;max-width:calc(100% - 24px)!important;min-height:0!important;max-height:calc(100% - 24px)!important;object-fit:contain!important;aspect-ratio:1/1;flex:none;position:relative;z-index:1;border:0;border-radius:0;box-shadow:none;transform:rotate(4deg);background:transparent}
 @media(max-width:760px){.service-graphic>img.service-app-icon{width:104px!important;height:104px!important;max-width:calc(100% - 20px)!important;max-height:calc(100% - 20px)!important}}
 @media(max-width:420px){.service-graphic>img.service-app-icon{width:100px!important;height:100px!important;max-width:calc(100% - 18px)!important;max-height:calc(100% - 18px)!important}}
