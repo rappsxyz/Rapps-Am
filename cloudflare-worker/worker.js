@@ -112,7 +112,8 @@ export default {async fetch(request,env){
   return json({error:"Not found"},404);
  }catch(e){console.error("[AM API ERROR]",{url:new URL(request.url).pathname,message:String(e?.message||e),stack:e?.stack||null});return json({error:"Internal server error"},500);}
 }};
-function addActivityEvent(d,event){d.activity_events=Array.isArray(d.activity_events)?d.activity_events:[];d.activity_events.push({label:event.label,source:event.source,created_at:Date.now()});if(d.activity_events.length>40)d.activity_events=d.activity_events.slice(-40);}\nfunction cleanUsername(v){v=String(v||"").trim();return /^[a-zA-Z0-9_]{3,24}$/.test(v)?v:null;}
+function addActivityEvent(d,event){d.activity_events=Array.isArray(d.activity_events)?d.activity_events:[];d.activity_events.push({label:event.label,source:event.source,created_at:Date.now()});if(d.activity_events.length>40)d.activity_events=d.activity_events.slice(-40);}
+function cleanUsername(v){v=String(v||"").trim();return /^[a-zA-Z0-9_]{3,24}$/.test(v)?v:null;}
 function dailyLimit(e){const n=Number(e.DAILY_LIMIT||10);return Number.isInteger(n)&&n>0?n:10;}
 function jakartaDate(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}
 function validMagicLink(v){try{const u=new URL(v);return u.protocol==="https:"&&u.hostname==="alight-creative.firebaseapp.com"&&!u.username&&!u.password;}catch{return false;}}
