@@ -1,116 +1,230 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
-import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./config.js";
-
-const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const API = "https://am-premium-free-api.rappsxyz.workers.dev";
+const SESSION_KEY = "am_premium_free_session_v1";
 const $ = (id) => document.getElementById(id);
 let currentUser = null;
 let isSignUp = false;
+let generatorStep = 0;
 let toastTimer;
 
 function toast(message) {
-  const el = $("toast"); el.textContent = message; el.classList.add("show");
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
+  const el = $("toast");
+  el.textContent = message;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
 }
+
+async function api(path, options = {}) {
+  const { auth, ...fetchOptions } = options;
+  const headers = { "Content-Type": "application/json", ...(fetchOptions.headers || {}) };
+  if (auth && currentUser?.token) headers.Authorization = "Bearer " + currentUser.token;
+  const response = await fetch(API + path, { ...fetchOptions, headers });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || "Request gagal (" + response.status + ")");
+  return data;
+}
+
 function setAuthMode(signup) {
   isSignUp = signup;
   $("authTitle").innerHTML = signup ? "JOIN THE<br><span>WORKSHOP.</span>" : "ENTER THE<br><span>WORKSHOP.</span>";
-  $("authCopy").textContent = signup ? "Create your AM account to get started." : "Sign in to sync your AM account.";
+  $("authCopy").textContent = signup ? "Create your AM username and password." : "Sign in with your AM username.";
   $("authSubmit").textContent = signup ? "CREATE ACCOUNT ↗" : "SIGN IN ↗";
-  $("authMode").textContent = signup ? "Already have an account? Sign in" : "New here? Create an account";
-  $("usernameWrap").classList.toggle("hidden", !signup);
+  $("authMode").textContent = signup ? "Already registered? Sign in" : "New here? Create an account";
   $("password").autocomplete = signup ? "new-password" : "current-password";
+  $("password").minLength = 8;
   $("authMessage").textContent = "";
 }
-function openAuth() { $("authDialog").showModal(); }
-function setSignedIn(user) {
+
+function openAuth() {
+  $("authDialog").showModal();
+}
+
+function setSignedIn(user, persist = true) {
   currentUser = user;
+  if (persist) {
+    if (user?.token) localStorage.setItem(SESSION_KEY, user.token);
+    else localStorage.removeItem(SESSION_KEY);
+  }
   $("authOpen").classList.toggle("hidden", !!user);
   $("signOut").classList.toggle("hidden", !user);
   $("accountAction").textContent = user ? "ACCOUNT CONNECTED ✓" : "SIGN IN TO CONTINUE ↗";
-  $("profileName").textContent = user ? (user.user_metadata?.username || user.email?.split("@")[0] || "AM PLAYER").toUpperCase() : "GUEST PLAYER";
-  $("profileEmail").textContent = user?.email || "Sign in to load your profile";
-  $("avatar").textContent = user ? (user.user_metadata?.username || user.email || "A").slice(0,1).toUpperCase() : "?";
+  $("profileName").textContent = user ? user.username.toUpperCase() : "GUEST PLAYER";
+  $("profileEmail").textContent = user ? "GITHUB JSON ACCOUNT" : "Sign in to load your profile";
+  $("avatar").textContent = user ? user.username.slice(0, 1).toUpperCase() : "?";
   if (user) loadDashboard();
   else {
-    $("planValue").textContent = "GUEST"; $("telegramValue").textContent = "NOT LINKED";
-    $("quotaUsed").textContent = "—"; $("quotaLimit").textContent = "—";
+    $("planValue").textContent = "GUEST";
+    $("telegramValue").textContent = "NOT LINKED";
+    $("quotaUsed").textContent = "—";
+    $("quotaLimit").textContent = "—";
+    $("quotaBar").style.width = "0%";
     $("quotaReset").textContent = "SIGN IN REQUIRED";
-    $("notificationList").innerHTML = '<p class="empty-state">Sign in to receive platform updates.</p>';
-    $("jobList").innerHTML = '<p class="empty-state">Sign in to load your history.</p>';
+    $("notificationList").innerHTML = '<p class="empty-state">Sign in to view account updates.</p>';
+    $("jobList").innerHTML = '<p class="empty-state">No history loaded.</p>';
   }
 }
+
+async function loadStats() {
+  try {
+    const stats = await api("/stats");
+    $("totalUsers").textContent = Number(stats.total_users || 0).toLocaleString("id-ID");
+  } catch (error) {
+    $("totalUsers").textContent = "—";
+    console.error("Stats:", error);
+  }
+}
+
 async function loadDashboard() {
-  if (!currentUser) return;
-  const uid = currentUser.id;
-  const [profileRes, notificationRes, jobsRes, serverRes] = await Promise.all([
-    supabase.from("profiles").select("username,telegram_id,plan,daily_limit,used_today,usage_reset_at").eq("id",uid).maybeSingle(),
-    supabase.from("notifications").select("id,title,body,kind,read_at,created_at").eq("user_id",uid).order("created_at",{ascending:false}).limit(5),
-    supabase.from("service_jobs").select("id,service,status,server_no,created_at").eq("user_id",uid).order("created_at",{ascending:false}).limit(5),
-    supabase.from("server_status").select("server_no,label,status,checked_at").order("server_no")
-  ]);
-  if (profileRes.error) console.error("Profile:",profileRes.error);
-  const p = profileRes.data;
-  if (p) {
-    $("profileName").textContent = (p.username || currentUser.email?.split("@")[0] || "AM PLAYER").toUpperCase();
-    $("planValue").textContent = (p.plan || "free").toUpperCase();
-    $("telegramValue").textContent = p.telegram_id ? "LINKED" : "NOT LINKED";
-    $("quotaUsed").textContent = p.used_today ?? 0;
-    $("quotaLimit").textContent = ["premium","owner"].includes(p.plan) ? "∞" : (p.daily_limit ?? 10);
-    const limit = ["premium","owner"].includes(p.plan) ? 0 : (p.daily_limit || 10);
-    $("quotaBar").style.width = limit ? Math.min(100,(p.used_today/limit)*100)+"%" : "100%";
-    $("quotaReset").textContent = "RESET " + (p.usage_reset_at || "DAILY");
+  if (!currentUser?.token) return;
+  try {
+    const me = await api("/me", { auth: true });
+    $("profileName").textContent = me.username.toUpperCase();
+    $("planValue").textContent = "FREE";
+    $("telegramValue").textContent = "WEB ACCOUNT";
+    $("quotaUsed").textContent = me.used_today ?? 0;
+    $("quotaLimit").textContent = me.daily_limit ?? 10;
+    const limit = Number(me.daily_limit || 10);
+    $("quotaBar").style.width = Math.min(100, (Number(me.used_today || 0) / limit) * 100) + "%";
+    $("quotaReset").textContent = "RESETS DAILY · ASIA/JAKARTA";
+    $("notificationList").innerHTML = '<p class="empty-state">Platform notifications will appear here.</p>';
+    $("jobList").innerHTML = '<p class="empty-state">Your processing history will appear here.</p>';
+  } catch (error) {
+    toast(error.message);
+    setSignedIn(null);
   }
-  if (notificationRes.error) console.error("Notifications:",notificationRes.error);
-  $("notificationList").innerHTML = notificationRes.data?.length ? notificationRes.data.map(n => `<div class="notification-item"><strong>${escapeHtml(n.title)}</strong><p>${escapeHtml(n.body || "")}</p><time>${new Date(n.created_at).toLocaleString("id-ID")}</time></div>`).join("") : '<p class="empty-state">No notifications yet. Updates from AM Bot will appear here.</p>';
-  if (jobsRes.error) console.error("Jobs:",jobsRes.error);
-  $("jobList").innerHTML = jobsRes.data?.length ? jobsRes.data.map(j => `<div class="job-row"><span>${escapeHtml(j.service)} · S${j.server_no ?? "-"}</span><b>${escapeHtml(j.status.toUpperCase())}</b></div>`).join("") : '<p class="empty-state">No requests yet.</p>';
-  if (serverRes.error) console.error("Servers:",serverRes.error);
-  $("serverList").innerHTML = serverRes.data?.length ? serverRes.data.map(s => `<div class="server-row"><span>${escapeHtml(s.label.toUpperCase())}</span><b class="status ${s.status}">${escapeHtml(s.status.toUpperCase())}</b></div>`).join("") : '<p class="empty-state">Server status not reported yet.</p>';
 }
-function escapeHtml(value) {
-  return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function resetGenerator() {
+  generatorStep = 0;
+  $("generatorForm").reset();
+  $("magicLinkWrap").classList.add("hidden");
+  $("magicLink").required = false;
+  $("generatorEmail").disabled = false;
+  $("generatorServer").disabled = false;
+  $("generatorSubmit").textContent = "SEND MAGIC LINK ↗";
+  $("generatorMessage").textContent = "";
 }
 
 $("authOpen").addEventListener("click", openAuth);
-$("heroStart").addEventListener("click", () => currentUser ? $("workspace").scrollIntoView({behavior:"smooth"}) : openAuth());
-$("accountAction").addEventListener("click", () => currentUser ? $("workspace").scrollIntoView({behavior:"smooth"}) : openAuth());
+$("signOut").addEventListener("click", () => {
+  setSignedIn(null);
+  toast("You have signed out.");
+});
+$("heroStart").addEventListener("click", () => currentUser ? $("workspace").scrollIntoView({ behavior: "smooth" }) : openAuth());
+$("accountAction").addEventListener("click", () => currentUser ? $("workspace").scrollIntoView({ behavior: "smooth" }) : openAuth());
 $("authMode").addEventListener("click", () => setAuthMode(!isSignUp));
 $("authForm").addEventListener("submit", async (event) => {
   event.preventDefault();
-  const email = $("email").value.trim();
+  const username = $("usernameAuth").value.trim();
   const password = $("password").value;
-  const username = $("username").value.trim();
   const submit = $("authSubmit");
-  submit.disabled = true; submit.textContent = "PLEASE WAIT…"; $("authMessage").textContent = "";
+  submit.disabled = true;
+  submit.textContent = "PLEASE WAIT…";
+  $("authMessage").textContent = "";
   try {
     if (isSignUp) {
-      const {data,error} = await supabase.auth.signUp({email,password,options:{data:{username:username || email.split("@")[0]}}});
-      if (error) throw error;
-      if (data.session) { $("authDialog").close(); toast("Account created. Welcome to AM."); }
-      else $("authMessage").textContent = "Account created. Check your email to confirm, then sign in.";
+      await api("/register", { method: "POST", body: JSON.stringify({ username, password }) });
+      const result = await api("/login", { method: "POST", body: JSON.stringify({ username, password }) });
+      setSignedIn({ username: result.username || username, token: result.token });
+      $("authDialog").close();
+      $("password").value = "";
+      toast("Account created. Welcome to AM Multi Service.");
+      loadStats();
     } else {
-      const {error} = await supabase.auth.signInWithPassword({email,password});
-      if (error) throw error;
-      $("authDialog").close(); toast("Welcome back.");
+      const result = await api("/login", { method: "POST", body: JSON.stringify({ username, password }) });
+      setSignedIn({ username: result.username || username, token: result.token });
+      $("authDialog").close();
+      $("password").value = "";
+      toast("Welcome to AM Multi Service.");
+      loadStats();
     }
-  } catch (error) { $("authMessage").textContent = error.message || "Authentication failed."; }
-  finally { submit.disabled = false; submit.textContent = isSignUp ? "CREATE ACCOUNT ↗" : "SIGN IN ↗"; }
+  } catch (error) {
+    $("authMessage").textContent = error.message || "Authentication failed.";
+  } finally {
+    submit.disabled = false;
+    submit.textContent = isSignUp ? "CREATE ACCOUNT ↗" : "SIGN IN ↗";
+  }
 });
-$("signOut").addEventListener("click", async () => {
-  const {error} = await supabase.auth.signOut();
-  if (error) toast(error.message); else { setSignedIn(null); toast("Signed out."); }
+
+$("openGenerator").addEventListener("click", () => {
+  if (!currentUser) return openAuth();
+  resetGenerator();
+  $("generatorDialog").showModal();
 });
+
+$("generatorForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!currentUser) return openAuth();
+  const submit = $("generatorSubmit");
+  submit.disabled = true;
+  $("generatorMessage").textContent = "";
+  try {
+    if (generatorStep === 0) {
+      const result = await api("/generate", {
+        method: "POST",
+        auth: true,
+        body: JSON.stringify({
+          action: "send-link",
+          serverId: $("generatorServer").value,
+          email: $("generatorEmail").value.trim()
+        })
+      });
+      if (result.already_premium) {
+        $("generatorMessage").textContent = "This account is already premium. No request was charged.";
+        loadDashboard();
+        return;
+      }
+      generatorStep = 1;
+      $("magicLinkWrap").classList.remove("hidden");
+      $("magicLink").required = true;
+      $("generatorEmail").disabled = true;
+      $("generatorServer").disabled = true;
+      $("generatorSubmit").textContent = "VERIFY MAGIC LINK ↗";
+      $("generatorMessage").textContent = "Magic link requested. Check your own email inbox or spam, then paste the link here.";
+      loadDashboard();
+    } else {
+      const result = await api("/generate", {
+        method: "POST",
+        auth: true,
+        body: JSON.stringify({
+          action: "verify-link",
+          serverId: $("generatorServer").value,
+          email: $("generatorEmail").value.trim(),
+          magicLink: $("magicLink").value.trim()
+        })
+      });
+      const notice = result.notification_sent ? "Process berhasil. Notifikasi Telegram terkirim." : "Proses berhasil, tetapi notifikasi Telegram belum terkonfirmasi.";
+      $("generatorMessage").textContent = notice;
+      toast(result.notification_sent ? "AM process completed." : "AM completed; notification pending.");
+      loadDashboard();
+      loadStats();
+      setTimeout(() => {
+        $("generatorDialog").close();
+        resetGenerator();
+      }, 1300);
+    }
+  } catch (error) {
+    $("generatorMessage").textContent = error.message || "Process failed.";
+    if (generatorStep === 0) loadDashboard();
+  } finally {
+    submit.disabled = false;
+  }
+});
+
 $("themeToggle").addEventListener("click", () => document.body.classList.toggle("dark"));
-
-supabase.auth.onAuthStateChange((_event,session) => setSignedIn(session?.user || null));
-const {data:{session}} = await supabase.auth.getSession();
-setSignedIn(session?.user || null);
-
-supabase.channel("am-platform-live")
-  .on("postgres_changes",{event:"*",schema:"public",table:"server_status"},() => loadDashboard())
-  .on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications"},(payload) => {
-    if (currentUser && payload.new.user_id === currentUser.id) { toast("New AM notification"); loadDashboard(); }
-  })
-  .on("postgres_changes",{event:"*",schema:"public",table:"service_jobs"},(payload) => {
-    if (currentUser && payload.new.user_id === currentUser.id) loadDashboard();
-  }).subscribe();
+setAuthMode(false);
+setSignedIn(null, false);
+async function restoreSession() {
+  const token = localStorage.getItem(SESSION_KEY);
+  if (!token) return;
+  currentUser = { username: "", token };
+  try {
+    const me = await api("/me", { auth: true });
+    setSignedIn({ username: me.username, token });
+  } catch {
+    setSignedIn(null);
+    toast("Your session expired. Please sign in again.");
+  }
+}
+restoreSession();
+loadStats();
