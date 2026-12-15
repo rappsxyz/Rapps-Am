@@ -45,14 +45,14 @@
 
     <section class="workspace-grid">
       <article class="comic-card account-card" id="profile">
-        <div class="card-top"><span>01 / PLAYER PROFILE</span><span class="card-symbol">✳</span></div>
+        <div class="card-top"><span>01 / PLAYER PROFILE</span><span class="card-symbol"><i data-lucide="user-round"></i></span></div>
         <div class="profile-row"><div class="avatar" id="avatar">?</div><div><div class="profile-name" id="profileName">GUEST PLAYER</div><div class="profile-email" id="profileEmail">Sign in to load your profile</div></div></div>
         <div class="plan-line"><span>MEMBERSHIP</span><strong id="planValue">GUEST</strong></div>
         <div class="plan-line"><span>TELEGRAM LINK</span><strong id="telegramValue">NOT LINKED</strong></div>
         <button class="button button-outline full" id="accountAction">SIGN IN TO CONTINUE ↗</button>
       </article>
       <article class="comic-card quota-card">
-        <div class="card-top"><span>02 / DAILY QUOTA</span><span class="card-symbol">◉</span></div>
+        <div class="card-top"><span>02 / DAILY QUOTA</span><span class="card-symbol"><i data-lucide="gauge"></i></span></div>
         <div class="quota-number"><strong id="quotaUsed">—</strong><span>/ <b id="quotaLimit">—</b></span></div>
         <div class="quota-track"><i id="quotaBar"></i></div>
         <div class="quota-foot"><span>REQUESTS USED</span><span id="quotaReset">SIGN IN REQUIRED</span></div>
@@ -64,15 +64,15 @@
         <p class="tiny-note">Status updates when the AM bot gateway reports in.</p>
       </article>
       <article class="comic-card notifications-card" id="inbox">
-        <div class="card-top"><span>04 / INBOX</span><span class="card-symbol">✉</span></div>
+        <div class="card-top"><span>04 / INBOX</span><span class="card-symbol"><i data-lucide="mail"></i></span></div>
         <div id="notificationList" class="notification-list"><p class="empty-state">Sign in to receive platform updates.</p></div>
       </article>
     </section>
 
     <section class="section-head service-heading"><div><div class="eyebrow">CHAPTER 02 / SERVICES</div><h2>THE <span>WORKSHOP.</span></h2></div><div class="head-note">SELECT A TOOL.<br>START A NEW CHAPTER.</div></section>
     <section class="services-grid" id="services">
-      <article class="service-card service-main"><div class="service-number">SERVICE / 001</div><div class="service-graphic"><span>AM</span><i>✳</i></div><div><h3>ALIGHT MOTION</h3><p>Process your own Alight Motion account through the available AM service servers. Never share your account password or OTP.</p><button class="button button-dark" id="openGenerator">START PROCESSING ↗</button></div><span class="vertical-label">UNDER DEVELOPMENT</span></article>
-      <article class="service-card service-history"><div class="service-number">SERVICE / 002</div><div class="history-icon">▤</div><h3>MISSION LOG</h3><p>Your recent requests and processing history.</p><div id="jobList" class="job-list"><p class="empty-state">No history loaded.</p></div></article>
+      <article class="service-card service-main"><div class="service-number">SERVICE / 001</div><div class="service-graphic"><span>AM</span><i data-lucide="sparkles"></i></div><div><h3>ALIGHT MOTION</h3><p>Process your own Alight Motion account through the available AM service servers. Never share your account password or OTP.</p><button class="button button-dark" id="openGenerator">START PROCESSING ↗</button></div><span class="vertical-label">UNDER DEVELOPMENT</span></article>
+      <article class="service-card service-history"><div class="service-number">SERVICE / 002</div><div class="history-icon"><i data-lucide="history"></i></div><h3>MISSION LOG</h3><p>Your recent requests and processing history.</p><div id="jobList" class="job-list"><p class="empty-state">No history loaded.</p></div></article>
     </section>
 
     <section class="bottom-banner"><div class="banner-mark">次</div><div><div class="eyebrow">END OF CHAPTER / NOT THE END</div><h2>BUILT FOR THE<br>NEXT <span>FRAME.</span></h2></div><div class="banner-meta">AM MULTI SERVICE<br>DEVELOPED BY RAPPSXYZ</div></section>
@@ -81,7 +81,7 @@
   <footer><span>© 2026 RAPPSXYZ / AM MULTI SERVICE</span><span>WEB × TELEGRAM / MANGA EDITION</span><a href="https://github.com/rappsxyz/Rapps-Am" target="_blank" rel="noreferrer">SOURCE ↗</a></footer>
 
   <dialog id="authDialog" class="auth-dialog">
-    <form method="dialog" class="dialog-close"><button aria-label="Close">×</button></form>
+    <form method="dialog" class="dialog-close"><button aria-label="Close"><i data-lucide="x"></i></button></form>
     <div class="eyebrow">PLAYER ACCESS / 001</div><h2 id="authTitle">ENTER THE<br><span>WORKSHOP.</span></h2>
     <p class="auth-copy" id="authCopy">Sign in to sync your AM account.</p>
     <form id="authForm" class="auth-form">
