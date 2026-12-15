@@ -627,3 +627,4 @@ async function loadGlobalActivity(){
  }
 }
 loadGlobalActivity();setInterval(loadGlobalActivity,15000);
+setInterval(()=>{if(currentUser?.token&&!document.hidden)loadAnnouncements();},15000);
