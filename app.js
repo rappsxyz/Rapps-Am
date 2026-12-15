@@ -263,6 +263,7 @@ loadStats();
   const history = makePage("history","CHAPTER 02 / ACTIVITY","RIWAYAT <span>.</span>","RECENT REQUESTS<br>PROCESS LOG");
   const inbox = makePage("inbox","CHAPTER 03 / UPDATES","NOTIFIKASI <span>.</span>","ACCOUNT & PLATFORM<br>ANNOUNCEMENTS");
   const system = makePage("system","SYSTEM / STATUS","SISTEM <span>.</span>","SERVER NETWORK<br>LIVE STATUS");
+  const toolsPage = makePage("tools","CHAPTER 04 / PUBLIC API TOOLS","TOOLBOX <span>.</span>","PUBLIC API INTEGRATIONS<br>RAPPSXYZ WORKSPACE");
 
   const grid = document.createElement("div"); grid.className="workspace-grid";
   if(accountCard) grid.append(accountCard);
@@ -281,7 +282,8 @@ loadStats();
     ["services","✳","Layanan"],
     ["history","▤","Riwayat"],
     ["inbox","✉","Notifikasi"],
-    ["system","◉","Sistem"]
+    ["system","◉","Sistem"],
+    ["tools","⌘","Toolbox"]
   ];
   const shade=document.createElement("div");shade.className="drawer-shade";shade.id="drawerShade";
   const drawer=document.createElement("aside");drawer.className="menu-drawer";drawer.setAttribute("aria-label","Navigasi utama");
