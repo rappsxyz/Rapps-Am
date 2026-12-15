@@ -24,7 +24,7 @@
         <div class="eyebrow"><span class="red-dot"></span> DIGITAL WORKSHOP / EST. 2026</div>
         <h1>MAKE YOUR<br><span class="outline-text">MOTION</span><br>MOVE<span class="red-mark">.</span></h1>
         <p class="hero-sub">Your Alight Motion workspace.<br>One account. One system. Every chapter.</p>
-        <div class="hero-cta"><button class="button button-red" id="heroStart">OPEN YOUR DASHBOARD <span>↗</span></button><span class="micro-note">WEB × TELEGRAM ECOSYSTEM</span></div>
+        <div class="hero-cta"><button class="button button-red" id="heroStart">OPEN YOUR DASHBOARD <span>↗</span></button><span class="micro-note">WEB × TELEGRAM ECOSYSTEM · TOTAL USERS <strong id="totalUsers">0</strong></span></div>
       </div>
       <div class="hero-art" aria-label="Abstract manga panel artwork">
         <div class="speed-lines"></div><div class="sunburst"></div>
@@ -68,7 +68,7 @@
 
     <section class="section-head service-heading"><div><div class="eyebrow">CHAPTER 02 / SERVICES</div><h2>THE <span>WORKSHOP.</span></h2></div><div class="head-note">SELECT A TOOL.<br>START A NEW CHAPTER.</div></section>
     <section class="services-grid">
-      <article class="service-card service-main"><div class="service-number">SERVICE / 001</div><div class="service-graphic"><span>AM</span><i>✳</i></div><div><h3>ALIGHT MOTION</h3><p>AM link processing workspace. The service gateway will connect to the existing Telegram bot API in the next integration stage.</p><button class="button button-dark" disabled>GATEWAY NOT CONNECTED</button></div><span class="vertical-label">UNDER DEVELOPMENT</span></article>
+      <article class="service-card service-main"><div class="service-number">SERVICE / 001</div><div class="service-graphic"><span>AM</span><i>✳</i></div><div><h3>ALIGHT MOTION</h3><p>Process your own Alight Motion account through the available AM service servers. Never share your account password or OTP.</p><button class="button button-dark" id="openGenerator">START PROCESSING ↗</button></div><span class="vertical-label">UNDER DEVELOPMENT</span></article>
       <article class="service-card service-history"><div class="service-number">SERVICE / 002</div><div class="history-icon">▤</div><h3>MISSION LOG</h3><p>Your recent requests and processing history.</p><div id="jobList" class="job-list"><p class="empty-state">No history loaded.</p></div></article>
     </section>
 
@@ -89,6 +89,25 @@
       <p id="authMessage" class="auth-message" role="status"></p>
     </form>
     <button class="text-button" id="authMode">New here? Create an account</button>
+  </dialog>
+
+  <dialog id="generatorDialog" class="auth-dialog">
+    <form method="dialog" class="dialog-close"><button aria-label="Close">×</button></form>
+    <div class="eyebrow">ALIGHT MOTION / PROCESS</div><h2>START THE<br><span>PROCESS.</span></h2>
+    <p class="auth-copy">Use an email address for an account you own. Never share your password or OTP.</p>
+    <form id="generatorForm" class="auth-form">
+      <label>SERVER
+        <select id="generatorServer" required>
+          <option value="server1">SERVER 01</option>
+          <option value="server2">SERVER 02</option>
+          <option value="server3">SERVER 03</option>
+        </select>
+      </label>
+      <label>ACCOUNT EMAIL<input id="generatorEmail" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+      <label id="magicLinkWrap" class="hidden">MAGIC LINK<input id="magicLink" type="url" autocomplete="off" placeholder="Paste the link from your email"></label>
+      <button class="button button-red full" id="generatorSubmit" type="submit">SEND MAGIC LINK ↗</button>
+      <p id="generatorMessage" class="auth-message" role="status"></p>
+    </form>
   </dialog>
   <div id="toast" class="toast" role="status"></div>
   <script type="module" src="./app.js"></script>
