@@ -228,8 +228,7 @@ main{width:100%;min-width:0}
 
 
 
-/* Remove the cream photo frame; show only the smaller AM app mark */
-.service-graphic{height:190px;display:grid;place-items:center;border:0!important;background:transparent!important;box-shadow:none!important;transform:none!important;min-width:0;min-height:0;overflow:visible}
-.service-graphic>img.service-app-icon{display:block!important;width:118px!important;height:118px!important;min-width:0!important;max-width:calc(100% - 18px)!important;min-height:0!important;max-height:calc(100% - 18px)!important;object-fit:contain!important;aspect-ratio:1/1;flex:none;position:relative;z-index:1;border:0;border-radius:0;box-shadow:none;transform:none!important;background:transparent}
-@media(max-width:760px){.service-graphic{height:150px}.service-graphic>img.service-app-icon{width:108px!important;height:108px!important;max-width:calc(100% - 14px)!important;max-height:calc(100% - 14px)!important}}
-@media(max-width:420px){.service-graphic{height:120px;width:80%;margin:22px auto 0}.service-graphic>img.service-app-icon{width:102px!important;height:102px!important;max-width:calc(100% - 12px)!important;max-height:calc(100% - 12px)!important}}
+
+/* Match the user's blue guide: compact landscape service card with a larger direct logo */
+@media(max-width:760px){.service-main{height:262px!important;min-height:262px!important;max-height:262px;grid-template-columns:.82fr 1.18fr!important;gap:12px!important;padding:18px 14px!important;align-items:center}.service-graphic{height:170px!important;width:100%!important;margin:0!important;display:grid;place-items:center;overflow:visible}.service-graphic>img.service-app-icon{width:154px!important;height:154px!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;transform:none!important}.service-main h3{font-size:clamp(22px,4.4vw,34px)!important;margin:10px 0 8px!important}.service-main p{font-size:clamp(9px,1.8vw,11px)!important;line-height:1.55!important;margin:0 0 10px!important}.service-main .button{font-size:9px!important;padding:9px 10px!important}}
+@media(max-width:420px){.service-main{height:262px!important;min-height:262px!important;max-height:262px;grid-template-columns:.78fr 1.22fr!important;padding:14px 10px!important;gap:8px!important}.service-graphic{height:150px!important}.service-graphic>img.service-app-icon{width:132px!important;height:132px!important}.service-main h3{font-size:22px!important}.service-main p{font-size:9px!important}}
