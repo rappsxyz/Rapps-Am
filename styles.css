@@ -218,3 +218,5 @@ main{width:100%;min-width:0}
 .notification-items-scroll .announcement-hide-button{border-color:var(--ink);background:transparent;color:var(--ink)}
 .notification-items-scroll .announcement-global-delete{border-color:var(--red);background:var(--red);color:#fff}
 @media(max-width:600px){.notification-items-scroll{max-height:300px}.notification-tab{font-size:8px;padding:9px 4px}}
+
+.activity-user{display:inline-block;color:#e6322b;font-weight:900;background:rgba(230,50,43,.10);padding:2px 7px;border:1px solid rgba(230,50,43,.35);border-radius:3px;letter-spacing:.5px}.activity-action{color:var(--ink);font-weight:800}.activity-separator{color:var(--muted);font-weight:500}
