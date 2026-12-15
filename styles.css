@@ -36,3 +36,29 @@ main{padding:22px 5% 45px}
 .page-heading{gap:12px}.page-subtitle{font-size:8px}
 #page-home .workspace-grid{grid-template-columns:1fr}
 }
+
+/* MOBILE WIDTH + DRAWER STACKING FIX */
+html,body{width:100%;max-width:100%;min-width:0;overflow-x:hidden}
+.topbar{width:100%;min-width:0;box-sizing:border-box;position:sticky;top:0;z-index:40;background:var(--paper)}
+.topbar .brand{min-width:0;flex:1}
+.top-actions{min-width:0;flex-shrink:0}
+.menu-toggle{position:relative;z-index:41;touch-action:manipulation}
+.menu-drawer{overflow-y:auto;overscroll-behavior:contain;padding-bottom:max(24px,env(safe-area-inset-bottom))}
+.drawer-shade{z-index:48}
+.menu-drawer{z-index:49}
+body.menu-open{overflow:hidden}
+main{width:100%;min-width:0}
+.page-view{width:100%;min-width:0}
+.page-view .comic-card,.page-view .service-card{min-width:0;max-width:100%}
+@media(max-width:480px){
+ .topbar{gap:9px;padding-left:12px;padding-right:10px}
+ .menu-toggle{width:40px;height:40px;flex-basis:40px}
+ .top-actions{gap:5px}
+ .top-actions .button{white-space:nowrap}
+ .topbar .brand-mark{font-size:25px}
+ .page-heading h1{font-size:clamp(38px,11vw,52px)}
+ .page-heading{align-items:flex-start}
+ .page-subtitle{max-width:42%;overflow-wrap:anywhere}
+ .comic-card{padding:17px}
+ .quota-foot{gap:8px;flex-wrap:wrap}
+}
