@@ -77,3 +77,21 @@ main{width:100%;min-width:0}
 .global-stat small{font:8px var(--mono);letter-spacing:1px;color:var(--red)}
 .stats-updated{text-align:right;margin-top:12px;font:8px var(--mono);letter-spacing:1px;color:var(--muted)}
 @media(max-width:600px){.global-stats{padding:15px}.global-stats-head{align-items:flex-start;flex-direction:column}.global-stats-grid{grid-template-columns:1fr}.global-stat{padding:13px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 10px}.global-stat>span{grid-column:1/-1}.global-stat strong{font-size:40px}.global-stat small{text-align:right}}
+
+
+/* GLOBAL LIVE ACTIVITY TICKER + LUCIDE ICON SYSTEM */
+.activity-ticker{display:flex;align-items:center;gap:14px;min-height:46px;padding:9px 5.5%;background:var(--card);border-bottom:1px solid var(--line);overflow:hidden;position:relative;z-index:3}
+.activity-live{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;font:800 9px var(--mono);letter-spacing:1.4px;color:#26834e}
+.activity-live i{display:block;width:8px;height:8px;border-radius:50%;background:#22c55e;position:relative;box-shadow:0 0 0 0 #22c55e66;animation:activityPulse 1.7s ease-out infinite}
+.activity-live.is-idle{color:var(--muted)}.activity-live.is-idle i{background:var(--muted);animation:none;box-shadow:none}
+@keyframes activityPulse{0%{box-shadow:0 0 0 0 #22c55e66;transform:scale(.92)}70%{box-shadow:0 0 0 8px #22c55e00;transform:scale(1)}100%{box-shadow:0 0 0 0 #22c55e00;transform:scale(.92)}}
+.activity-window{min-width:0;flex:1;overflow:hidden;white-space:nowrap}
+.activity-message{display:block;width:max-content;max-width:100%;font:700 11px var(--mono);letter-spacing:.4px;color:var(--ink)}
+.activity-message.is-moving{max-width:none;padding-left:100%;animation:activityTravel 18s linear infinite}
+@keyframes activityTravel{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+.activity-message:hover{animation-play-state:paused}
+[data-lucide],.drawer-link svg{width:17px;height:17px;stroke-width:2;vertical-align:middle;flex:0 0 auto}
+.menu-toggle svg{width:20px;height:20px}.icon-btn svg{width:18px;height:18px}.top-actions .button svg{width:14px;height:14px}
+.drawer-link span{display:grid;place-items:center;width:22px}.drawer-link span svg{width:18px;height:18px}
+@media(max-width:600px){.activity-ticker{padding:9px 5%;gap:10px;min-height:42px}.activity-message{font-size:10px}.activity-message.is-moving{animation-duration:22s}}
+@media(prefers-reduced-motion:reduce){.activity-live i{animation:none}.activity-message.is-moving{animation:none;padding-left:0;white-space:normal}}
