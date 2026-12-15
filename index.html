@@ -82,9 +82,9 @@
     <div class="eyebrow">PLAYER ACCESS / 001</div><h2 id="authTitle">ENTER THE<br><span>WORKSHOP.</span></h2>
     <p class="auth-copy" id="authCopy">Sign in to sync your AM account.</p>
     <form id="authForm" class="auth-form">
-      <label>EMAIL<input id="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
-      <label>PASSWORD<input id="password" type="password" autocomplete="current-password" minlength="6" placeholder="Minimum 6 characters" required></label>
-      <label id="usernameWrap" class="hidden">USERNAME<input id="username" type="text" maxlength="24" placeholder="Your display name"></label>
+      <label>USERNAME<input id="usernameAuth" type="text" autocomplete="username" minlength="3" maxlength="24" placeholder="Your username" required></label>
+      <label>PASSWORD<input id="password" type="password" autocomplete="current-password" minlength="8" placeholder="Minimum 8 characters" required></label>
+      
       <button class="button button-red full" id="authSubmit" type="submit">SIGN IN ↗</button>
       <p id="authMessage" class="auth-message" role="status"></p>
     </form>
