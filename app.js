@@ -479,17 +479,26 @@ window.addEventListener("focus", loadStats);
 })();
 
 
-// Global public activity ticker. Only successful completions are published by the API.
-async function loadGlobalActivity(){
+// Global public activity ticker. The message keeps moving even when there are no recent events.
+function setActivityTicker(text){
  const message=$("activityMessage"),live=$("activityLive");if(!message||!live)return;
+ message.textContent=text;
+ message.classList.remove("is-moving");
+ void message.offsetWidth;
+ message.classList.add("is-moving");
+ live.classList.remove("is-idle");
+}
+async function loadGlobalActivity(){
  try{
   const response=await fetch(API+"/activity",{cache:"no-store"});
   if(!response.ok)throw new Error("Activity unavailable");
-  const data=await response.json();const items=Array.isArray(data.activities)?data.activities:[];
-  if(!items.length){message.textContent="HARAP GUNAKAN LAYANAN DENGAN BIJAK";message.classList.remove("is-moving");live.classList.add("is-idle");live.setAttribute("aria-label","Belum ada aktivitas");return;}
+  const data=await response.json();
+  const items=Array.isArray(data.activities)?data.activities:[];
   const labels=items.slice(0,8).map(item=>String(item.label||"AM Premium berhasil dibuat")).filter(Boolean);
-  message.textContent=labels.join("     •     ");message.classList.remove("is-moving");void message.offsetWidth;message.classList.add("is-moving");
-  live.classList.remove("is-idle");live.setAttribute("aria-label","Aktivitas terbaru tersedia");
- }catch(error){message.textContent="HARAP GUNAKAN LAYANAN DENGAN BIJAK";message.classList.remove("is-moving");live.classList.add("is-idle");console.warn("Global activity:",error);}
+  setActivityTicker(labels.length?labels.join("     •     ")+"     •     RAPPSXYZ AM":"HARAP GUNAKAN LAYANAN DENGAN BIJAK");
+ }catch(error){
+  setActivityTicker("HARAP GUNAKAN LAYANAN DENGAN BIJAK");
+  console.warn("Global activity:",error);
+ }
 }
 loadGlobalActivity();setInterval(loadGlobalActivity,15000);
