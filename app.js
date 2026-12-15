@@ -259,12 +259,26 @@ $("modePersonal").addEventListener("click", () => setGeneratorMode("personal"));
 $("modeBulk").addEventListener("click", () => { setActiveTempMailbox(activeTempMailbox || getTempMailboxes()[0] || null); setGeneratorMode("bulk"); });
 $("generatorBulkCreate").addEventListener("click", createGeneratorBulkEmail);
 $("generatorBulkRefresh").addEventListener("click", refreshGeneratorBulkInbox);
+document.addEventListener("am-bulk-use-magic-link", async event => {
+  const email = String(event.detail?.email || "").trim();
+  const link = String(event.detail?.link || "").trim();
+  if (!email || !link) return;
+  if (!currentUser) { openAuth(); return; }
+  if (!$("generatorDialog").open) { resetGenerator(); $("generatorDialog").showModal(); }
+  const mailbox = getTempMailboxes().find(item => item.email === email) || { email, token: null };
+  setActiveTempMailbox(mailbox); setGeneratorMode("bulk"); $("generatorEmail").value = email;
+  await restorePendingGenerator();
+  $("magicLink").value = link;
+  $("magicLinkWrap").classList.remove("hidden");
+  $("generatorMessage").textContent = "Magic link dari inbox AM Bulk sudah dimasukkan. Tekan VERIFY MAGIC LINK untuk melanjutkan.";
+});
 document.addEventListener("am-bulk-use-email", event => {
   const email = String(event.detail?.email || "").trim(); if (!email) return;
   if (!currentUser) { openAuth(); return; }
   if (!$("generatorDialog").open) { resetGenerator(); $("generatorDialog").showModal(); }
   const mailbox = getTempMailboxes().find(item => item.email === email) || { email, token: null };
   setActiveTempMailbox(mailbox); setGeneratorMode("bulk"); $("generatorEmail").value = email;
+  restorePendingGenerator();
 });
 
 $("generatorForm").addEventListener("submit", async (event) => {
