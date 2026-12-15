@@ -23,7 +23,7 @@ async function api(path, options = {}) {
   if (auth && currentUser?.token) headers.Authorization = "Bearer " + currentUser.token;
   const response = await fetch(API + path, { ...fetchOptions, headers });
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error || "Request gagal (" + response.status + ")");
+  if (!response.ok) { const error = new Error(data.error || "Request gagal (" + response.status + ")"); error.status = response.status; throw error; }
   return data;
 }
 
@@ -111,8 +111,13 @@ async function loadDashboard() {
     $("notificationList").innerHTML = '<p class="empty-state">Platform notifications will appear here.</p>';
     $("jobList").innerHTML = '<p class="empty-state">Your processing history will appear here.</p>';
   } catch (error) {
-    toast(error.message);
-    setSignedIn(null);
+    console.warn("Dashboard refresh failed:", error);
+    if (error.status === 401) {
+      setSignedIn(null);
+      toast("Sesi akun sudah berakhir. Silakan login kembali.");
+    } else {
+      toast("Profil gagal diperbarui. Login tetap tersimpan; coba refresh lagi.");
+    }
   }
 }
 
@@ -378,9 +383,15 @@ async function restoreSession() {
   try {
     const me = await api("/me", { auth: true });
     setSignedIn({ username: me.username, token });
-  } catch {
-    setSignedIn(null);
-    toast("Your session expired. Please sign in again.");
+  } catch (error) {
+    console.warn("Session restore failed:", error);
+    if (error.status === 401) {
+      setSignedIn(null);
+      toast("Sesi akun sudah berakhir. Silakan login kembali.");
+    } else {
+      // Keep the saved token when the failure is a temporary network/server issue.
+      toast("Belum bisa memeriksa sesi. Login tetap disimpan; coba refresh lagi.");
+    }
   }
 }
 restoreSession();
