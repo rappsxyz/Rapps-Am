@@ -360,7 +360,7 @@ $("generatorForm").addEventListener("submit", async (event) => {
   }
 });
 
-$("themeToggle").addEventListener("click", () => document.body.classList.toggle("dark"));
+$("themeToggle").addEventListener("click", () => { document.body.classList.toggle("dark"); if(window.lucide)window.lucide.createIcons(); });
 setAuthMode(false);
 setSignedIn(null, false);
 async function restoreSession() {
@@ -444,12 +444,12 @@ window.addEventListener("focus", loadStats);
   [hero,ticker,workspaceHead,workspaceGrid,serviceHead,servicesGrid,bottomBanner].forEach(el=>el?.remove());
 
   const navItems=[
-    ["home","⌂","Beranda"],
-    ["services","✳","Layanan"],
-    ["history","▤","Riwayat"],
-    ["inbox","✉","Notifikasi"],
-    ["system","◉","Sistem"],
-    ["tools","⌘","Toolbox"]
+    ["home","house","Beranda"],
+    ["services","layers","Layanan"],
+    ["history","history","Riwayat"],
+    ["inbox","bell","Notifikasi"],
+    ["system","server","Sistem"],
+    ["tools","wrench","Toolbox"]
   ];
   const shade=document.createElement("div");shade.className="drawer-shade";shade.id="drawerShade";
   const drawer=document.createElement("aside");drawer.className="menu-drawer";drawer.setAttribute("aria-label","Navigasi utama");
@@ -458,7 +458,7 @@ window.addEventListener("focus", loadStats);
   const links=drawer.querySelector("#drawerLinks");
   navItems.forEach(([id,icon,label])=>{
     const a=document.createElement("a");a.href="#"+id;a.className="drawer-link";a.dataset.page=id;
-    a.innerHTML="<span>"+icon+"</span><b>"+label+"</b>";
+    a.innerHTML="<span><i data-lucide=\\\""+icon+"\\\"></i></span><b>"+label+"</b>";
     a.addEventListener("click",e=>{e.preventDefault();showPage(id);});
     links.append(a);
   });
@@ -475,4 +475,21 @@ window.addEventListener("focus", loadStats);
   shade.addEventListener("click",close);
   document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
   showPage("home");
+  if(window.lucide)window.lucide.createIcons();
 })();
+
+
+// Global public activity ticker. Only successful completions are published by the API.
+async function loadGlobalActivity(){
+ const message=$("activityMessage"),live=$("activityLive");if(!message||!live)return;
+ try{
+  const response=await fetch(API+"/activity",{cache:"no-store"});
+  if(!response.ok)throw new Error("Activity unavailable");
+  const data=await response.json();const items=Array.isArray(data.activities)?data.activities:[];
+  if(!items.length){message.textContent="HARAP GUNAKAN LAYANAN DENGAN BIJAK";message.classList.remove("is-moving");live.classList.add("is-idle");live.setAttribute("aria-label","Belum ada aktivitas");return;}
+  const labels=items.slice(0,8).map(item=>String(item.label||"AM Premium berhasil dibuat")).filter(Boolean);
+  message.textContent=labels.join("     •     ");message.classList.remove("is-moving");void message.offsetWidth;message.classList.add("is-moving");
+  live.classList.remove("is-idle");live.setAttribute("aria-label","Aktivitas terbaru tersedia");
+ }catch(error){message.textContent="HARAP GUNAKAN LAYANAN DENGAN BIJAK";message.classList.remove("is-moving");live.classList.add("is-idle");console.warn("Global activity:",error);}
+}
+loadGlobalActivity();setInterval(loadGlobalActivity,15000);
