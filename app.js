@@ -458,7 +458,7 @@ window.addEventListener("focus", loadStats);
   const links=drawer.querySelector("#drawerLinks");
   navItems.forEach(([id,icon,label])=>{
     const a=document.createElement("a");a.href="#"+id;a.className="drawer-link";a.dataset.page=id;
-    a.innerHTML="<span><i data-lucide=\\\""+icon+"\\\"></i></span><b>"+label+"</b>";
+    a.innerHTML="<span><i data-lucide='"+icon+"'></i></span><b>"+label+"</b>";
     a.addEventListener("click",e=>{e.preventDefault();showPage(id);});
     links.append(a);
   });
