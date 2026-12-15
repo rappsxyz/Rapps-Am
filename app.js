@@ -510,7 +510,7 @@ window.addEventListener("focus", loadStats);
 function updateRoleToolsNav(role){
  const rank=({MEMBER:0,PREMIUM:1,MODERATOR:2,ADMIN:3,DEVELOPER:4})[role]??0;
  if(rank>=2)window.AMManagementNav?.();
- const h=document.querySelector("#page-management .page-heading h1");if(h)h.innerHTML="TOOLS <span>"+role+"</span>";
+ const h=document.querySelector("#page-management .page-heading h1");if(h)h.innerHTML="TOOLS <span>"+role+"</span>";const nav=document.querySelector('.drawer-link[data-page="management"] b');if(nav)nav.textContent="TOOLS "+role;
  const c=$("announcementComposer");if(c)c.classList.toggle("hidden",rank<3);
 }
 function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
