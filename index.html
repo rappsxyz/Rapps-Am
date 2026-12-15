@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#f4f0e8">
   <meta name="description" content="AM Multi Service — Manga-inspired Alight Motion service dashboard.">
   <title>AM // Multi Service</title>
@@ -13,7 +13,19 @@
 </head>
 <body>
   <div class="grain"></div>
-  <header class="topbar">
+<aside class="side-menu" aria-label="Main navigation">
+<a class="side-brand" href="#home"><span class="brand-mark">AM<span>!</span></span><small>CONTROL<br>DECK</small></a>
+<div class="side-label">NAVIGATION</div>
+<nav class="side-nav">
+<a class="side-link active" href="#home"><span>⌂</span><b>Beranda</b></a>
+<a class="side-link" href="#workspace"><span>▦</span><b>Dashboard</b></a>
+<a class="side-link" href="#services"><span>✳</span><b>Layanan</b></a>
+<a class="side-link" href="#inbox"><span>✉</span><b>Inbox</b></a>
+<a class="side-link" href="#profile"><span>◎</span><b>Akun</b></a>
+</nav>
+<div class="side-bottom"><span class="side-status"><i></i> SYSTEM ONLINE</span><small>AM MULTI SERVICE<br>V. 1.0 / 2026</small></div>
+</aside>
+  <header class="topbar" id="home">
     <a class="brand" href="#"><span class="brand-mark">AM<span>!</span></span><span class="brand-copy">MULTI SERVICE<small>THE MOTION CHAPTER</small></span></a>
     <div class="top-actions"><span class="issue-tag">ISSUE Nº 001</span><button id="themeToggle" class="icon-btn" aria-label="Toggle theme">◐</button><button id="authOpen" class="button button-dark">SIGN IN ↗</button><button id="signOut" class="button button-dark hidden">SIGN OUT ↗</button></div>
   </header>
@@ -41,7 +53,7 @@
     <section class="section-head" id="workspace"><div><div class="eyebrow">CHAPTER 01 / WORKSPACE</div><h2>CONTROL <span>CENTER.</span></h2></div><div class="head-note">YOUR ACCOUNT, YOUR PROGRESS.<br>ALL IN ONE PANEL.</div></section>
 
     <section class="workspace-grid">
-      <article class="comic-card account-card">
+      <article class="comic-card account-card" id="profile">
         <div class="card-top"><span>01 / PLAYER PROFILE</span><span class="card-symbol">✳</span></div>
         <div class="profile-row"><div class="avatar" id="avatar">?</div><div><div class="profile-name" id="profileName">GUEST PLAYER</div><div class="profile-email" id="profileEmail">Sign in to load your profile</div></div></div>
         <div class="plan-line"><span>MEMBERSHIP</span><strong id="planValue">GUEST</strong></div>
@@ -60,14 +72,14 @@
         <div id="serverList" class="server-list"><div class="server-row"><span>AM SERVER 01</span><b class="status unknown">UNKNOWN</b></div><div class="server-row"><span>AM SERVER 02</span><b class="status unknown">UNKNOWN</b></div><div class="server-row"><span>AM SERVER 03</span><b class="status unknown">UNKNOWN</b></div></div>
         <p class="tiny-note">Status updates when the AM bot gateway reports in.</p>
       </article>
-      <article class="comic-card notifications-card">
+      <article class="comic-card notifications-card" id="inbox">
         <div class="card-top"><span>04 / INBOX</span><span class="card-symbol">✉</span></div>
         <div id="notificationList" class="notification-list"><p class="empty-state">Sign in to receive platform updates.</p></div>
       </article>
     </section>
 
     <section class="section-head service-heading"><div><div class="eyebrow">CHAPTER 02 / SERVICES</div><h2>THE <span>WORKSHOP.</span></h2></div><div class="head-note">SELECT A TOOL.<br>START A NEW CHAPTER.</div></section>
-    <section class="services-grid">
+    <section class="services-grid" id="services">
       <article class="service-card service-main"><div class="service-number">SERVICE / 001</div><div class="service-graphic"><span>AM</span><i>✳</i></div><div><h3>ALIGHT MOTION</h3><p>Process your own Alight Motion account through the available AM service servers. Never share your account password or OTP.</p><button class="button button-dark" id="openGenerator">START PROCESSING ↗</button></div><span class="vertical-label">UNDER DEVELOPMENT</span></article>
       <article class="service-card service-history"><div class="service-number">SERVICE / 002</div><div class="history-icon">▤</div><h3>MISSION LOG</h3><p>Your recent requests and processing history.</p><div id="jobList" class="job-list"><p class="empty-state">No history loaded.</p></div></article>
     </section>
