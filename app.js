@@ -53,7 +53,7 @@ function setSignedIn(user, persist = true) {
   $("accountAction").textContent = user ? "ACCOUNT CONNECTED ✓" : "SIGN IN TO CONTINUE ↗";
   $("profileName").textContent = user ? user.username.toUpperCase() : "GUEST PLAYER";
   const roleEl = $("profileRole"); if (roleEl) roleEl.innerHTML = "";
-  $("profileEmail").textContent = user ? "GITHUB JSON ACCOUNT" : "Sign in to load your profile";
+  $("profileEmail").textContent = user ? "MEMBER ACCOUNT" : "Sign in to load your profile";
   $("avatar").textContent = user ? user.username.slice(0, 1).toUpperCase() : "?";
   if (user) loadDashboard();
   else {
@@ -94,7 +94,12 @@ async function loadDashboard() {
   try {
     const me = await api("/me", { auth: true });
     $("profileName").textContent = me.username.toUpperCase();
-    const roleEl = $("profileRole"); if (roleEl) roleEl.innerHTML = me.role === "DEVELOPER" && me.verified ? '<span class="role-badge">DEVELOPER</span><span class="verified-badge" title="Verified developer"><i data-lucide="badge-check"></i></span>' : '<span class="role-badge role-user">USER</span>';
+    const isDeveloper = me.role === "DEVELOPER";
+    const roleEl = $("profileRole");
+    if (roleEl) roleEl.innerHTML = isDeveloper
+      ? (me.verified ? '<span class="role-badge">DEVELOPER</span><span class="verified-badge" title="Verified developer" aria-label="Verified developer"><i data-lucide="badge-check"></i></span>' : '<span class="role-badge">DEVELOPER</span>')
+      : '<span class="role-badge role-user">MEMBER</span>';
+    $("profileEmail").textContent = isDeveloper ? "DEVELOPER ACCOUNT" : "MEMBER ACCOUNT";
     if (window.lucide) window.lucide.createIcons();
     $("planValue").textContent = me.unlimited ? "DEVELOPER · UNLIMITED" : "FREE";
     $("telegramValue").textContent = "WEB ACCOUNT";
