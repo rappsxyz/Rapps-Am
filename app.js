@@ -1,4 +1,5 @@
 const API = "https://am-premium-free-api.rappsxyz.workers.dev";
+const SESSION_KEY = "am_premium_free_session_v1";
 const $ = (id) => document.getElementById(id);
 let currentUser = null;
 let isSignUp = false;
@@ -38,10 +39,14 @@ function openAuth() {
   $("authDialog").showModal();
 }
 
-function setSignedIn(user) {
+function setSignedIn(user, persist = true) {
   currentUser = user;
+  if (persist) {
+    if (user?.token) localStorage.setItem(SESSION_KEY, user.token);
+    else localStorage.removeItem(SESSION_KEY);
+  }
   $("authOpen").classList.toggle("hidden", !!user);
-  $("signOut").classList.add("hidden");
+  $("signOut").classList.toggle("hidden", !user);
   $("accountAction").textContent = user ? "ACCOUNT CONNECTED ✓" : "SIGN IN TO CONTINUE ↗";
   $("profileName").textContent = user ? user.username.toUpperCase() : "GUEST PLAYER";
   $("profileEmail").textContent = user ? "GITHUB JSON ACCOUNT" : "Sign in to load your profile";
@@ -101,6 +106,10 @@ function resetGenerator() {
 }
 
 $("authOpen").addEventListener("click", openAuth);
+$("signOut").addEventListener("click", () => {
+  setSignedIn(null);
+  toast("You have signed out.");
+});
 $("heroStart").addEventListener("click", () => currentUser ? $("workspace").scrollIntoView({ behavior: "smooth" }) : openAuth());
 $("accountAction").addEventListener("click", () => currentUser ? $("workspace").scrollIntoView({ behavior: "smooth" }) : openAuth());
 $("authMode").addEventListener("click", () => setAuthMode(!isSignUp));
@@ -115,10 +124,12 @@ $("authForm").addEventListener("submit", async (event) => {
   try {
     if (isSignUp) {
       await api("/register", { method: "POST", body: JSON.stringify({ username, password }) });
-      setAuthMode(false);
-      $("usernameAuth").value = username;
+      const result = await api("/login", { method: "POST", body: JSON.stringify({ username, password }) });
+      setSignedIn({ username: result.username || username, token: result.token });
+      $("authDialog").close();
       $("password").value = "";
-      $("authMessage").textContent = "Account created. You can sign in now.";
+      toast("Account created. Welcome to AM Multi Service.");
+      loadStats();
     } else {
       const result = await api("/login", { method: "POST", body: JSON.stringify({ username, password }) });
       setSignedIn({ username: result.username || username, token: result.token });
@@ -202,5 +213,18 @@ $("generatorForm").addEventListener("submit", async (event) => {
 
 $("themeToggle").addEventListener("click", () => document.body.classList.toggle("dark"));
 setAuthMode(false);
-setSignedIn(null);
+setSignedIn(null, false);
+async function restoreSession() {
+  const token = localStorage.getItem(SESSION_KEY);
+  if (!token) return;
+  currentUser = { username: "", token };
+  try {
+    const me = await api("/me", { auth: true });
+    setSignedIn({ username: me.username, token });
+  } catch {
+    setSignedIn(null);
+    toast("Your session expired. Please sign in again.");
+  }
+}
+restoreSession();
 loadStats();
