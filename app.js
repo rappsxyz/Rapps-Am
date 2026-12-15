@@ -4,6 +4,9 @@ const $ = (id) => document.getElementById(id);
 let currentUser = null;
 let isSignUp = false;
 let generatorStep = 0;
+let generatorMode = "personal";
+let activeTempMailbox = null;
+const TEMP_MAIL_STORE = "rappsxyz_am_bulk_mailboxes_v1";
 let toastTimer;
 
 function toast(message) {
@@ -94,9 +97,108 @@ async function loadDashboard() {
   }
 }
 
+function getTempMailboxes() {
+  try { const value = JSON.parse(localStorage.getItem(TEMP_MAIL_STORE) || "[]"); return Array.isArray(value) ? value : []; }
+  catch { return []; }
+}
+function setActiveTempMailbox(mailbox) {
+  activeTempMailbox = mailbox || null;
+  $("generatorBulkEmail").textContent = activeTempMailbox?.email || "Belum ada email";
+  $("generatorBulkRefresh").disabled = !activeTempMailbox?.token;
+  if (activeTempMailbox?.email) $("generatorEmail").value = activeTempMailbox.email;
+}
+function setGeneratorMode(mode) {
+  generatorMode = mode === "bulk" ? "bulk" : "personal";
+  $("modePersonal").classList.toggle("active", generatorMode === "personal");
+  $("modeBulk").classList.toggle("active", generatorMode === "bulk");
+  $("generatorEmailLabel").classList.toggle("hidden", generatorMode === "bulk");
+  $("generatorBulkPanel").classList.toggle("hidden", generatorMode !== "bulk");
+  $("generatorEmail").required = generatorMode === "personal";
+  $("generatorEmail").disabled = generatorMode === "bulk" || generatorStep === 1;
+  if (generatorMode === "bulk" && activeTempMailbox?.email) $("generatorEmail").value = activeTempMailbox.email;
+}
+async function createGeneratorBulkEmail() {
+  const button = $("generatorBulkCreate"), box = $("generatorBulkInbox");
+  button.disabled = true; button.textContent = "MEMBUAT EMAIL…";
+  try {
+    const response = await fetch("https://tempail.top/api/email/create/ApiTempail", { method: "POST", headers: { "Content-Type": "application/json" }, body: "null" });
+    const data = await response.json();
+    if (!response.ok || data?.status !== "success" || !data.data?.email || !data.data?.email_token) throw new Error(data?.message || "Gagal membuat email sementara.");
+    const mailbox = { email: data.data.email, token: data.data.email_token, deletedIn: data.data.deleted_in, createdAt: Date.now() };
+    const list = getTempMailboxes().filter(item => item.email !== mailbox.email); list.unshift(mailbox);
+    localStorage.setItem(TEMP_MAIL_STORE, JSON.stringify(list.slice(0, 5)));
+    setActiveTempMailbox(mailbox); setGeneratorMode("bulk");
+    box.textContent = "Email siap digunakan. Kirim magic link, lalu cek inbox dari panel ini tanpa meninggalkan proses.";
+  } catch (error) { box.textContent = error.message || "Layanan email sementara tidak tersedia."; }
+  finally { button.disabled = false; button.textContent = "BUAT EMAIL BARU"; }
+}
+function isAlightMagicLink(value) {
+  try { const url = new URL(value); return url.protocol === "https:" && url.hostname === "alight-creative.firebaseapp.com" && !url.username && !url.password; }
+  catch { return false; }
+}
+function findMagicLinks(message) {
+  const found = new Set(), raw = String(message?.content || "");
+  try {
+    const doc = new DOMParser().parseFromString(raw, "text/html");
+    doc.querySelectorAll("a[href]").forEach(anchor => { if (isAlightMagicLink(anchor.href)) found.add(anchor.href); });
+  } catch {}
+  const matches = raw.match(/https:\/\/alight-creative\.firebaseapp\.com\/[^\s<>]+/g) || [];
+  matches.forEach(link => { const clean = link.replace(/[),.;]+$/, ""); if (isAlightMagicLink(clean)) found.add(clean); });
+  return [...found];
+}
+async function refreshGeneratorBulkInbox() {
+  if (!activeTempMailbox?.token) return;
+  const button = $("generatorBulkRefresh"), box = $("generatorBulkInbox");
+  button.disabled = true; button.textContent = "MEMERIKSA…"; box.textContent = "Memuat inbox…";
+  try {
+    const response = await fetch("https://tempail.top/api/messages/" + encodeURIComponent(activeTempMailbox.token) + "/ApiTempail");
+    const data = await response.json();
+    if (!response.ok || data?.status !== "success") throw new Error(data?.message || "Gagal mengambil inbox.");
+    const messages = data.data?.messages || []; box.replaceChildren();
+    if (!messages.length) { box.textContent = "Belum ada pesan masuk. Tunggu sebentar lalu cek lagi."; return; }
+    messages.forEach(message => {
+      const card = document.createElement("article"); card.className = "generator-mail-item";
+      const subject = document.createElement("strong"); subject.textContent = message.subject || "(Tanpa subjek)";
+      const sender = document.createElement("small"); sender.textContent = message.from_email || message.from || "Pengirim tidak diketahui";
+      card.append(subject, sender);
+      const links = findMagicLinks(message);
+      if (!links.length) { const note = document.createElement("p"); note.textContent = "Magic link belum ditemukan di pesan ini."; card.append(note); }
+      links.forEach(link => {
+        const actions = document.createElement("div"); actions.className = "generator-link-actions";
+        const use = document.createElement("button"); use.type = "button"; use.className = "button button-red"; use.textContent = "GUNAKAN MAGIC LINK";
+        use.addEventListener("click", () => { $("magicLink").value = link; $("magicLinkWrap").classList.remove("hidden"); $("generatorMessage").textContent = "Magic link sudah dimasukkan. Tekan VERIFY MAGIC LINK; tidak perlu mengirim ulang."; });
+        const copy = document.createElement("button"); copy.type = "button"; copy.className = "button button-outline"; copy.textContent = "SALIN LINK";
+        copy.addEventListener("click", async () => { try { await navigator.clipboard.writeText(link); copy.textContent = "TERSALIN ✓"; } catch { $("generatorMessage").textContent = "Clipboard tidak tersedia. Coba salin manual."; } });
+        actions.append(use, copy); card.append(actions);
+        const anchor = document.createElement("a"); anchor.href = link; anchor.target = "_blank"; anchor.rel = "noopener noreferrer"; anchor.textContent = "BUKA LINK ASLI ↗"; anchor.className = "generator-original-link"; card.append(anchor);
+      });
+      box.append(card);
+    });
+  } catch (error) { box.textContent = error.message || "Inbox tidak dapat dimuat."; }
+  finally { button.disabled = !activeTempMailbox?.token; button.textContent = "CEK INBOX ↻"; }
+}
+async function restorePendingGenerator() {
+  if (!currentUser?.token) return;
+  try {
+    const result = await api("/pending", { auth: true });
+    if (!result?.pending) return;
+    const pending = result.pending; generatorStep = 1;
+    $("generatorServer").value = pending.serverId; $("generatorEmail").value = pending.email;
+    const mailbox = getTempMailboxes().find(item => item.email === pending.email);
+    if (mailbox) { setActiveTempMailbox(mailbox); setGeneratorMode("bulk"); } else setGeneratorMode("personal");
+    $("generatorEmail").disabled = true; $("generatorServer").disabled = true;
+    $("magicLinkWrap").classList.remove("hidden"); $("magicLink").required = true;
+    $("generatorSubmit").textContent = "VERIFY MAGIC LINK ↗";
+    $("generatorMessage").textContent = "Sesi verifikasi ditemukan. Lanjutkan dari sini; email tidak perlu dimasukkan atau dikirim ulang.";
+    if (mailbox) refreshGeneratorBulkInbox();
+  } catch (error) { console.warn("Pending session restore:", error); }
+}
+
 function resetGenerator() {
   generatorStep = 0;
   $("generatorForm").reset();
+  setActiveTempMailbox(getTempMailboxes()[0] || null);
+  setGeneratorMode("personal");
   $("magicLinkWrap").classList.add("hidden");
   $("magicLink").required = false;
   $("generatorEmail").disabled = false;
@@ -150,6 +252,19 @@ $("openGenerator").addEventListener("click", () => {
   if (!currentUser) return openAuth();
   resetGenerator();
   $("generatorDialog").showModal();
+  restorePendingGenerator();
+});
+
+$("modePersonal").addEventListener("click", () => setGeneratorMode("personal"));
+$("modeBulk").addEventListener("click", () => { setActiveTempMailbox(activeTempMailbox || getTempMailboxes()[0] || null); setGeneratorMode("bulk"); });
+$("generatorBulkCreate").addEventListener("click", createGeneratorBulkEmail);
+$("generatorBulkRefresh").addEventListener("click", refreshGeneratorBulkInbox);
+document.addEventListener("am-bulk-use-email", event => {
+  const email = String(event.detail?.email || "").trim(); if (!email) return;
+  if (!currentUser) { openAuth(); return; }
+  if (!$("generatorDialog").open) { resetGenerator(); $("generatorDialog").showModal(); }
+  const mailbox = getTempMailboxes().find(item => item.email === email) || { email, token: null };
+  setActiveTempMailbox(mailbox); setGeneratorMode("bulk"); $("generatorEmail").value = email;
 });
 
 $("generatorForm").addEventListener("submit", async (event) => {
@@ -160,13 +275,15 @@ $("generatorForm").addEventListener("submit", async (event) => {
   $("generatorMessage").textContent = "";
   try {
     if (generatorStep === 0) {
+      const requestEmail = $("generatorEmail").value.trim();
+      if (!requestEmail) throw new Error("Pilih atau buat email AM Bulk terlebih dahulu.");
       const result = await api("/generate", {
         method: "POST",
         auth: true,
         body: JSON.stringify({
           action: "send-link",
           serverId: $("generatorServer").value,
-          email: $("generatorEmail").value.trim()
+          email: requestEmail
         })
       });
       if (result.already_premium) {
@@ -175,12 +292,16 @@ $("generatorForm").addEventListener("submit", async (event) => {
         return;
       }
       generatorStep = 1;
+      $("generatorEmail").value = requestEmail;
+      $("generatorEmail").disabled = true;
+      $("generatorServer").disabled = true;
       $("magicLinkWrap").classList.remove("hidden");
       $("magicLink").required = true;
       $("generatorEmail").disabled = true;
       $("generatorServer").disabled = true;
       $("generatorSubmit").textContent = "VERIFY MAGIC LINK ↗";
-      $("generatorMessage").textContent = "Magic link requested. Check your own email inbox or spam, then paste the link here.";
+      $("generatorMessage").textContent = generatorMode === "bulk" ? "Magic link dikirim ke AM Bulk. Cek inbox di panel ini; tidak perlu keluar dari proses." : "Magic link diminta. Cek inbox email pribadi lalu tempel link di sini.";
+      if (generatorMode === "bulk") refreshGeneratorBulkInbox();
       loadDashboard();
     } else {
       const result = await api("/generate", {
