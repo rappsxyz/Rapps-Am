@@ -2,6 +2,7 @@ const API = "https://am-premium-free-api.rappsxyz.workers.dev";
 const SESSION_KEY = "am_premium_free_session_v1";
 const $ = (id) => document.getElementById(id);
 let currentUser = null;
+let currentRole = "GUEST";
 let activeAnnouncementTab = "unread";
 let isSignUp = false;
 let generatorStep = 0;
@@ -45,6 +46,7 @@ function openAuth() {
 
 function setSignedIn(user, persist = true) {
   currentUser = user;
+  currentRole = "GUEST";
   if (persist) {
     if (user?.token) localStorage.setItem(SESSION_KEY, user.token);
     else localStorage.removeItem(SESSION_KEY);
@@ -96,6 +98,7 @@ async function loadDashboard() {
     const me = await api("/me", { auth: true });
     $("profileName").textContent = me.username.toUpperCase();
     const role = String(me.role || "MEMBER").toUpperCase();
+    currentRole = role;
     const rank = ({MEMBER:0,PREMIUM:1,MODERATOR:2,ADMIN:3,DEVELOPER:4})[role] ?? 0;
     const roleEl = $("profileRole");
     if (roleEl) roleEl.innerHTML = role === "MEMBER" ? '<span class="role-badge role-member">MEMBER</span>' : '<span class="role-badge role-outline role-' + role.toLowerCase() + '">' + role + '</span>' + (role === "PREMIUM" ? "" : '<span class="verified-badge" title="Verified ' + role + '" aria-label="Verified ' + role + '"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#f4f0e8" stroke="#171717" stroke-width="2"/><path d="m7.4 12.2 3 3.1 6.4-6.6" fill="none" stroke="#171717" stroke-width="2.7"/></svg></span>');
@@ -438,6 +441,8 @@ window.addEventListener("focus", loadStats);
   const inbox = makePage("inbox","CHAPTER 03 / UPDATES","NOTIFIKASI <span>.</span>","ACCOUNT & PLATFORM<br>ANNOUNCEMENTS");
   const system = makePage("system","SYSTEM / STATUS","SISTEM <span>.</span>","SERVER NETWORK<br>LIVE STATUS");
   const toolsPage = makePage("tools","CHAPTER 04 / PUBLIC API TOOLS","TOOLBOX <span>.</span>","PUBLIC API INTEGRATIONS<br>RAPPSXYZ WORKSPACE");
+  const presetPlayerPage = makePage("preset-player","CHAPTER 05 / MOTION WORKSPACE","PRESET <span>PLAYER.</span>","ALIGHT MOTION PROJECT<br>EDITOR WORKSPACE");
+  presetPlayerPage.insertAdjacentHTML("beforeend", '<section id="presetPlayerComingSoon" class="comic-card preset-player-state"><div class="preset-player-symbol"><i data-lucide="clapperboard"></i></div><div class="eyebrow">RAPPSXYZ / PRESET PLAYER</div><h2>MASIH DALAM<br><span>TAHAP PEMBANGUNAN.</span></h2><p>Preset Player sedang disiapkan. Fitur ini akan tersedia setelah proses pengembangan selesai.</p><div class="preset-player-status"><i></i> DEVELOPMENT IN PROGRESS</div></section><section id="presetPlayerDeveloper" class="comic-card preset-player-state hidden"><div class="card-top"><span>DEVELOPER WORKSPACE / PRIVATE ACCESS</span><span class="live-label"><i></i> DEVELOPER ONLY</span></div><div class="preset-player-symbol"><i data-lucide="clapperboard"></i></div><div class="eyebrow">RAPPSXYZ / MOTION ENGINE</div><h2>PRESET <span>PLAYER.</span></h2><p>Akses developer aktif. Workspace Preset Player sudah disiapkan sebagai halaman terpisah; mesin pembaca preset, timeline, renderer, dan export akan diintegrasikan di tahap berikutnya.</p><div class="preset-player-status"><i></i> PRIVATE DEVELOPMENT WORKSPACE</div><div class="preset-player-roadmap"><span>01 / PRESET PARSER</span><span>02 / MEDIA & TEXT EDITOR</span><span>03 / TIMELINE ENGINE</span><span>04 / VIDEO EXPORT</span></div></section>');
   const managementPage = makePage("management","ROLE CONTROL / ADMINISTRATION","TOOLS <span>.</span>","ROLE MANAGEMENT<br>ANNOUNCEMENT CENTER");
   managementPage.insertAdjacentHTML("beforeend", '<div class="role-tools-grid"><section class="comic-card"><div class="card-top"><span>ROLE MANAGEMENT</span><span class="card-symbol">◇</span></div><p class="role-tools-copy">Kelola akun sesuai tingkat akses role lu.</p><div id="adminUserList" class="admin-user-list"><p class="empty-state">Memuat pengguna…</p></div></section><section class="comic-card" id="announcementComposer"><div class="card-top"><span>ANNOUNCEMENT CENTER</span><span class="card-symbol">!</span></div><form id="announcementForm" class="announcement-form"><label for="announcementMessage">ISI PENGUMUMAN</label><textarea id="announcementMessage" maxlength="500" required placeholder="Tulis pengumuman…"></textarea><button class="button button-primary" type="submit">POST PENGUMUMAN ↗</button><p id="announcementStatus" class="empty-state"></p></form></section></div>');
   window.AMManagementNav = function(){ if(!navItems.some(x=>x[0]==="management")) navItems.push(["management","shield-check","TOOLS ROLE"]); renderNavItems(); };
@@ -475,7 +480,8 @@ window.addEventListener("focus", loadStats);
     ["history","history","Riwayat"],
     ["inbox","bell","Notifikasi"],
     ["system","server","Sistem"],
-    ["tools","wrench","Toolbox"]
+    ["tools","wrench","Toolbox"],
+    ["preset-player","clapperboard","Preset Player"]
   ];
   const shade=document.createElement("div");shade.className="drawer-shade";shade.id="drawerShade";
   const drawer=document.createElement("aside");drawer.className="menu-drawer";drawer.setAttribute("aria-label","Navigasi utama");
@@ -523,6 +529,8 @@ function updateRoleToolsNav(role){
  if(rank>=2)window.AMManagementNav?.();
  const h=document.querySelector("#page-management .page-heading h1");if(h)h.innerHTML="TOOLS <span>"+role+"</span>";const nav=document.querySelector('.drawer-link[data-page="management"] b');if(nav)nav.textContent="TOOLS "+role;
  const c=$("announcementComposer");if(c)c.classList.toggle("hidden",rank<3);
+ const developerPanel=$("presetPlayerDeveloper");if(developerPanel)developerPanel.classList.toggle("hidden",role!=="DEVELOPER");
+ const comingSoonPanel=$("presetPlayerComingSoon");if(comingSoonPanel)comingSoonPanel.classList.toggle("hidden",role==="DEVELOPER");
 }
 function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 
