@@ -46,7 +46,7 @@ function openAuth() {
 
 function setSignedIn(user, persist = true) {
   currentUser = user;
-  currentRole = String(user?.role || "GUEST").toUpperCase();
+  currentRole = String(user?.role || "GUEST").trim().toUpperCase();
   if (!user && typeof updateRoleToolsNav === "function") updateRoleToolsNav("GUEST");
   if (persist) {
     if (user?.token) localStorage.setItem(SESSION_KEY, user.token);
@@ -98,7 +98,7 @@ async function loadDashboard() {
   try {
     const me = await api("/me", { auth: true });
     $("profileName").textContent = me.username.toUpperCase();
-    const role = String(me.role || "MEMBER").toUpperCase();
+    const role = String(me.role || "MEMBER").trim().toUpperCase();
     currentRole = role;
     const rank = ({MEMBER:0,PREMIUM:1,MODERATOR:2,ADMIN:3,DEVELOPER:4})[role] ?? 0;
     const roleEl = $("profileRole");
@@ -701,6 +701,7 @@ window.addEventListener("focus", loadStats);
 
 
 function updateRoleToolsNav(role){
+ role = String(role || "GUEST").trim().toUpperCase();
  const rank=({MEMBER:0,PREMIUM:1,MODERATOR:2,ADMIN:3,DEVELOPER:4})[role]??0;
  if(rank>=2)window.AMManagementNav?.();
  const h=document.querySelector("#page-management .page-heading h1");if(h)h.innerHTML="TOOLS <span>"+role+"</span>";const nav=document.querySelector('.drawer-link[data-page="management"] b');if(nav)nav.textContent="TOOLS "+role;
