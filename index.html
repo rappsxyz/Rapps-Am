@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=support-brand-icons-7">
+  <link rel="stylesheet" href="./styles.css?v=quota-ring-1">
   <link rel="stylesheet" href="./tools.css?v=5">
 </head>
 <body>
@@ -34,9 +34,16 @@
       </article>
       <article class="comic-card quota-card">
         <div class="card-top"><span>02 / DAILY QUOTA</span><span class="card-symbol"><i data-lucide="gauge"></i></span></div>
-        <div class="quota-number"><strong id="quotaUsed">—</strong><span>/ <b id="quotaLimit">—</b></span></div>
-        <div class="quota-track"><i id="quotaBar"></i></div>
-        <div class="quota-foot"><span>PEMAKAIAN HARI INI</span><span id="quotaReset">PERLU MASUK</span></div>
+        <div class="quota-ring-layout">
+          <div class="quota-ring" role="img" aria-label="Pemakaian kuota harian">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="quota-ring-track" cx="60" cy="60" r="45"></circle>
+              <circle class="quota-ring-progress" id="quotaRing" cx="60" cy="60" r="45"></circle>
+            </svg>
+            <div class="quota-ring-center"><div class="quota-ring-value"><strong id="quotaUsed">—</strong><span>/ <b id="quotaLimit">—</b></span></div><small>TERPAKAI</small></div>
+          </div>
+          <div class="quota-ring-info"><strong>KUOTA HARIAN</strong><span>Pemakaian layanan hari ini</span><div class="quota-foot"><span>STATUS KUOTA</span><span id="quotaReset">PERLU MASUK</span></div></div>
+        </div>
         <div class="halftone-corner"></div>
       </article>
       <article class="comic-card server-card">
@@ -102,7 +109,7 @@
   <div id="toast" class="toast" role="status"></div>
   <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-  <script type="module" src="./app.js?v=support-brand-icons-7"></script>
+  <script type="module" src="./app.js?v=quota-ring-1"></script>
   <script type="module" src="./preset-player.js?v=support-brand-icons-7"></script>
   <script type="module" src="./tools.js?v=5"></script>
 </body>
