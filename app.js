@@ -743,6 +743,7 @@ function updateRoleToolsNav(role){
  const h=document.querySelector("#page-management .page-heading h1");if(h)h.innerHTML="TOOLS <span>"+role+"</span>";const nav=document.querySelector('.drawer-link[data-page="management"] b');if(nav)nav.textContent="TOOLS "+role;
  const c=$("announcementComposer");if(c)c.classList.toggle("hidden",rank<3);
  const supportPanel=$("supportLinksPanel");if(supportPanel)supportPanel.classList.toggle("hidden",String(currentUser?.username||"").toLowerCase()!=="rappsxyz00"||role!=="DEVELOPER");
+ if(supportPanel&&String(currentUser?.username||"").toLowerCase()==="rappsxyz00"&&role==="DEVELOPER")loadSupportEditor();
  const developerPanel=$("presetPlayerDeveloper");if(developerPanel)developerPanel.classList.toggle("hidden",role!=="DEVELOPER");
  const comingSoonPanel=$("presetPlayerComingSoon");if(comingSoonPanel)comingSoonPanel.classList.toggle("hidden",role==="DEVELOPER");
 }
