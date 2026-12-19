@@ -555,7 +555,7 @@ main{width:100%;min-width:0}
 
 /* Header clock → compact Dynamic Island-style pill on scroll */
 .topbar{z-index:30}
-.header-clock{display:flex;align-items:center;gap:9px;margin-left:auto;margin-right:clamp(14px,3vw,42px);padding:7px 11px;border:1.5px solid var(--line);background:var(--card);box-shadow:3px 3px 0 var(--ink);transition:opacity .25s ease,transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .25s ease,border-radius .3s ease;white-space:nowrap}
+.header-clock{display:flex;align-items:center;gap:9px;margin-left:clamp(12px,2vw,24px);margin-right:auto;padding:7px 11px;border:1.5px solid var(--line);background:var(--card);box-shadow:3px 3px 0 var(--ink);transition:opacity .25s ease,transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .25s ease,border-radius .3s ease;white-space:nowrap}
 .header-clock strong{font:800 18px var(--display);letter-spacing:.7px;font-variant-numeric:tabular-nums}
 .header-clock small{font:8px var(--mono);letter-spacing:.5px;color:var(--muted);padding-left:8px;border-left:1px solid var(--line)}
 .clock-live-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#23834e}
