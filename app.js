@@ -660,17 +660,31 @@ window.addEventListener("focus", loadStats);
   const toggle=document.getElementById("menuToggle");
   if (!toggle) { console.error("AM navigation: menuToggle button missing"); return; }
   const close=()=>{document.body.classList.remove("menu-open");toggle?.setAttribute("aria-expanded","false");};
-  const showPage=id=>{
+  const pagePaths = {home:"/halaman",services:"/layanan",history:"/riwayat",inbox:"/notifikasi",system:"/sistem",tools:"/tools","preset-player":"/presetplayer",management:"/management"};
+  const pathPages = Object.fromEntries(Object.entries(pagePaths).map(([id,path])=>[path,id]));
+  const routeFromLocation = () => {
+    const requested = new URLSearchParams(location.search).get("__route");
+    const path = requested || location.pathname.replace(/\\/+$/, "") || "/";
+    return pathPages[path] || (path === "/" ? "home" : "home");
+  };
+  const showPage=(id,updateUrl=true)=>{
     document.querySelectorAll(".page-view").forEach(p=>p.classList.toggle("active",p.id==="page-"+id));
     document.getElementById("presetPlayerFloatingNav")?.classList.toggle("is-visible",id==="preset-player");
     links.querySelectorAll(".drawer-link").forEach(a=>a.classList.toggle("active",a.dataset.page===id));
-    close();window.scrollTo({top:0,behavior:"smooth"});
+    if(updateUrl){
+      const path=pagePaths[id]||"/halaman";
+      if(location.pathname!==path || location.search) history.pushState({page:id},"",path);
+    }
+    close();window.scrollTo({top:0,behavior:"instant"});
   };
+  window.addEventListener("popstate",()=>showPage(routeFromLocation(),false));
   toggle.addEventListener("click",()=>{const open=!document.body.classList.contains("menu-open");document.body.classList.toggle("menu-open",open);toggle.setAttribute("aria-expanded",String(open));});
   drawer.querySelector("#drawerClose").addEventListener("click",close);
   shade.addEventListener("click",close);
   document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
-  showPage("home");
+  const initialRoute = routeFromLocation();
+  if (new URLSearchParams(location.search).has("__route")) history.replaceState({page:initialRoute},"",pagePaths[initialRoute]||"/halaman");
+  showPage(initialRoute,false);
   if(window.lucide)window.lucide.createIcons();
   managementPage.querySelector("#announcementForm").addEventListener("submit", postAnnouncement);
 })();
