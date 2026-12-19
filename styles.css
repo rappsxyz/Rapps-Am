@@ -401,3 +401,9 @@ main{width:100%;min-width:0}
 .pp-font-list{display:grid;gap:4px}
 .pp-font-row small{font:9px var(--mono);color:var(--muted)}
 .pp-project-choice{width:100%;margin-top:8px;padding:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+
+.pp-media-crop{grid-column:2;min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:700 10px var(--display);cursor:pointer}
+.pp-media-crop:disabled{opacity:.4;cursor:not-allowed}
+.pp-effect-remove{border:1px solid var(--line);background:transparent;color:var(--muted);padding:5px 8px;font:9px var(--mono);cursor:pointer}
+#ppCancelExport{margin-top:10px}
+@media(max-width:480px){.pp-media-crop{grid-column:1/-1}}
