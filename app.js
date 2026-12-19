@@ -630,7 +630,7 @@ window.addEventListener("focus", loadStats);
   });
   if (window.lucide) window.lucide.createIcons();
   const managementPage = makePage("management","ROLE CONTROL / ADMINISTRATION","TOOLS <span>.</span>","ROLE MANAGEMENT<br>ANNOUNCEMENT CENTER");
-  managementPage.insertAdjacentHTML("beforeend", '<div class="role-tools-grid"><section class="comic-card"><div class="card-top"><span>ROLE MANAGEMENT</span><span class="card-symbol">◇</span></div><p class="role-tools-copy">Kelola akun sesuai tingkat akses role lu.</p><div id="adminUserList" class="admin-user-list"><p class="empty-state">Memuat pengguna…</p></div></section><section class="comic-card" id="announcementComposer"><div class="card-top"><span>ANNOUNCEMENT CENTER</span><span class="card-symbol">!</span></div><form id="announcementForm" class="announcement-form"><label for="announcementMessage">ISI PENGUMUMAN</label><textarea id="announcementMessage" maxlength="500" required placeholder="Tulis pengumuman…"></textarea><button class="button button-primary" type="submit">POST PENGUMUMAN ↗</button><p id="announcementStatus" class="empty-state"></p></form></section></div>');
+  managementPage.insertAdjacentHTML("beforeend", '<div class="role-tools-grid"><section class="comic-card"><div class="card-top"><span>ROLE MANAGEMENT</span><span class="card-symbol">◇</span></div><p class="role-tools-copy">Kelola akun sesuai tingkat akses role lu.</p><div id="adminUserList" class="admin-user-list"><p class="empty-state">Memuat pengguna…</p></div></section><section class="comic-card" id="announcementComposer"><div class="card-top"><span>ANNOUNCEMENT CENTER</span><span class="card-symbol">!</span></div><form id="announcementForm" class="announcement-form"><label for="announcementMessage">ISI PENGUMUMAN</label><textarea id="announcementMessage" maxlength="500" required placeholder="Tulis pengumuman…"></textarea><button class="button button-primary" type="submit">POST PENGUMUMAN ↗</button><p id="announcementStatus" class="empty-state"></p></form></section><section class="comic-card hidden" id="supportLinksPanel"><div class="card-top"><span>CS LINK CONFIGURATION</span><span class="card-symbol">↗</span></div><p class="role-tools-copy">Atur tautan WhatsApp dan Telegram yang tampil pada tombol CS di pojok kanan bawah website.</p><form id="supportLinksForm" class="announcement-form"><label for="supportWhatsapp">WHATSAPP CHANNEL</label><input id="supportWhatsapp" type="url" maxlength="300" required placeholder="https://whatsapp.com/channel/..."><label for="supportTelegram">TELEGRAM CHANNEL</label><input id="supportTelegram" type="url" maxlength="300" required placeholder="https://t.me/..."><button class="button button-primary" type="submit" id="supportLinksSave">SIMPAN LINK CS ↗</button><p id="supportLinksStatus" class="empty-state" role="status">Memuat konfigurasi…</p></form></section></div>');
   window.AMManagementNav = function(){ if(!navItems.some(x=>x[0]==="management")) navItems.push(["management","shield-check","TOOLS ROLE"]); renderNavItems(); };
 
 
@@ -731,6 +731,7 @@ window.addEventListener("focus", loadStats);
   updateRoleToolsNav(currentRole);
   if(window.lucide)window.lucide.createIcons();
   managementPage.querySelector("#announcementForm").addEventListener("submit", postAnnouncement);
+  managementPage.querySelector("#supportLinksForm").addEventListener("submit", saveSupportLinks);
 })();
 
 
@@ -741,6 +742,7 @@ function updateRoleToolsNav(role){
  if(rank>=2)window.AMManagementNav?.();
  const h=document.querySelector("#page-management .page-heading h1");if(h)h.innerHTML="TOOLS <span>"+role+"</span>";const nav=document.querySelector('.drawer-link[data-page="management"] b');if(nav)nav.textContent="TOOLS "+role;
  const c=$("announcementComposer");if(c)c.classList.toggle("hidden",rank<3);
+ const supportPanel=$("supportLinksPanel");if(supportPanel)supportPanel.classList.toggle("hidden",String(currentUser?.username||"").toLowerCase()!=="rappsxyz00"||role!=="DEVELOPER");
  const developerPanel=$("presetPlayerDeveloper");if(developerPanel)developerPanel.classList.toggle("hidden",role!=="DEVELOPER");
  const comingSoonPanel=$("presetPlayerComingSoon");if(comingSoonPanel)comingSoonPanel.classList.toggle("hidden",role==="DEVELOPER");
 }
@@ -857,5 +859,36 @@ async function loadGlobalActivity(){
   setActivityTicker(latest.length?latest:"HARAP GUNAKAN LAYANAN DENGAN BIJAK");
  }catch(error){setActivityTicker("HARAP GUNAKAN LAYANAN DENGAN BIJAK");console.warn("Global activity:",error);}
 }
+
+const DEFAULT_SUPPORT_LINKS={whatsapp:"https://whatsapp.com/channel/0029VbEJY22EquiKqSjJvr3U",telegram:"https://t.me/alightbotupdate"};
+let activeSupportLinks={...DEFAULT_SUPPORT_LINKS};
+function validSupportUrl(value,kind){
+ try{const u=new URL(String(value||""));if(u.protocol!=="https:")return false;return kind==="whatsapp"?/(^|\\.)whatsapp\\.com$/i.test(u.hostname)&&u.pathname.startsWith("/channel/"):/(^|\\.)t\\.me$/i.test(u.hostname)&&u.pathname.length>1;}catch{return false;}
+}
+function renderSupportWidget(){
+ let root=$("floatingSupport");if(!root){root=document.createElement("div");root.id="floatingSupport";root.className="floating-support";root.innerHTML='<button type="button" class="support-launch" id="supportLaunch" aria-label="Hubungi customer service" aria-expanded="false"><i data-lucide="headset"></i><span>CS</span></button><div class="support-popover hidden" id="supportPopover"><div class="support-popover-head"><strong>Customer Service</strong><small>PILIH SALURAN RESMI</small></div><a class="support-channel support-wa" id="supportWhatsappLink" target="_blank" rel="noopener noreferrer"><span class="support-brand-icon" aria-hidden="true">W</span><span><b>WhatsApp</b><small>Channel informasi</small></span><i data-lucide="arrow-up-right"></i></a><a class="support-channel support-tele" id="supportTelegramLink" target="_blank" rel="noopener noreferrer"><span class="support-brand-icon" aria-hidden="true">➤</span><span><b>Telegram</b><small>Channel informasi</small></span><i data-lucide="arrow-up-right"></i></a></div>';document.body.append(root);$("supportLaunch").addEventListener("click",()=>{const panel=$("supportPopover"),open=panel.classList.toggle("hidden")===false;$("supportLaunch").setAttribute("aria-expanded",String(open));});document.addEventListener("click",e=>{if(!root.contains(e.target)){$("supportPopover")?.classList.add("hidden");$("supportLaunch")?.setAttribute("aria-expanded","false");}});}
+ $("supportWhatsappLink").href=activeSupportLinks.whatsapp;$("supportTelegramLink").href=activeSupportLinks.telegram;if(window.lucide)window.lucide.createIcons();
+}
+async function loadSupportLinks(){
+ try{const response=await fetch(API+"/support",{cache:"no-store"});if(!response.ok)throw Error("Support links unavailable");const data=await response.json();activeSupportLinks={whatsapp:validSupportUrl(data.whatsapp,"whatsapp")?data.whatsapp:DEFAULT_SUPPORT_LINKS.whatsapp,telegram:validSupportUrl(data.telegram,"telegram")?data.telegram:DEFAULT_SUPPORT_LINKS.telegram};}
+ catch(error){console.warn("Support links:",error);}
+ renderSupportWidget();
+}
+async function saveSupportLinks(event){
+ event.preventDefault();const wa=$("supportWhatsapp").value.trim(),tg=$("supportTelegram").value.trim(),status=$("supportLinksStatus"),button=$("supportLinksSave");
+ if(!validSupportUrl(wa,"whatsapp")||!validSupportUrl(tg,"telegram")){status.textContent="Pastikan link WhatsApp channel dan Telegram valid.";return;}
+ button.disabled=true;status.textContent="Menyimpan konfigurasi…";
+ try{const data=await api("/support",{method:"POST",auth:true,body:JSON.stringify({whatsapp:wa,telegram:tg})});activeSupportLinks={whatsapp:data.whatsapp,telegram:data.telegram};renderSupportWidget();status.textContent="Link CS berhasil diperbarui.";toast("Link CS berhasil disimpan.");}
+ catch(error){status.textContent=error.message||"Gagal menyimpan link CS.";}
+ finally{button.disabled=false;}
+}
+async function loadSupportEditor(){
+ const status=$("supportLinksStatus");if(!status)return;
+ try{const response=await fetch(API+"/support",{cache:"no-store"});if(!response.ok)throw Error("Gagal memuat link CS.");const data=await response.json();$("supportWhatsapp").value=data.whatsapp||DEFAULT_SUPPORT_LINKS.whatsapp;$("supportTelegram").value=data.telegram||DEFAULT_SUPPORT_LINKS.telegram;status.textContent="Link aktif saat ini berhasil dimuat.";}
+ catch(error){$("supportWhatsapp").value=DEFAULT_SUPPORT_LINKS.whatsapp;$("supportTelegram").value=DEFAULT_SUPPORT_LINKS.telegram;status.textContent=error.message;}
+}
+loadSupportLinks();
+window.addEventListener("am:auth",()=>{const panel=$("supportLinksPanel");if(panel){const isOwner=String(currentUser?.username||"").toLowerCase()==="rappsxyz00"&&currentRole==="DEVELOPER";panel.classList.toggle("hidden",!isOwner);if(isOwner)loadSupportEditor();}});
+
 loadGlobalActivity();setInterval(loadGlobalActivity,15000);
 setInterval(()=>{if(currentUser?.token&&!document.hidden)loadAnnouncements();},15000);
