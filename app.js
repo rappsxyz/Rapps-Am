@@ -466,7 +466,7 @@ window.addEventListener("focus", loadStats);
       </div>
       <label class="pp-drop" for="ppFile"><i data-lucide="upload-cloud"></i><strong>ATAU PILIH FILE</strong><small>XML PROJECT</small><input id="ppFile" type="file" accept=".xml,application/xml,text/xml"></label>
     </div>
-    <div class="pp-import-actions"><button id="ppLoadDemo" class="button button-outline" type="button">CEK STATUS</button><button id="ppClear" class="button button-dark" type="button" disabled>HAPUS PROYEK</button></div>
+    <div class="pp-import-actions"><button id="ppClear" class="button button-dark" type="button" disabled>HAPUS PROYEK</button></div>
     <p id="ppStatus" class="pp-status" role="status">Menunggu file preset. Import XML untuk mulai memeriksa struktur.</p>
   </section>
   <div class="pp-stats" id="ppStats">
