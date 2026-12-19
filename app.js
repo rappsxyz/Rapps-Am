@@ -549,7 +549,7 @@ window.addEventListener("focus", loadStats);
   ppNav.setAttribute("aria-label", "Preset Player workspace menu");
   ppNav.innerHTML = [
     ["project","folder-open","Proyek"], ["preview","clapperboard","Preview"],
-    ["layers","layers","Layer"], ["media","images","Media"], ["edit","sliders-horizontal","Edit"], ["export","download","Ekspor"]
+    ["layers","layers","Layer"], ["media","images","Media"], ["edit","type","Teks"], ["export","download","Ekspor"]
   ].map(([id,icon,label]) => '<button type="button" class="pp-nav-item' + (id === "project" ? ' active' : '') + '" data-pp-target="' + id + '" aria-current="' + (id === "project" ? 'page' : 'false') + '"><i data-lucide="' + icon + '"></i><span>' + label + '</span></button>').join("");
   ppNav.id = "presetPlayerFloatingNav";
   ppNav.classList.add("is-visible");
