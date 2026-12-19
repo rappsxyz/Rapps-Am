@@ -819,3 +819,29 @@ body::before{
   position:fixed!important;
   z-index:3001!important;
 }
+
+
+/* MENU OPEN: keep the complete Preset Player visible behind the drawer.
+   Layer order: drawer/list > topbar > preview > page content.
+   The shade sits behind the page so it cannot cover the workspace. */
+.drawer-shade{
+  z-index:0!important;
+  background:transparent!important;
+}
+.topbar{
+  z-index:1500!important;
+}
+.pp-persistent-preview{
+  position:sticky!important;
+  z-index:1000!important;
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+}
+#presetPlayerFloatingNav{
+  z-index:1200!important;
+}
+.menu-drawer{
+  position:fixed!important;
+  z-index:3001!important;
+}
