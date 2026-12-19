@@ -32,11 +32,12 @@ function ppClassify(el){
   const values=attrs.map(x=>x[1]);
   const path=attrs.find(([k,v])=>(/source|src|path|file|uri|asset|media|resource|href/i.test(k)&&v&&PP_MEDIA_EXT.test(v))||PP_MEDIA_EXT.test(v));
   const pathValue=path?.[1]||"";
-  if(PP_IMAGE_EXT.test(pathValue)||/image|bitmap|photo|picture/.test(tag))return{type:"image",path};
-  if(PP_VIDEO_EXT.test(pathValue)||/video|movie|footage/.test(tag))return{type:"video",path};
-  if(PP_AUDIO_EXT.test(pathValue)||/audio|sound|music/.test(tag))return{type:"audio",path};
+  const declaredType=String(el.getAttribute("type")||el.getAttribute("kind")||el.getAttribute("mediaType")||"").toLowerCase();
+  if(PP_IMAGE_EXT.test(pathValue)||/image|bitmap|photo|picture/.test(tag)||declaredType==="image")return{type:"image",path};
+  if(PP_VIDEO_EXT.test(pathValue)||/video|movie|footage/.test(tag)||declaredType==="video")return{type:"video",path};
+  if(PP_AUDIO_EXT.test(pathValue)||/audio|sound|music/.test(tag)||declaredType==="audio")return{type:"audio",path};
   const textAttr=attrs.find(([k,v])=>/^(text|string|content|caption|title)$/i.test(k)&&String(v).trim());
-  if(textAttr||/(^|[_-])text(layer|object)?$/i.test(tag)||tag==="text")return{type:"text",textAttr};
+  if(textAttr||/(^|[_-])text(layer|object)?$/i.test(tag)||tag==="text"||declaredType==="text")return{type:"text",textAttr};
   const hasTransform=attrs.some(([k])=>/^(x|y|width|height|rotation|scale|opacity|alpha|start|duration|end|in|out)$/i.test(k));
   if(pathValue)return{type:"media",path};
   if(/layer|shape|group|solid|rectangle|ellipse|vector|composition|clip/.test(tag)||hasTransform)return{type:"other"};
@@ -90,6 +91,7 @@ function ppFindZipMedia(path){
   return null;
 }
 async function ppImport(file){
+  if(file.size>150*1024*1024)throw new Error("Ukuran file terlalu besar. Batas import awal adalah 150 MB.");
   ppStop();
   ppState.doc=null;ppState.layers=[];ppState.selected=null;ppState.overrides.clear();ppState.zipFiles.clear();
   let xmlText="",mediaCount=0,xmlName=file.name;
@@ -186,6 +188,7 @@ function ppSelect(id){
 }
 function ppDraw(){
   const canvas=$pp("ppCanvas"),ctx=canvas.getContext("2d");if(!ctx)return;
+  if(ppState.doc){const previewWidth=540,previewHeight=Math.max(180,Math.round(previewWidth*ppState.height/ppState.width));if(canvas.width!==previewWidth||canvas.height!==previewHeight){canvas.width=previewWidth;canvas.height=previewHeight;canvas.style.aspectRatio=ppState.width+" / "+ppState.height;}}
   const w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);ctx.fillStyle="#101014";ctx.fillRect(0,0,w,h);
   if(!ppState.doc)return;
   const active=ppState.layers.filter(l=>ppState.time>=l.start&&ppState.time<=l.end);
@@ -256,6 +259,7 @@ async function ppExportVideo(){
   const canvas=$pp("ppCanvas"),fps=Number($pp("ppExportFps").value)||30,size=ppCanvasSize($pp("ppResolution").value);
   const test=document.createElement("canvas");test.width=size.width;test.height=size.height;
   const streamCanvas=test,ctx=test.getContext("2d");
+  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)throw new Error("Browser ini belum mendukung perekaman canvas. Coba Chrome/Edge versi terbaru.");
   const mimeCandidates=["video/mp4;codecs=avc1.42E01E","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"];
   const mime=mimeCandidates.find(x=>MediaRecorder.isTypeSupported(x));
   if(!mime)throw new Error("Browser ini tidak menyediakan encoder video yang didukung.");
