@@ -532,6 +532,10 @@ window.addEventListener("focus", loadStats);
   const ppProjectPage = ppMakeSubpage("project", "PROJECT INPUT");
   const ppPreviewPage = ppMakeSubpage("preview", "LIVE PREVIEW");
   const ppLayersPage = ppMakeSubpage("layers", "PROJECT LAYERS");
+  const ppMediaPage = ppMakeSubpage("media", "MEDIA LIBRARY");
+  const ppMediaList = document.createElement("div"); ppMediaList.id = "ppMediaList"; ppMediaList.className = "pp-media-list";
+  ppMediaList.innerHTML = '<div class="pp-empty-list">Import project untuk melihat media yang digunakan.</div>';
+  ppMediaPage.append(ppMediaList);
   const ppEditPage = ppMakeSubpage("edit", "EDIT ELEMENT");
   const ppExportPage = ppMakeSubpage("export", "EXPORT OUTPUT");
   ppProjectPage.append(ppImport, ppStats);
@@ -545,7 +549,7 @@ window.addEventListener("focus", loadStats);
   ppNav.setAttribute("aria-label", "Preset Player workspace menu");
   ppNav.innerHTML = [
     ["project","folder-open","Proyek"], ["preview","clapperboard","Preview"],
-    ["layers","layers","Layer"], ["edit","sliders-horizontal","Edit"], ["export","download","Ekspor"]
+    ["layers","layers","Layer"], ["media","images","Media"], ["edit","sliders-horizontal","Edit"], ["export","download","Ekspor"]
   ].map(([id,icon,label]) => '<button type="button" class="pp-nav-item' + (id === "project" ? ' active' : '') + '" data-pp-target="' + id + '" aria-current="' + (id === "project" ? 'page' : 'false') + '"><i data-lucide="' + icon + '"></i><span>' + label + '</span></button>').join("");
   ppNav.id = "presetPlayerFloatingNav";
   ppNav.classList.add("is-visible");
