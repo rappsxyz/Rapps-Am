@@ -796,29 +796,26 @@ body::before{
 }
 
 
-/* LAYER FIX — global navigation must stay above the Preset Player preview stage. */
-.pp-persistent-preview{z-index:1!important}
-#presetPlayerFloatingNav{z-index:90!important}
-.drawer-shade{z-index:10000!important}
-.menu-drawer{z-index:10001!important}
 
-/* LAYER ORDER: LIST MENU > TOPBAR > PREVIEW.
-   Keep the preview visible; only control stacking order. */
+
+/* FINAL STACKING ORDER: LIST MENU > TOPBAR > PREVIEW.
+   The preview is never hidden; the drawer is portaled under body. */
+.topbar{
+  z-index:1500!important;
+}
 .pp-persistent-preview{
   position:sticky!important;
   z-index:1!important;
+  visibility:visible!important;
+  opacity:1!important;
 }
 #presetPlayerFloatingNav{
-  z-index:90!important;
+  z-index:1400!important;
 }
-body.menu-open .topbar{
-  z-index:2147483644!important;
+.drawer-shade{
+  z-index:3000!important;
 }
-body.menu-open .drawer-shade{
-  z-index:2147483645!important;
-}
-body.menu-open .menu-drawer{
+.menu-drawer{
   position:fixed!important;
-  z-index:2147483646!important;
-  isolation:isolate;
+  z-index:3001!important;
 }
