@@ -847,17 +847,9 @@ body::before{
 }
 
 
-/* CS BUTTON — lift it above the Preset Player floating export/navigation bar. */
-.floating-support{
+/* CS position changes only while Preset Player is active.
+   The offset is measured from the actual floating navigation box by app.js. */
+.floating-support.preset-player-offset{
   top:auto!important;
-  bottom:calc(104px + env(safe-area-inset-bottom))!important;
-  right:max(16px,env(safe-area-inset-right))!important;
-  inset-inline-end:max(16px,env(safe-area-inset-right))!important;
-}
-@media(max-width:600px){
-  .floating-support{
-    bottom:calc(88px + env(safe-area-inset-bottom))!important;
-    right:max(12px,env(safe-area-inset-right))!important;
-    inset-inline-end:max(12px,env(safe-area-inset-right))!important;
-  }
+  bottom:var(--support-bottom-offset, 110px)!important;
 }
