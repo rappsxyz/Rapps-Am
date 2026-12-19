@@ -437,7 +437,7 @@ window.addEventListener("focus", loadStats);
   };
   const home = makePage("home","AM MULTI SERVICE / OVERVIEW","BERANDA <span>.</span>","ACCOUNT STATUS<br>DAILY USAGE");
   const services = makePage("services","CHAPTER 01 / WORKSPACE","LAYANAN <span>.</span>","AVAILABLE TOOLS<br>START A PROCESS");
-  const history = makePage("history","CHAPTER 02 / ACTIVITY","RIWAYAT <span>.</span>","RECENT REQUESTS<br>PROCESS LOG");
+  const historyPage = makePage("history","CHAPTER 02 / ACTIVITY","RIWAYAT <span>.</span>","RECENT REQUESTS<br>PROCESS LOG");
   const inbox = makePage("inbox","CHAPTER 03 / UPDATES","NOTIFIKASI <span>.</span>","ACCOUNT & PLATFORM<br>ANNOUNCEMENTS");
   const system = makePage("system","SYSTEM / STATUS","SISTEM <span>.</span>","SERVER NETWORK<br>LIVE STATUS");
   const toolsPage = makePage("tools","CHAPTER 04 / PUBLIC API TOOLS","TOOLBOX <span>.</span>","PUBLIC API INTEGRATIONS<br>RAPPSXYZ WORKSPACE");
@@ -619,7 +619,7 @@ window.addEventListener("focus", loadStats);
     <div class="stats-updated" id="statsUpdatedAt">MENUNGGU DATA…</div>`;
   home.append(statsPanel, grid);
   if(serviceMain) services.append(serviceMain);
-  if(historyCard) history.append(historyCard);
+  if(historyCard) historyPage.append(historyCard);
   if(inboxCard) inbox.append(inboxCard);
   const systemGrid=document.createElement("div");systemGrid.className="workspace-grid";
   if(serverCard)systemGrid.append(serverCard);
@@ -676,7 +676,7 @@ window.addEventListener("focus", loadStats);
     links.querySelectorAll(".drawer-link").forEach(a=>a.classList.toggle("active",a.dataset.page===id));
     if(updateUrl){
       const path=pagePaths[id]||"/halaman";
-      if(location.pathname!==path || location.search) history.pushState({page:id},"",path);
+      if(location.pathname!==path || location.search) window.history.pushState({page:id},"",path);
     }
     close();window.scrollTo({top:0,behavior:"instant"});
   };
@@ -689,7 +689,7 @@ window.addEventListener("focus", loadStats);
   const routeParams = new URLSearchParams(location.search);
   const canonicalPath = pagePaths[initialRoute] || "/halaman";
   if (routeParams.has("__route") || location.pathname !== canonicalPath || location.hash) {
-    history.replaceState({page:initialRoute},"",canonicalPath);
+    window.history.replaceState({page:initialRoute},"",canonicalPath);
   }
   showPage(initialRoute,false);
   // Apply the role already restored from the first /me response after page panels exist.
