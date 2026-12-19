@@ -771,7 +771,26 @@ window.addEventListener("focus", loadStats);
   };
   const showPage=(id,updateUrl=true)=>{
     document.querySelectorAll(".page-view").forEach(p=>p.classList.toggle("active",p.id==="page-"+id));
-    document.getElementById("presetPlayerFloatingNav")?.classList.toggle("is-visible",id==="preset-player");
+    const ppNav=document.getElementById("presetPlayerFloatingNav");
+    ppNav?.classList.toggle("is-visible",id==="preset-player");
+    const supportRoot=document.getElementById("floatingSupport");
+    if(supportRoot){
+      supportRoot.classList.toggle("preset-player-offset",id==="preset-player");
+      if(id==="preset-player"){
+        const positionSupportAbovePresetNav=()=>{
+          const nav=document.getElementById("presetPlayerFloatingNav");
+          if(!nav||!nav.classList.contains("is-visible"))return;
+          const rect=nav.getBoundingClientRect();
+          if(rect.height>0){
+            const gap=12;
+            supportRoot.style.setProperty("--support-bottom-offset",Math.max(0,window.innerHeight-rect.top+gap)+"px");
+          }
+        };
+        requestAnimationFrame(positionSupportAbovePresetNav);
+      }else{
+        supportRoot.style.removeProperty("--support-bottom-offset");
+      }
+    }
     links.querySelectorAll(".drawer-link").forEach(a=>a.classList.toggle("active",a.dataset.page===id));
     if(updateUrl){
       const path=pagePaths[id]||"/halaman";
