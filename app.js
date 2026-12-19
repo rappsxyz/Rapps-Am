@@ -457,8 +457,16 @@ window.addEventListener("focus", loadStats);
     <div class="preset-player-dev-badge"><i></i> DEVELOPER ONLY</div>
   </div>
   <section class="pp-import comic-card">
-    <div class="pp-import-copy"><div class="card-top"><span>01 / PROJECT INPUT</span><span class="card-symbol"><i data-lucide="file-up"></i></span></div><h3>IMPORT <span>PRESET.</span></h3><p>File XML atau project package berbasis ZIP. File diproses di browser; tidak diunggah ke server.</p></div>
-    <label class="pp-drop" for="ppFile"><i data-lucide="upload-cloud"></i><strong>PILIH FILE PRESET</strong><small>XML · ZIP · ALIGHT PACKAGE</small><input id="ppFile" type="file" accept=".xml,.zip,.alight,.amp,.json,application/xml,text/xml,application/zip"></label>
+    <div class="pp-import-copy"><div class="card-top"><span>01 / PROJECT INPUT</span><span class="card-symbol"><i data-lucide="file-up"></i></span></div><h3>IMPORT <span>PRESET.</span></h3><p>Masukkan link preset atau pilih file XML / project package. Link diambil melalui importer AM; file lokal tetap diproses di browser.</p></div>
+    <div class="pp-source-stack">
+      <div class="pp-link-import">
+        <div class="pp-link-heading"><i data-lucide="link-2"></i><strong>IMPORT DARI LINK</strong><span>URL</span></div>
+        <input id="ppUrl" type="url" inputmode="url" placeholder="Tempel link preset Alight Motion / Google Drive XML" autocomplete="url">
+        <button id="ppImportUrl" class="button button-red full" type="button">AMBIL PRESET DARI LINK ↗</button>
+        <small>Link publik Alight Motion atau Google Drive. Batas file 60 MB.</small>
+      </div>
+      <label class="pp-drop" for="ppFile"><i data-lucide="upload-cloud"></i><strong>ATAU PILIH FILE</strong><small>XML · ZIP · ALIGHT PACKAGE</small><input id="ppFile" type="file" accept=".xml,.zip,.alight,.amp,.json,application/xml,text/xml,application/zip"></label>
+    </div>
     <div class="pp-import-actions"><button id="ppLoadDemo" class="button button-outline" type="button">LOAD DEMO PROJECT</button><button id="ppClear" class="button button-dark" type="button" disabled>CLEAR PROJECT</button></div>
     <p id="ppStatus" class="pp-status" role="status">Menunggu file preset. Import XML untuk mulai memeriksa struktur.</p>
   </section>
