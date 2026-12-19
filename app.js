@@ -683,7 +683,10 @@ window.addEventListener("focus", loadStats);
   shade.addEventListener("click",close);
   document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
   const initialRoute = routeFromLocation();
-  if (new URLSearchParams(location.search).has("__route")) history.replaceState({page:initialRoute},"",pagePaths[initialRoute]||"/halaman");
+  const routeParams = new URLSearchParams(location.search);
+  if (routeParams.has("__route") || location.pathname === "/") {
+    history.replaceState({page:initialRoute},"",pagePaths[initialRoute]||"/halaman");
+  }
   showPage(initialRoute,false);
   if(window.lucide)window.lucide.createIcons();
   managementPage.querySelector("#announcementForm").addEventListener("submit", postAnnouncement);
