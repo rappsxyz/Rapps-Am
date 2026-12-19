@@ -932,8 +932,8 @@ function validSupportUrl(value,kind){
 }
 function renderSupportWidget(){
  let root=$("floatingSupport");
- if(!root){root=document.createElement("div");root.id="floatingSupport";document.body.append(root);}
- root.className="floating-support";
+ if(!root){root=document.createElement("div");root.id="floatingSupport";root.className="floating-support";document.body.append(root);}
+ root.classList.add("floating-support");
  // Keep the support widget attached to body so page containers cannot hide or clip it.
  if(root.parentElement!==document.body)document.body.append(root);
  // Selalu sinkronkan markup agar widget lama dari cache tidak tertinggal.
