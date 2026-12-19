@@ -32,9 +32,9 @@ async function api(path, options = {}) {
 function setAuthMode(signup) {
   isSignUp = signup;
   $("authTitle").innerHTML = signup ? "JOIN THE<br><span>WORKSHOP.</span>" : "ENTER THE<br><span>WORKSHOP.</span>";
-  $("authCopy").textContent = signup ? "Create your AM username and password." : "Sign in with your AM username.";
+  $("authCopy").textContent = signup ? "Buat nama pengguna dan kata sandi untuk akun AM." : "Masuk menggunakan nama pengguna AM.";
   $("authSubmit").textContent = signup ? "BUAT AKUN ↗" : "MASUK ↗";
-  $("authMode").textContent = signup ? "Already registered? Sign in" : "New here? Create an account";
+  $("authMode").textContent = signup ? "Sudah punya akun? Masuk" : "Belum punya akun? Daftar";
   $("password").autocomplete = signup ? "new-password" : "current-password";
   $("password").minLength = 8;
   $("authMessage").textContent = "";
@@ -54,10 +54,10 @@ function setSignedIn(user, persist = true) {
   }
   $("authOpen").classList.toggle("hidden", !!user);
   $("signOut").classList.toggle("hidden", !user);
-  $("accountAction").textContent = user ? "ACCOUNT CONNECTED ✓" : "SIGN IN TO CONTINUE ↗";
-  $("profileName").textContent = user ? user.username.toUpperCase() : "GUEST PLAYER";
+  $("accountAction").textContent = user ? "ACCOUNT CONNECTED ✓" : "MASUK UNTUK LANJUT ↗";
+  $("profileName").textContent = user ? user.username.toUpperCase() : "PENGUNJUNG";
   const roleEl = $("profileRole"); if (roleEl) roleEl.innerHTML = "";
-  $("profileEmail").textContent = user ? "MEMBER ACCOUNT" : "Masuk untuk melihat profil";
+  $("profileEmail").textContent = user ? "AKUN ANGGOTA" : "Masuk untuk melihat profil";
   $("avatar").textContent = user ? user.username.slice(0, 1).toUpperCase() : "?";
   if (user) loadDashboard();
   else {
@@ -66,9 +66,9 @@ function setSignedIn(user, persist = true) {
     $("quotaUsed").textContent = "—";
     $("quotaLimit").textContent = "—";
     $("quotaBar").style.width = "0%";
-    $("quotaReset").textContent = "SIGN IN REQUIRED";
-    $("notificationList").innerHTML = '<p class="empty-state">Sign in to view account updates.</p>';
-    $("jobList").innerHTML = '<p class="empty-state">No history loaded.</p>';
+    $("quotaReset").textContent = "PERLU MASUK";
+    $("notificationList").innerHTML = '<p class="empty-state">Masuk untuk melihat kabar akun.</p>';
+    $("jobList").innerHTML = '<p class="empty-state">Belum ada riwayat proses.</p>';
   }
 }
 
@@ -116,7 +116,7 @@ async function loadDashboard() {
     $("quotaBar").style.width = me.unlimited ? "100%" : Math.min(100, (Number(me.used_today || 0) / limit) * 100) + "%";
     $("quotaReset").textContent = "RESETS DAILY · ASIA/JAKARTA";
     $("notificationList").innerHTML = '<p class="empty-state">Memuat pengumuman…</p>';
-    $("jobList").innerHTML = '<p class="empty-state">Your processing history will appear here.</p>';
+    $("jobList").innerHTML = '<p class="empty-state">Riwayat proses akan muncul di sini.</p>';
   } catch (error) {
     console.warn("Dashboard refresh failed:", error);
     if (error.status === 401) {
@@ -333,7 +333,7 @@ $("generatorForm").addEventListener("submit", async (event) => {
         })
       });
       if (result.already_premium) {
-        $("generatorMessage").textContent = "This account is already premium. No request was charged.";
+        $("generatorMessage").textContent = "Akun ini sudah Premium. Tidak ada permintaan yang diproses.";
         loadDashboard();
         return;
       }
@@ -448,12 +448,12 @@ window.addEventListener("focus", loadStats);
   <div class="eyebrow">RAPPSXYZ / PRESET PLAYER</div>
   <h2>MASIH DALAM<br><span>TAHAP PEMBANGUNAN.</span></h2>
   <p>Preset Player sedang disiapkan. Fitur ini akan tersedia setelah proses pengembangan selesai.</p>
-  <div class="preset-player-status"><i></i> DEVELOPMENT IN PROGRESS</div>
+  <div class="preset-player-status"><i></i> SEDANG DIKERJAKAN</div>
 </section>
 <section id="presetPlayerDeveloper" class="preset-player-dev hidden">
   <div class="preset-player-intro">
-    <div><div class="eyebrow">RAPPSXYZ / MOTION ENGINE · PRIVATE BUILD</div><p>Import preset, periksa layer yang terdeteksi, edit konten, lalu buat preview dan render lokal.</p></div>
-    <div class="preset-player-dev-badge"><i></i> DEVELOPER ONLY</div>
+    <div><div class="eyebrow">RAPPSXYZ / MOTION ENGINE</div><p>Import preset, periksa layer yang terdeteksi, edit konten, lalu buat preview dan render lokal.</p></div>
+    <div class="preset-player-dev-badge"><i></i> KHUSUS DEVELOPER</div>
   </div>
   <section class="pp-import comic-card">
     <div class="pp-import-copy"><div class="card-top"><span>01 / PROJECT INPUT</span><span class="card-symbol"><i data-lucide="file-up"></i></span></div><h3>IMPORT <span>PRESET.</span></h3><p>Masukkan link preset atau pilih file XML. Project dibuka melalui AM Runtime; kontrol edit ditampilkan hanya jika runtime menyediakan fungsi terkait.</p></div>
@@ -466,7 +466,7 @@ window.addEventListener("focus", loadStats);
       </div>
       <label class="pp-drop" for="ppFile"><i data-lucide="upload-cloud"></i><strong>ATAU PILIH FILE</strong><small>XML PROJECT</small><input id="ppFile" type="file" accept=".xml,application/xml,text/xml"></label>
     </div>
-    <div class="pp-import-actions"><button id="ppLoadDemo" class="button button-outline" type="button">DEMO STATUS</button><button id="ppClear" class="button button-dark" type="button" disabled>CLEAR PROJECT</button></div>
+    <div class="pp-import-actions"><button id="ppLoadDemo" class="button button-outline" type="button">CEK STATUS</button><button id="ppClear" class="button button-dark" type="button" disabled>HAPUS PROYEK</button></div>
     <p id="ppStatus" class="pp-status" role="status">Menunggu file preset. Import XML untuk mulai memeriksa struktur.</p>
   </section>
   <div class="pp-stats" id="ppStats">
@@ -474,13 +474,13 @@ window.addEventListener("focus", loadStats);
   </div>
   <div class="pp-workspace">
     <section class="pp-stage-column">
-      <div class="pp-panel-head"><div><div class="eyebrow">02 / LIVE COMPOSITION</div><h3>PREVIEW <span>STAGE.</span></h3></div><span id="ppPreviewMeta">NO PROJECT</span></div>
-      <div class="pp-stage-wrap"><canvas id="ppCanvas" width="540" height="960" aria-label="Preset preview canvas"></canvas><div id="ppEmpty" class="pp-empty"><i data-lucide="film"></i><strong>NO PROJECT LOADED</strong><small>Import XML atau project package untuk melihat preview.</small></div></div>
+      <div class="pp-panel-head"><div><div class="eyebrow">02 / LIVE COMPOSITION</div><h3>PREVIEW <span>STAGE.</span></h3></div><span id="ppPreviewMeta">BELUM ADA PROYEK</span></div>
+      <div class="pp-stage-wrap"><canvas id="ppCanvas" width="540" height="960" aria-label="Preset preview canvas"></canvas><div id="ppEmpty" class="pp-empty"><i data-lucide="film"></i><strong>BELUM ADA PROYEK</strong><small>Import XML atau project package untuk melihat preview.</small></div></div>
       <div class="pp-timeline">
         <div class="pp-timeline-top"><strong>TIMELINE</strong><span id="ppTimeLabel">00:00.00 / 00:05.00</span></div>
         <input id="ppSeek" type="range" min="0" max="5" step="0.01" value="0" disabled aria-label="Timeline position">
         <div class="pp-play-controls"><button id="ppPlay" type="button" class="button button-dark" disabled>PLAY ▶</button><label>DURATION <input id="ppDuration" type="number" min="1" max="120" step="0.5" value="5" disabled></label><label>FPS <select id="ppFps" disabled><option>24</option><option selected>30</option><option>60</option></select></label></div>
-        <div id="ppTrackList" class="pp-track-list"><span>Tracks will appear after import.</span></div>
+        <div id="ppTrackList" class="pp-track-list"><span>Track akan muncul setelah preset dimuat.</span></div>
       </div>
     </section>
     <aside class="pp-inspector-column">
@@ -500,10 +500,10 @@ window.addEventListener("focus", loadStats);
     <div class="pp-export-controls">
       <label>RESOLUTION<select id="ppResolution"><option value="720">720p</option><option value="1080" selected>1080p</option><option value="1440">2K</option><option value="2160">4K</option></select></label>
       <label>FRAME RATE<select id="ppExportFps"><option>24</option><option selected>30</option><option>60</option></select></label>
-      <label>OUTPUT<select id="ppOutput"><option value="video">VIDEO</option><option value="frame">CURRENT FRAME PNG</option></select></label>
+      <label>OUTPUT<select id="ppOutput"><option value="video">VIDEO</option><option value="frame">FRAME SAAT INI · PNG</option></select></label>
     </div>
     <div class="pp-export-foot"><p id="ppExportNote">Video export memakai MediaRecorder browser. Format MP4 hanya tersedia jika browser mendukungnya; selain itu hasilnya WebM.</p><button id="ppExport" class="button button-red" type="button" disabled>EXPORT ↗</button></div>
-    <div class="pp-progress hidden" id="ppProgress"><span id="ppProgressLabel">Preparing render…</span><div><i id="ppProgressBar"></i></div></div>
+    <div class="pp-progress hidden" id="ppProgress"><span id="ppProgressLabel">Menyiapkan render…</span><div><i id="ppProgressBar"></i></div></div>
   </section>
   <p class="pp-disclaimer">ENGINE STATUS: RUNTIME BRIDGE · Data layer dan keyframe ditampilkan dari data yang diberikan AM Runtime. Kontrol edit hanya aktif untuk method runtime yang tersedia; fitur yang belum didukung tidak disimulasikan.</p>
 </section>`);
@@ -548,14 +548,14 @@ window.addEventListener("focus", loadStats);
   if (ppPlaybackDock) ppPersistentPreview.append(ppPlaybackDock);
   ppRoot.append(ppPersistentPreview);
   const ppProjectPage = ppMakeSubpage("project", "MASUKKAN PROYEK");
-  const ppPreviewPage = ppMakeSubpage("preview", "PREVIEW CONTROLS");
-  const ppLayersPage = ppMakeSubpage("layers", "PROJECT LAYERS");
+  const ppPreviewPage = ppMakeSubpage("preview", "PENGATURAN PREVIEW");
+  const ppLayersPage = ppMakeSubpage("layers", "LAYER PROYEK");
   const ppMediaPage = ppMakeSubpage("media", "MEDIA LIBRARY");
   const ppMediaList = document.createElement("div"); ppMediaList.id = "ppMediaList"; ppMediaList.className = "pp-media-list";
   ppMediaList.innerHTML = '<div class="pp-empty-list">Import project untuk melihat media yang digunakan.</div>';
   ppMediaPage.append(ppMediaList);
   const ppEditPage = ppMakeSubpage("edit", "EDIT ELEMENT");
-  const ppExportPage = ppMakeSubpage("export", "EXPORT OUTPUT");
+  const ppExportPage = ppMakeSubpage("export", "HASIL EKSPOR");
   ppProjectPage.append(ppImport, ppStats);
   if (ppTimeline) {
     const trackList = ppTimeline.querySelector("#ppTrackList");
@@ -788,7 +788,7 @@ async function postAnnouncement(e){
  catch(err){status.textContent=err.message;toast(err.message);}finally{btn.disabled=false;}
 }
 
-// Seamless global activity ticker: two identical text groups create an unbroken marquee.
+// Ticker aktivitas global memakai dua grup teks agar animasinya tetap tersambung.
 function setActivityTicker(items){
  const message=$("activityMessage"),live=$("activityLive");if(!message||!live)return;
  const structured=Array.isArray(items)?items:null;
