@@ -533,8 +533,19 @@ window.addEventListener("focus", loadStats);
   ppPersistentPreview.className = "pp-persistent-preview";
   ppPersistentPreview.setAttribute("aria-label", "Persistent project preview");
   const ppTimeline = ppStage.querySelector(".pp-timeline");
-  if (ppTimeline) ppTimeline.remove();
+  let ppPlaybackDock = null;
+  if (ppTimeline) {
+    ppPlaybackDock = document.createElement("div");
+    ppPlaybackDock.className = "pp-playback-dock";
+    ppPlaybackDock.setAttribute("aria-label", "Playback controls");
+    const timelineTop = ppTimeline.querySelector(".pp-timeline-top");
+    const seekControl = ppTimeline.querySelector("#ppSeek");
+    const playControls = ppTimeline.querySelector(".pp-play-controls");
+    [timelineTop, seekControl, playControls].forEach(node => { if (node) ppPlaybackDock.append(node); });
+    ppTimeline.remove();
+  }
   ppPersistentPreview.append(ppStage);
+  if (ppPlaybackDock) ppPersistentPreview.append(ppPlaybackDock);
   ppRoot.append(ppPersistentPreview);
   const ppProjectPage = ppMakeSubpage("project", "PROJECT INPUT");
   const ppPreviewPage = ppMakeSubpage("preview", "PREVIEW CONTROLS");
@@ -546,8 +557,16 @@ window.addEventListener("focus", loadStats);
   const ppEditPage = ppMakeSubpage("edit", "EDIT ELEMENT");
   const ppExportPage = ppMakeSubpage("export", "EXPORT OUTPUT");
   ppProjectPage.append(ppImport, ppStats);
-  if (ppTimeline) ppPreviewPage.append(ppTimeline);
-  ppPreviewPage.insertAdjacentHTML("beforeend", '<p class="pp-preview-hint">Preview tetap terlihat di bagian atas saat lu berpindah menu. Kontrol timeline ada di halaman ini.</p>');
+  if (ppTimeline) {
+    const trackList = ppTimeline.querySelector("#ppTrackList");
+    if (trackList) {
+      const trackPanel = document.createElement("section");
+      trackPanel.className = "pp-timeline pp-track-panel";
+      trackPanel.append(trackList);
+      ppPreviewPage.append(trackPanel);
+    }
+  }
+  ppPreviewPage.insertAdjacentHTML("beforeend", '<p class="pp-preview-hint">Video dan kontrol playback tetap tersedia di bagian atas saat lu berpindah menu.</p>');
   ppLayersPage.append(ppDetected);
   ppEditPage.append(ppProperties);
   ppExportPage.append(ppExport, ppDisclaimer);
