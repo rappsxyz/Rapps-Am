@@ -456,7 +456,7 @@ window.addEventListener("focus", loadStats);
     <div class="preset-player-dev-badge"><i></i> DEVELOPER ONLY</div>
   </div>
   <section class="pp-import comic-card">
-    <div class="pp-import-copy"><div class="card-top"><span>01 / PROJECT INPUT</span><span class="card-symbol"><i data-lucide="file-up"></i></span></div><h3>IMPORT <span>PRESET.</span></h3><p>Masukkan link preset atau pilih file XML / project package. Link diambil melalui importer AM; file lokal tetap diproses di browser.</p></div>
+    <div class="pp-import-copy"><div class="card-top"><span>01 / PROJECT INPUT</span><span class="card-symbol"><i data-lucide="file-up"></i></span></div><h3>IMPORT <span>PRESET.</span></h3><p>Masukkan link preset atau pilih file XML. Project dibuka melalui AM Runtime; kontrol edit ditampilkan hanya jika runtime menyediakan fungsi terkait.</p></div>
     <div class="pp-source-stack">
       <div class="pp-link-import">
         <div class="pp-link-heading"><i data-lucide="link-2"></i><strong>IMPORT DARI LINK</strong><span>URL</span></div>
@@ -464,9 +464,9 @@ window.addEventListener("focus", loadStats);
         <button id="ppImportUrl" class="button button-red full" type="button">AMBIL PRESET DARI LINK ↗</button>
         <small>Link publik Alight Motion atau Google Drive. Batas file 60 MB.</small>
       </div>
-      <label class="pp-drop" for="ppFile"><i data-lucide="upload-cloud"></i><strong>ATAU PILIH FILE</strong><small>XML · ZIP · ALIGHT PACKAGE</small><input id="ppFile" type="file" accept=".xml,.zip,.alight,.amp,.json,application/xml,text/xml,application/zip"></label>
+      <label class="pp-drop" for="ppFile"><i data-lucide="upload-cloud"></i><strong>ATAU PILIH FILE</strong><small>XML PROJECT</small><input id="ppFile" type="file" accept=".xml,application/xml,text/xml"></label>
     </div>
-    <div class="pp-import-actions"><button id="ppLoadDemo" class="button button-outline" type="button">LOAD DEMO PROJECT</button><button id="ppClear" class="button button-dark" type="button" disabled>CLEAR PROJECT</button></div>
+    <div class="pp-import-actions"><button id="ppLoadDemo" class="button button-outline" type="button">DEMO STATUS</button><button id="ppClear" class="button button-dark" type="button" disabled>CLEAR PROJECT</button></div>
     <p id="ppStatus" class="pp-status" role="status">Menunggu file preset. Import XML untuk mulai memeriksa struktur.</p>
   </section>
   <div class="pp-stats" id="ppStats">
@@ -500,12 +500,12 @@ window.addEventListener("focus", loadStats);
     <div class="pp-export-controls">
       <label>RESOLUTION<select id="ppResolution"><option value="720">720p</option><option value="1080" selected>1080p</option><option value="1440">2K</option><option value="2160">4K</option></select></label>
       <label>FRAME RATE<select id="ppExportFps"><option>24</option><option selected>30</option><option>60</option></select></label>
-      <label>OUTPUT<select id="ppOutput"><option value="video">VIDEO</option><option value="frame">CURRENT FRAME PNG</option><option value="project">EDITED PROJECT ZIP</option><option value="xml">EDITED XML</option></select></label>
+      <label>OUTPUT<select id="ppOutput"><option value="video">VIDEO</option><option value="frame">CURRENT FRAME PNG</option></select></label>
     </div>
     <div class="pp-export-foot"><p id="ppExportNote">Video export memakai MediaRecorder browser. Format MP4 hanya tersedia jika browser mendukungnya; selain itu hasilnya WebM.</p><button id="ppExport" class="button button-red" type="button" disabled>EXPORT ↗</button></div>
     <div class="pp-progress hidden" id="ppProgress"><span id="ppProgressLabel">Preparing render…</span><div><i id="ppProgressBar"></i></div></div>
   </section>
-  <p class="pp-disclaimer">ENGINE STATUS: EARLY COMPATIBILITY BUILD · Efek, keyframe, font, blend mode, dan transformasi khas Alight Motion belum seluruhnya diterjemahkan. Preview awal merupakan komposisi diagnostik dari layer yang berhasil dikenali, bukan jaminan render identik dengan aplikasi AM.</p>
+  <p class="pp-disclaimer">ENGINE STATUS: RUNTIME BRIDGE · Data layer dan keyframe ditampilkan dari data yang diberikan AM Runtime. Kontrol edit hanya aktif untuk method runtime yang tersedia; fitur yang belum didukung tidak disimulasikan.</p>
 </section>`);
   // Build true Preset Player subpages by moving existing editor panels into independent containers.
   const ppRoot = presetPlayerPage.querySelector("#presetPlayerDeveloper");
