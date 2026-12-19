@@ -477,3 +477,24 @@ main{width:100%;min-width:0}
 .support-brand-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:9px;color:white;font:900 17px var(--display)}.support-brand-icon svg{display:block;width:22px;height:22px}.support-wa .support-brand-icon{background:#25D366}.support-tele .support-brand-icon{background:#229ED9}
 #supportLinksForm{display:grid;gap:10px}#supportLinksForm label{margin-top:4px}
 @media(max-width:560px){.floating-support{right:max(12px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom))}.support-launch{height:50px;min-width:54px;border-radius:16px}}
+
+
+/* DAILY QUOTA — animated circular progress */
+.quota-ring-layout{display:flex;align-items:center;gap:22px;padding:20px 4px 4px;min-height:145px}
+.quota-ring{width:142px;height:142px;flex:0 0 142px;position:relative;display:grid;place-items:center}
+.quota-ring svg{width:100%;height:100%;overflow:visible;transform:rotate(-90deg)}
+.quota-ring-track,.quota-ring-progress{fill:none;stroke-width:8}
+.quota-ring-track{stroke:var(--muted);opacity:.18}
+.quota-ring-progress{stroke:var(--red);stroke-linecap:round;stroke-dasharray:282.743;stroke-dashoffset:282.743;filter:drop-shadow(0 0 5px #e6322b55);transition:stroke-dashoffset 1.1s cubic-bezier(.2,.75,.25,1)}
+.quota-ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.quota-ring-value{display:flex;align-items:baseline;gap:4px;font-family:var(--display)}
+.quota-ring-value strong{font-size:39px;line-height:1;font-weight:900}
+.quota-ring-value span{font-size:14px;color:var(--muted)}
+.quota-ring-value b{font-weight:600}
+.quota-ring-center>small{font:8px var(--mono);letter-spacing:1.2px;color:var(--muted)}
+.quota-ring-info{display:grid;gap:7px;min-width:0;flex:1}
+.quota-ring-info>strong{font:900 23px/.95 var(--display);letter-spacing:.5px}
+.quota-ring-info>span{font:10px/1.6 var(--mono);color:var(--muted)}
+.quota-ring-info .quota-foot{display:grid;gap:5px;margin-top:9px;padding-top:9px;border-top:1px dashed var(--muted);font-size:8px}
+.quota-ring-info .quota-foot span:last-child{color:var(--red);font-weight:500}
+@media(max-width:420px){.quota-ring-layout{gap:14px;padding:17px 0 2px}.quota-ring{width:122px;height:122px;flex-basis:122px}.quota-ring-value strong{font-size:34px}.quota-ring-info>strong{font-size:20px}.quota-ring-info>span{font-size:9px}}
