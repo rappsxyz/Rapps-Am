@@ -452,7 +452,7 @@ window.addEventListener("focus", loadStats);
 </section>
 <section id="presetPlayerDeveloper" class="preset-player-dev hidden">
   <div class="preset-player-intro">
-    <div><div class="eyebrow">RAPPSXYZ / MOTION ENGINE · PRIVATE BUILD</div><h2>PRESET <span>PLAYER.</span></h2><p>Import preset, periksa layer yang terdeteksi, edit konten, lalu buat preview dan render lokal.</p></div>
+    <div><div class="eyebrow">RAPPSXYZ / MOTION ENGINE · PRIVATE BUILD</div><p>Import preset, periksa layer yang terdeteksi, edit konten, lalu buat preview dan render lokal.</p></div>
     <div class="preset-player-dev-badge"><i></i> DEVELOPER ONLY</div>
   </div>
   <section class="pp-import comic-card">
