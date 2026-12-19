@@ -661,6 +661,67 @@ window.addEventListener("focus", loadStats);
   const systemGrid=document.createElement("div");systemGrid.className="workspace-grid";
   if(serverCard)systemGrid.append(serverCard);
   system.append(systemGrid);
+
+  if(serverCard){
+    serverCard.classList.add("system-monitor-card");
+    serverCard.innerHTML = `
+      <div class="card-top"><span>01 / SERVER HEALTH MONITOR</span><span class="system-monitor-live"><i></i> LIVE CHECK</span></div>
+      <div class="system-monitor-summary">
+        <div><small>NETWORK STATUS</small><strong id="systemOverall">MEMERIKSA…</strong></div>
+        <div><small>API GATEWAY</small><strong id="systemGateway">—</strong></div>
+        <div><small>LAST CHECK</small><strong id="systemCheckedAt">—</strong></div>
+      </div>
+      <div id="serverList" class="server-list system-server-list">
+        <div class="system-server-skeleton">Menghubungkan ke server…</div>
+        <div class="system-server-skeleton">Menghubungkan ke server…</div>
+        <div class="system-server-skeleton">Menghubungkan ke server…</div>
+      </div>
+      <div class="system-monitor-footer"><p id="systemStatusNote">Pemeriksaan koneksi sedang disiapkan.</p><button class="button button-dark" id="systemRefresh" type="button"><i data-lucide="refresh-cw"></i> PERIKSA ULANG</button></div>`;
+  }
+  const refreshSystemStatus = async () => {
+    const list=document.getElementById("serverList"),refresh=document.getElementById("systemRefresh");
+    if(!list||refresh?.disabled)return;
+    if(refresh){refresh.disabled=true;refresh.innerHTML='<i data-lucide="loader-circle"></i> MEMERIKSA…';}
+    const overall=document.getElementById("systemOverall"),gateway=document.getElementById("systemGateway"),checked=document.getElementById("systemCheckedAt"),note=document.getElementById("systemStatusNote");
+    if(overall)overall.textContent="MEMERIKSA…";
+    try{
+      const response=await fetch(API+"/system/status",{cache:"no-store",signal:AbortSignal.timeout(12000)});
+      const data=await response.json();
+      if(!response.ok||!Array.isArray(data.servers))throw new Error(data.error||"Status server tidak tersedia.");
+      const online=data.servers.filter(x=>x.status==="online").length;
+      const maintenance=data.servers.filter(x=>x.status==="maintenance").length;
+      const offline=data.servers.filter(x=>x.status==="offline").length;
+      if(overall){overall.textContent=online===3?"ALL SYSTEMS UP":offline?"NETWORK ISSUE":maintenance?"PARTIAL SERVICE":"CHECK COMPLETE";overall.dataset.state=offline?"offline":maintenance?"maintenance":"online";}
+      if(gateway){gateway.textContent=data.gateway?.status==="online"?"ONLINE":"OFFLINE";gateway.dataset.state=data.gateway?.status||"offline";}
+      if(checked)checked.textContent=new Date(data.checked_at||Date.now()).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+      list.replaceChildren();
+      data.servers.forEach(server=>{
+        const row=document.createElement("div");row.className="system-server-row";
+        const identity=document.createElement("div");identity.className="system-server-identity";
+        const dot=document.createElement("i");dot.className="system-status-dot "+server.status;
+        const name=document.createElement("strong");name.textContent=server.name;
+        const detail=document.createElement("small");detail.textContent=server.detail||"Provider endpoint";
+        identity.append(dot,name,detail);
+        const metrics=document.createElement("div");metrics.className="system-server-metrics";
+        const latency=document.createElement("strong");latency.textContent=Number.isFinite(server.latency_ms)?server.latency_ms+" ms":"—";
+        const badge=document.createElement("b");badge.className="status "+server.status;badge.textContent=server.status.toUpperCase();
+        metrics.append(latency,badge);row.append(identity,metrics);list.append(row);
+      });
+      if(note)note.textContent=online+" ONLINE · "+maintenance+" MAINTENANCE · "+offline+" OFFLINE. Respons provider diperiksa dari gateway.";
+    }catch(error){
+      if(overall){overall.textContent="CHECK FAILED";overall.dataset.state="offline";}
+      if(gateway){gateway.textContent="UNREACHABLE";gateway.dataset.state="offline";}
+      if(note)note.textContent=error.message||"Gagal mengambil status jaringan.";
+      list.innerHTML='<p class="empty-state">Data status belum dapat dimuat. Tekan Periksa Ulang.</p>';
+    }finally{
+      if(refresh){refresh.disabled=false;refresh.innerHTML='<i data-lucide="refresh-cw"></i> PERIKSA ULANG';}
+      if(window.lucide)window.lucide.createIcons();
+    }
+  };
+  document.getElementById("systemRefresh")?.addEventListener("click",refreshSystemStatus);
+  window.addEventListener("am:page",event=>{if(event.detail?.page==="system")refreshSystemStatus();});
+  refreshSystemStatus();
+  setInterval(()=>{if(!document.hidden&&document.getElementById("page-system")?.classList.contains("active"))refreshSystemStatus();},60000);
   [hero,ticker,workspaceHead,workspaceGrid,serviceHead,servicesGrid,bottomBanner].forEach(el=>el?.remove());
 
   const navItems=[
