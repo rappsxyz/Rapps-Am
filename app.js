@@ -245,7 +245,6 @@ $("signOut").addEventListener("click", () => {
   setSignedIn(null);
   toast("You have signed out.");
 });
-$("heroStart")?.addEventListener("click", () => currentUser ? window.scrollTo({ top: 0, behavior: "smooth" }) : openAuth());
 $("accountAction").addEventListener("click", () => currentUser ? window.scrollTo({ top: 0, behavior: "smooth" }) : openAuth());
 $("authMode").addEventListener("click", () => setAuthMode(!isSignUp));
 $("authForm").addEventListener("submit", async (event) => {
