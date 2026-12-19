@@ -845,3 +845,19 @@ body::before{
   position:fixed!important;
   z-index:3001!important;
 }
+
+
+/* CS BUTTON — lift it above the Preset Player floating export/navigation bar. */
+.floating-support{
+  top:auto!important;
+  bottom:calc(104px + env(safe-area-inset-bottom))!important;
+  right:max(16px,env(safe-area-inset-right))!important;
+  inset-inline-end:max(16px,env(safe-area-inset-right))!important;
+}
+@media(max-width:600px){
+  .floating-support{
+    bottom:calc(88px + env(safe-area-inset-bottom))!important;
+    right:max(12px,env(safe-area-inset-right))!important;
+    inset-inline-end:max(12px,env(safe-area-inset-right))!important;
+  }
+}
