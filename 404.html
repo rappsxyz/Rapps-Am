@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="id">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Redirecting…</title></head>
+<body>
+<script>
+  // GitHub Pages serves this file for direct requests to client-side routes.
+  // Preserve the requested path, load the app at root, then restore the clean URL.
+  const requestedPath = location.pathname + location.search + location.hash;
+  location.replace("/?__route=" + encodeURIComponent(requestedPath.split(/[?#]/)[0]));
+</script>
+</body>
+</html>
