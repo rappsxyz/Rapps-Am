@@ -648,3 +648,53 @@ button:active,.button:active,.drawer-link:active,.icon-btn:active,.menu-toggle:a
 @media(prefers-reduced-motion:reduce){
   .support-launch{animation:none!important;transition:none!important}
 }
+
+
+/* PERFORMANCE PASS — lightweight page changes for mobile */
+.page-view,
+.page-view.active{
+  animation:none!important;
+}
+.page-view.active .page-heading,
+.page-view.active .comic-card,
+.page-view.active .service-card,
+.page-view.active .global-stats,
+.page-view.active .media-storage-shell,
+.page-view.active .role-tools-grid{
+  animation:none!important;
+  filter:none!important;
+}
+.page-view{
+  transition:opacity .12s ease;
+}
+.page-view:not(.active){opacity:0}
+.page-view.active{opacity:1}
+
+/* Keep the complete AM! top bar visible while the page scrolls */
+.topbar{
+  position:sticky!important;
+  top:0!important;
+  z-index:45!important;
+  background:var(--paper)!important;
+}
+
+/* Remove the Dynamic Island clock completely; no floating clock on scroll */
+.header-clock,
+.clock-island-active .header-clock{
+  display:none!important;
+}
+
+/* CS button: reliable gentle scale-up on first render */
+@keyframes supportButtonAppear{
+  from{opacity:0;scale:.55}
+  to{opacity:1;scale:1}
+}
+.floating-support .support-launch{
+  animation:supportButtonAppear 1.25s cubic-bezier(.2,.75,.25,1) .12s both!important;
+  transform:none;
+  transform-origin:center;
+  will-change:scale,opacity;
+}
+@media(prefers-reduced-motion:reduce){
+  .floating-support .support-launch{animation:none!important;will-change:auto}
+}
