@@ -356,3 +356,19 @@ main{width:100%;min-width:0}
 @media(max-width:600px){
   #presetPlayerFloatingNav{width:calc(100vw - 20px)!important;bottom:calc(8px + env(safe-area-inset-bottom))!important}
 }
+
+
+/* PRESET PLAYER — data-driven timeline tracks and keyframes */
+.pp-track-list{position:relative;display:grid;gap:7px;min-width:0;overflow:auto;max-height:340px;padding:22px 4px 18px 0;scrollbar-width:thin;scrollbar-color:var(--red) transparent}
+.pp-timeline-ruler{position:relative;height:20px;margin:0 0 3px 116px;border-bottom:1px solid var(--line);font:8px var(--mono);color:var(--muted);min-width:180px}
+.pp-timeline-ruler span{position:absolute;bottom:4px;transform:translateX(-50%);white-space:nowrap}
+.pp-track{display:grid;grid-template-columns:108px minmax(180px,1fr);gap:8px;align-items:center;min-height:25px;position:relative}
+.pp-track.active .pp-track-name{color:var(--red)}
+.pp-track-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;border:0;background:transparent;color:var(--ink);font:9px var(--mono);padding:4px 2px;cursor:pointer}
+.pp-track-rail{height:23px;position:relative;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(25% - 1px),var(--line) calc(25% - 1px),var(--line) 25%),var(--paper);border:1px solid var(--line);min-width:0}
+.pp-track-bar{position:absolute;top:3px;height:15px;min-width:3px;border:0;border-radius:2px;background:var(--red);opacity:.78;padding:0;cursor:pointer}
+.pp-keyframe{position:absolute;z-index:2;top:7px;width:9px;height:9px;padding:0;transform:translateX(-50%) rotate(45deg);border:1px solid #fff;background:#16b9d7;box-shadow:0 0 0 1px #087b91;cursor:pointer}
+.pp-track-playhead{position:absolute;z-index:3;top:19px;bottom:0;left:0;width:2px;background:#16b9d7;pointer-events:none;box-shadow:0 0 5px #16b9d780}
+.pp-track-playhead:before{content:"";position:absolute;top:-5px;left:-4px;width:10px;height:10px;background:#16b9d7;clip-path:polygon(0 0,100% 0,50% 100%)}
+.pp-property-field input[readonly]{opacity:.8;cursor:default}
+@media(max-width:600px){.pp-track-list{max-height:300px}.pp-track{grid-template-columns:82px minmax(160px,1fr)}.pp-timeline-ruler{margin-left:90px}.pp-track-name{font-size:8px}}
