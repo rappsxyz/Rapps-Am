@@ -1,4 +1,4 @@
-const API_VERSION="0.3.0",UA="RappsXYZ-AM-Premium-Free/1.0";
+const API_VERSION="0.4.0",UA="RappsXYZ-AM-Premium-Free/1.0";
 const SERVERS={
  server1:{base:"https://alightmotionpremium.zone.id/api",send:"/send-link",verify:"/verify-link",ts:30000,tv:60000},
  server2:{base:"https://am.kyzzz.xyz",send:"/api/send-link",verify:"/api/verify",ts:30000,tv:60000},
@@ -6,12 +6,59 @@ const SERVERS={
 };
 export default {async fetch(request,env){
  const origin=request.headers.get("Origin")||"",allowed=(env.ALLOWED_ORIGIN||"").split(",").map(x=>x.trim()).filter(Boolean);
- const cors={"Access-Control-Allow-Origin":allowed.includes(origin)?origin:(allowed[0]||""),"Access-Control-Allow-Methods":"GET,POST,OPTIONS","Access-Control-Allow-Headers":"Content-Type,Authorization","Vary":"Origin"};
+ const cors={"Access-Control-Allow-Origin":allowed.includes(origin)?origin:(allowed[0]||""),"Access-Control-Allow-Methods":"GET,POST,DELETE,OPTIONS","Access-Control-Allow-Headers":"Content-Type,Authorization","Vary":"Origin"};
  if(request.method==="OPTIONS")return new Response(null,{headers:cors});
  const json=(v,s=200)=>new Response(JSON.stringify(v),{status:s,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
  try{
   const path=new URL(request.url).pathname;
   if(path==="/health")return json({ok:true,service:"AM Premium Free API",version:API_VERSION});
+
+  if(path==="/media"&&request.method==="GET"){
+   const username=await authenticate(request,env);if(!username)return json({error:"Akses ditolak."},401);
+   const d=await readMediaDB(env),items=d.items.filter(x=>x.username===username).sort((a,b)=>Number(b.created_at)-Number(a.created_at)).map(({id,name,mime,size,created_at})=>({id,name,mime,size,created_at}));
+   return json({items,total:items.length,used_bytes:items.reduce((n,x)=>n+Number(x.size||0),0),max_file_bytes:5*1024*1024,max_total_bytes:50*1024*1024});
+  }
+  if(path==="/media"&&request.method==="POST"){
+   const username=await authenticate(request,env);if(!username)return json({error:"Akses ditolak."},401);
+   const form=await request.formData(),file=form.get("file");
+   if(!file||typeof file.arrayBuffer!=="function")return json({error:"File gambar tidak ditemukan."},400);
+   const mime=String(file.type||"").toLowerCase(),extensions={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif"};
+   if(!extensions[mime])return json({error:"Format tidak didukung. Gunakan JPG, PNG, WEBP, atau GIF."},415);
+   if(file.size<1||file.size>5*1024*1024)return json({error:"Ukuran file maksimal 5 MB."},413);
+   const d=await readMediaDB(env),mine=d.items.filter(x=>x.username===username),used=mine.reduce((n,x)=>n+Number(x.size||0),0);
+   if(mine.length>=50)return json({error:"Maksimal 50 file per akun."},409);
+   if(used+file.size>50*1024*1024)return json({error:"Kuota Media Storage akun mencapai 50 MB."},413);
+   const id=crypto.randomUUID().replace(/-/g,""),safeName=String(file.name||("media."+extensions[mime])).replace(/[^a-zA-Z0-9._ -]/g,"_").slice(0,100)||("media."+extensions[mime]),path="media/"+username+"/"+id+"."+extensions[mime];
+   const bytes=new Uint8Array(await file.arrayBuffer()),content=bytesToBase64(bytes),url=githubContentUrl(env,path);
+   const upload=await fetch(url,{method:"PUT",headers:githubJsonHeaders(env),body:JSON.stringify({message:"Upload AM media "+id,content})});
+   const uploaded=await upload.json().catch(()=>({}));
+   if(!upload.ok)throw new Error("GitHub media upload "+upload.status+": "+String(uploaded.message||"gagal").slice(0,200));
+   const item={id,username,name:safeName,mime,size:file.size,created_at:Date.now(),path,sha:uploaded.content?.sha||""};
+   await writeMediaDB(env,{items:[...d.items,item]});
+   return json({ok:true,item:{id,name:safeName,mime,size:file.size,created_at:item.created_at}},201);
+  }
+  const mediaContentMatch=path.match(/^\/media\/([a-f0-9]{32})\/content$/);
+  if(mediaContentMatch&&request.method==="GET"){
+   const username=await authenticate(request,env);if(!username)return json({error:"Akses ditolak."},401);
+   const d=await readMediaDB(env),item=d.items.find(x=>x.id===mediaContentMatch[1]&&x.username===username);
+   if(!item)return json({error:"Media tidak ditemukan."},404);
+   const fileResponse=await fetch(githubContentUrl(env,item.path),{headers:githubRawHeaders(env)});
+   if(!fileResponse.ok)return json({error:"File media tidak dapat diambil dari GitHub."},502);
+   return new Response(fileResponse.body,{status:200,headers:{...cors,"Content-Type":item.mime,"Content-Disposition":"inline; filename*=UTF-8''"+encodeURIComponent(item.name),"Cache-Control":"private, max-age=60","X-Content-Type-Options":"nosniff"}});
+  }
+  const mediaDeleteMatch=path.match(/^\/media\/([a-f0-9]{32})$/);
+  if(mediaDeleteMatch&&request.method==="DELETE"){
+   const username=await authenticate(request,env);if(!username)return json({error:"Akses ditolak."},401);
+   const d=await readMediaDB(env),item=d.items.find(x=>x.id===mediaDeleteMatch[1]&&x.username===username);
+   if(!item)return json({error:"Media tidak ditemukan."},404);
+   await writeMediaDB(env,{items:d.items.filter(x=>x.id!==item.id)});
+   if(item.sha){
+    const removed=await fetch(githubContentUrl(env,item.path),{method:"DELETE",headers:githubJsonHeaders(env),body:JSON.stringify({message:"Delete AM media "+item.id,sha:item.sha})});
+    if(!removed.ok&&removed.status!==404)throw new Error("GitHub media delete "+removed.status);
+   }
+   return json({ok:true,deleted_id:item.id});
+  }
+
   if(path==="/activity"&&request.method==="GET"){const d=await readDB(env);const activities=(Array.isArray(d.activity_events)?d.activity_events:[]).slice(-12).reverse().map(x=>({label:String(x.label||"AM Premium berhasil dibuat").slice(0,120),username:String(x.username||""),action:String(x.action||"Berhasil Premium"),created_at:Number(x.created_at)||0}));return json({activities,updated_at:Date.now()});}
   if(path==="/announcements"&&request.method==="GET"){const username=await authenticate(request,env);if(!username)return json({error:"Akses ditolak."},401);const d=await readDB(env),user=d.users.find(u=>u.username===username),readIds=new Set(Array.isArray(user.read_announcements)?user.read_announcements:[]),hiddenIds=new Set(Array.isArray(user.hidden_announcements)?user.hidden_announcements:[]),announcements=(Array.isArray(d.announcements)?d.announcements:[]).filter(x=>!hiddenIds.has(x.id)).slice(-50).reverse().map(x=>({...x,read:readIds.has(x.id),can_delete:roleRank(getRole(user))===4}));return json({announcements,unread_count:announcements.filter(x=>!x.read).length});}
   if(path==="/admin/users"&&request.method==="GET"){const username=await authenticate(request,env);if(!username)return json({error:"Akses ditolak."},401);const d=await readDB(env),actor=getRole(d.users.find(u=>u.username===username));if(roleRank(actor)<2)return json({error:"Akses ditolak."},403);return json({users:d.users.map(u=>({username:u.username,role:getRole(u),total_success:Number(u.total_success)||0,used_today:u.usage_date===jakartaDate()?Number(u.used_today)||0:0})).sort((a,b)=>a.username.localeCompare(b.username))});}
@@ -129,6 +176,40 @@ function validMagicLink(v){try{const u=new URL(v);return u.protocol==="https:"&&
 async function providerRequest(id,action,payload,timeout){const s=SERVERS[id],controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);try{const r=await fetch(s.base+(action==="send"?s.send:s.verify),{method:"POST",headers:{"Content-Type":"application/json","User-Agent":UA},body:JSON.stringify(payload),signal:controller.signal});const raw=await r.text();let data;try{data=raw?JSON.parse(raw):{};}catch{data={message:raw.slice(0,400)};}if(!r.ok)throw new Error(String(data?.message||data?.error||"Provider HTTP "+r.status).slice(0,300));return{data,status:r.status};}finally{clearTimeout(timer);}}
 async function readDB(e){if(!e.GITHUB_TOKEN)throw Error("GITHUB_TOKEN missing");const u="https://api.github.com/repos/"+e.GITHUB_OWNER+"/"+e.GITHUB_REPO+"/contents/users.json",r=await fetch(u,{headers:{Authorization:"Bearer "+e.GITHUB_TOKEN,Accept:"application/vnd.github+json","User-Agent":UA}}),raw=await r.text();let f;try{f=JSON.parse(raw);}catch{f=null;}if(!r.ok)throw Error("GitHub API "+r.status+": "+String(f?.message||raw).slice(0,300));if(!f||typeof f.content!=="string")throw Error("users.json content missing");const d=JSON.parse(atob(f.content.replace(/\n/g,"")));if(!d||!Array.isArray(d.users))throw Error("users.json format invalid");return{...d,users:d.users};}
 async function writeDB(e,d){const u="https://api.github.com/repos/"+e.GITHUB_OWNER+"/"+e.GITHUB_REPO+"/contents/users.json",h={Authorization:"Bearer "+e.GITHUB_TOKEN,Accept:"application/vnd.github+json","Content-Type":"application/json","User-Agent":UA},g=await fetch(u,{headers:h});if(!g.ok)throw Error("GitHub file read "+g.status);const f=await g.json(),content=btoa(unescape(encodeURIComponent(JSON.stringify(d,null,2)+"\n"))),r=await fetch(u,{method:"PUT",headers:h,body:JSON.stringify({message:"Update AM Premium Free users",content,sha:f.sha})});if(!r.ok)throw Error("GitHub write "+r.status+": "+(await r.text()).slice(0,250));}
+
+function githubContentUrl(e,path){return "https://api.github.com/repos/"+encodeURIComponent(e.GITHUB_OWNER)+"/"+encodeURIComponent(e.GITHUB_REPO)+"/contents/"+String(path).split("/").map(encodeURIComponent).join("/");}
+function githubJsonHeaders(e){return{Authorization:"Bearer "+e.GITHUB_TOKEN,Accept:"application/vnd.github+json","Content-Type":"application/json","User-Agent":UA};}
+function githubRawHeaders(e){return{Authorization:"Bearer "+e.GITHUB_TOKEN,Accept:"application/vnd.github.raw","User-Agent":UA};}
+function bytesToBase64(bytes){let binary="";for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,Math.min(i+0x8000,bytes.length)));return btoa(binary);}
+async function readMediaDB(e){
+ if(!e.GITHUB_TOKEN)throw Error("GITHUB_TOKEN missing");
+ const r=await fetch(githubContentUrl(e,"media.json"),{headers:githubJsonHeaders(e)});
+ if(r.status===404)return{items:[]};
+ const f=await r.json().catch(()=>({}));
+ if(!r.ok)throw Error("GitHub media read "+r.status+": "+String(f.message||"failed").slice(0,200));
+ if(typeof f.content!=="string")throw Error("media.json content missing");
+ const d=JSON.parse(atob(f.content.replace(/\n/g,"")));
+ if(!d||!Array.isArray(d.items))throw Error("media.json format invalid");
+ return{items:d.items};
+}
+async function writeMediaDB(e,d){
+ const url=githubContentUrl(e,"media.json");
+ for(let attempt=0;attempt<4;attempt++){
+  const current=await fetch(url,{headers:githubJsonHeaders(e)});
+  let sha=null;
+  if(current.ok){const f=await current.json();sha=f.sha;}
+  else if(current.status!==404)throw Error("GitHub media read "+current.status);
+  const body={message:"Update AM Media Storage metadata",content:btoa(unescape(encodeURIComponent(JSON.stringify(d,null,2)+"\n")))};
+  if(sha)body.sha=sha;
+  const saved=await fetch(url,{method:"PUT",headers:githubJsonHeaders(e),body:JSON.stringify(body)});
+  if(saved.ok)return d;
+  if(saved.status===409||saved.status===422){await new Promise(resolve=>setTimeout(resolve,100*(attempt+1)));continue;}
+  const err=await saved.json().catch(()=>({}));
+  throw Error("GitHub media metadata write "+saved.status+": "+String(err.message||"failed").slice(0,200));
+ }
+ throw Error("Media Storage sedang menerima perubahan lain. Coba ulangi.");
+}
+
 async function hashPassword(p){const iterations=100000,salt=crypto.getRandomValues(new Uint8Array(16)),k=await crypto.subtle.importKey("raw",new TextEncoder().encode(p),"PBKDF2",false,["deriveBits"]),bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations,hash:"SHA-256"},k,256);return"pbkdf2$"+iterations+"$"+btoa(String.fromCharCode(...salt))+"$"+btoa(String.fromCharCode(...new Uint8Array(bits)));}
 async function verifyPassword(p,v){try{const[t,i,s,h]=String(v||"").split("$"),iterations=Number(i);if(t!=="pbkdf2"||!Number.isInteger(iterations)||iterations<1||iterations>100000)return false;const salt=Uint8Array.from(atob(s),c=>c.charCodeAt(0)),expected=Uint8Array.from(atob(h),c=>c.charCodeAt(0)),k=await crypto.subtle.importKey("raw",new TextEncoder().encode(p),"PBKDF2",false,["deriveBits"]),bits=new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations,hash:"SHA-256"},k,256));return bits.length===expected.length&&bits.every((x,i)=>x===expected[i]);}catch{return false;}}
 async function createSession(u,e){if(!e.SESSION_SECRET)throw Error("SESSION_SECRET missing");const p=btoa(u+"|"+(Date.now()+30*24*60*60*1000)),k=await crypto.subtle.importKey("raw",new TextEncoder().encode(e.SESSION_SECRET),{name:"HMAC",hash:"SHA-256"},false,["sign"]),s=await crypto.subtle.sign("HMAC",k,new TextEncoder().encode(p));return p+"."+btoa(String.fromCharCode(...new Uint8Array(s)));}
