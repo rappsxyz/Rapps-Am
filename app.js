@@ -507,6 +507,61 @@ window.addEventListener("focus", loadStats);
   </section>
   <p class="pp-disclaimer">ENGINE STATUS: EARLY COMPATIBILITY BUILD · Efek, keyframe, font, blend mode, dan transformasi khas Alight Motion belum seluruhnya diterjemahkan. Preview awal merupakan komposisi diagnostik dari layer yang berhasil dikenali, bukan jaminan render identik dengan aplikasi AM.</p>
 </section>`);
+  // Build true Preset Player subpages by moving existing editor panels into independent containers.
+  const ppRoot = presetPlayerPage.querySelector("#presetPlayerDeveloper");
+  const ppImport = ppRoot.querySelector(".pp-import");
+  const ppStats = ppRoot.querySelector(".pp-stats");
+  const ppWorkspace = ppRoot.querySelector(".pp-workspace");
+  const ppStage = ppWorkspace.querySelector(".pp-stage-column");
+  const ppDetected = ppWorkspace.querySelector(".pp-inspector");
+  const ppProperties = ppWorkspace.querySelector(".pp-properties");
+  const ppExport = ppRoot.querySelector(".pp-export");
+  const ppDisclaimer = ppRoot.querySelector(".pp-disclaimer");
+  const ppMakeSubpage = (id, title) => {
+    const page = document.createElement("section");
+    page.className = "pp-subpage" + (id === "project" ? " active" : "");
+    page.dataset.ppPage = id;
+    page.setAttribute("aria-label", title);
+    const heading = document.createElement("div");
+    heading.className = "pp-subpage-heading";
+    heading.innerHTML = "<span>PRESET PLAYER / WORKSPACE</span><strong>" + title + "</strong>";
+    page.append(heading);
+    ppRoot.append(page);
+    return page;
+  };
+  const ppProjectPage = ppMakeSubpage("project", "PROJECT INPUT");
+  const ppPreviewPage = ppMakeSubpage("preview", "LIVE PREVIEW");
+  const ppLayersPage = ppMakeSubpage("layers", "PROJECT LAYERS");
+  const ppEditPage = ppMakeSubpage("edit", "EDIT ELEMENT");
+  const ppExportPage = ppMakeSubpage("export", "EXPORT OUTPUT");
+  ppProjectPage.append(ppImport, ppStats);
+  ppPreviewPage.append(ppStage);
+  ppLayersPage.append(ppDetected);
+  ppEditPage.append(ppProperties);
+  ppExportPage.append(ppExport, ppDisclaimer);
+  ppWorkspace.remove();
+  const ppNav = document.createElement("nav");
+  ppNav.className = "pp-bottom-nav";
+  ppNav.setAttribute("aria-label", "Preset Player workspace menu");
+  ppNav.innerHTML = [
+    ["project","folder-open","Proyek"], ["preview","clapperboard","Preview"],
+    ["layers","layers","Layer"], ["edit","sliders-horizontal","Edit"], ["export","download","Ekspor"]
+  ].map(([id,icon,label]) => '<button type="button" class="pp-nav-item' + (id === "project" ? ' active' : '') + '" data-pp-target="' + id + '" aria-current="' + (id === "project" ? 'page' : 'false') + '"><i data-lucide="' + icon + '"></i><span>' + label + '</span></button>').join("");
+  ppRoot.append(ppNav);
+  ppNav.addEventListener("click", event => {
+    const button = event.target.closest("[data-pp-target]");
+    if (!button) return;
+    const target = button.dataset.ppTarget;
+    ppRoot.querySelectorAll(".pp-subpage").forEach(page => page.classList.toggle("active", page.dataset.ppPage === target));
+    ppNav.querySelectorAll(".pp-nav-item").forEach(item => {
+      const active = item === button;
+      item.classList.toggle("active", active);
+      item.setAttribute("aria-current", active ? "page" : "false");
+    });
+    if (window.lucide) window.lucide.createIcons();
+    presetPlayerPage.scrollIntoView({block:"start",behavior:"instant"});
+  });
+  if (window.lucide) window.lucide.createIcons();
   const managementPage = makePage("management","ROLE CONTROL / ADMINISTRATION","TOOLS <span>.</span>","ROLE MANAGEMENT<br>ANNOUNCEMENT CENTER");
   managementPage.insertAdjacentHTML("beforeend", '<div class="role-tools-grid"><section class="comic-card"><div class="card-top"><span>ROLE MANAGEMENT</span><span class="card-symbol">◇</span></div><p class="role-tools-copy">Kelola akun sesuai tingkat akses role lu.</p><div id="adminUserList" class="admin-user-list"><p class="empty-state">Memuat pengguna…</p></div></section><section class="comic-card" id="announcementComposer"><div class="card-top"><span>ANNOUNCEMENT CENTER</span><span class="card-symbol">!</span></div><form id="announcementForm" class="announcement-form"><label for="announcementMessage">ISI PENGUMUMAN</label><textarea id="announcementMessage" maxlength="500" required placeholder="Tulis pengumuman…"></textarea><button class="button button-primary" type="submit">POST PENGUMUMAN ↗</button><p id="announcementStatus" class="empty-state"></p></form></section></div>');
   window.AMManagementNav = function(){ if(!navItems.some(x=>x[0]==="management")) navItems.push(["management","shield-check","TOOLS ROLE"]); renderNavItems(); };
