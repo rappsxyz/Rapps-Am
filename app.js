@@ -547,7 +547,9 @@ window.addEventListener("focus", loadStats);
     ["project","folder-open","Proyek"], ["preview","clapperboard","Preview"],
     ["layers","layers","Layer"], ["edit","sliders-horizontal","Edit"], ["export","download","Ekspor"]
   ].map(([id,icon,label]) => '<button type="button" class="pp-nav-item' + (id === "project" ? ' active' : '') + '" data-pp-target="' + id + '" aria-current="' + (id === "project" ? 'page' : 'false') + '"><i data-lucide="' + icon + '"></i><span>' + label + '</span></button>').join("");
-  ppRoot.append(ppNav);
+  ppNav.id = "presetPlayerFloatingNav";
+  ppNav.classList.add("is-visible");
+  document.body.append(ppNav);
   ppNav.addEventListener("click", event => {
     const button = event.target.closest("[data-pp-target]");
     if (!button) return;
@@ -629,6 +631,7 @@ window.addEventListener("focus", loadStats);
   const close=()=>{document.body.classList.remove("menu-open");toggle?.setAttribute("aria-expanded","false");};
   const showPage=id=>{
     document.querySelectorAll(".page-view").forEach(p=>p.classList.toggle("active",p.id==="page-"+id));
+    document.getElementById("presetPlayerFloatingNav")?.classList.toggle("is-visible",id==="preset-player");
     links.querySelectorAll(".drawer-link").forEach(a=>a.classList.toggle("active",a.dataset.page===id));
     close();window.scrollTo({top:0,behavior:"smooth"});
   };
