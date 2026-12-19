@@ -90,6 +90,22 @@ function ppFindZipMedia(path){
   for(const [name,blob] of ppState.zipFiles)if(name.split("/").pop().toLowerCase()===base)return blob;
   return null;
 }
+async function ppImportFromURL(){
+  const input=$pp("ppUrl"),button=$pp("ppImportUrl"),source=(input?.value||"").trim();
+  if(!source){ppStatus("Tempel link preset terlebih dahulu.","error");return;}
+  let parsed;try{parsed=new URL(source)}catch{ppStatus("Format link tidak valid.","error");return;}
+  if(parsed.protocol!=="https:"){ppStatus("Gunakan link HTTPS.","error");return;}
+  button.disabled=true;button.textContent="MENGAMBIL PRESET…";ppStatus("Menghubungi importer dan mengambil file preset…");
+  try{
+    const endpoint="https://rapps-am-preset-importer.rappsxyz.workers.dev/?url="+encodeURIComponent(source);
+    const response=await fetch(endpoint,{method:"GET",headers:{Accept:"application/octet-stream, application/json"}});
+    if(!response.ok){let message="Gagal mengambil preset dari link (HTTP "+response.status+").";try{const data=await response.json();if(data.error)message=data.error+(data.hint?" "+data.hint:"");}catch{}throw new Error(message);}
+    const blob=await response.blob();if(!blob.size)throw new Error("File dari link kosong.");
+    const filename=response.headers.get("X-Preset-Filename")||"linked-preset.xml";
+    await ppImport(new File([blob],filename,{type:blob.type||"application/xml"}));
+  }catch(error){ppStatus(error.message||"Import dari link gagal.","error");}
+  finally{button.disabled=false;button.textContent="AMBIL PRESET DARI LINK ↗";}
+}
 async function ppImport(file){
   ppStop();
   ppState.urls.forEach(URL.revokeObjectURL);ppState.urls.clear();
@@ -190,8 +206,15 @@ function ppSelect(id){
 function ppDraw(){
   const canvas=$pp("ppCanvas"),ctx=canvas.getContext("2d");if(!ctx)return;
   if(ppState.doc){const previewWidth=540,previewHeight=Math.max(180,Math.round(previewWidth*ppState.height/ppState.width));if(canvas.width!==previewWidth||canvas.height!==previewHeight){canvas.width=previewWidth;canvas.height=previewHeight;canvas.style.aspectRatio=ppState.width+" / "+ppState.height;}}
-  const w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);ctx.fillStyle="#101014";ctx.fillRect(0,0,w,h);
-  if(!ppState.doc)return;
+  const w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);
+  const bg=ctx.createLinearGradient(0,0,w,h);bg.addColorStop(0,"#202027");bg.addColorStop(1,"#09090c");ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+  ctx.save();ctx.strokeStyle="rgba(255,255,255,.055)";ctx.lineWidth=1;
+  for(let x=0;x<w;x+=Math.max(24,Math.round(w/12))){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
+  for(let y=0;y<h;y+=Math.max(24,Math.round(h/12))){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+  ctx.strokeStyle="rgba(255,255,255,.22)";ctx.setLineDash([5,7]);ctx.strokeRect(w*.08,h*.08,w*.84,h*.84);ctx.setLineDash([]);
+  ctx.fillStyle="rgba(230,50,43,.9)";const mark=10;[[w*.08,h*.08],[w*.92,h*.08],[w*.08,h*.92],[w*.92,h*.92]].forEach(([x,y],i)=>{ctx.fillRect(x-(i%2?mark:0),y-(i<2?0:mark),mark,mark);});
+  ctx.restore();
+  if(!ppState.doc){ctx.fillStyle="#f1eee7";ctx.textAlign="center";ctx.font="800 15px Arial";ctx.fillText("PREVIEW STAGE",w/2,h*.46);ctx.fillStyle="#a7a4a0";ctx.font="11px monospace";ctx.fillText("IMPORT A PROJECT TO INSPECT ITS CONTENT",w/2,h*.5);return;}
   const active=ppState.layers.filter(l=>ppState.time>=l.start&&ppState.time<=l.end);
   const images=active.filter(l=>l.type==="image"&&l.media);
   images.forEach((layer,index)=>{
@@ -210,7 +233,7 @@ function ppDraw(){
     lines.forEach((line,n)=>{const y=h*.5+(index-(texts.length-1)/2)*lineH+(n-(lines.length-1)/2)*lineH;ctx.strokeText(line,w/2,y, w*.88);ctx.fillText(line,w/2,y,w*.88)});
     ctx.restore();
   });
-  if(!images.length&&!texts.length){ctx.fillStyle="#aaa";ctx.textAlign="center";ctx.font="14px Arial";ctx.fillText("Detected layers: "+ppState.layers.length,w/2,h/2);}
+  if(!images.length&&!texts.length){ctx.fillStyle="#f0eee9";ctx.textAlign="center";ctx.font="800 13px Arial";ctx.fillText("NO RENDERABLE CONTENT",w/2,h*.48);ctx.fillStyle="#aaa";ctx.font="10px monospace";ctx.fillText(ppState.layers.length+" LAYERS DETECTED",w/2,h*.52);}
 }
 function ppTimeLabel(){
   const format=n=>{const m=Math.floor(n/60),s=n%60;return String(m).padStart(2,"0")+":"+s.toFixed(2).padStart(5,"0")};
@@ -296,6 +319,8 @@ function ppClear(){
 function ppInit(){
   if(!$pp("ppFile"))return;
   $pp("ppFile").addEventListener("change",e=>{const file=e.target.files?.[0];if(file)ppImport(file);e.target.value="";});
+  $pp("ppImportUrl").addEventListener("click",ppImportFromURL);
+  $pp("ppUrl").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();ppImportFromURL();}});
   $pp("ppLoadDemo").addEventListener("click",ppDemo);
   $pp("ppClear").addEventListener("click",ppClear);
   $pp("ppPlay").addEventListener("click",ppTogglePlay);
