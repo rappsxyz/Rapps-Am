@@ -333,7 +333,7 @@ main{width:100%;min-width:0}
 .pp-subpage-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .pp-subpage-heading span{font:9px var(--mono);letter-spacing:1px;color:var(--muted)}
 .pp-subpage-heading strong{font:800 12px var(--display);letter-spacing:.7px;text-align:right}
-.pp-bottom-nav{position:fixed;z-index:90;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(680px,calc(100% - 28px));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:7px;background:#171719;color:#fff;border:1px solid #ffffff24;box-shadow:0 12px 35px #0005}
+.pp-bottom-nav{position:fixed;z-index:90;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(680px,calc(100% - 28px));display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:7px;background:#171719;color:#fff;border:1px solid #ffffff24;box-shadow:0 12px 35px #0005}
 .pp-nav-item{min-width:0;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid transparent;background:transparent;color:#c9c7c2;padding:7px 3px;cursor:pointer}
 .pp-nav-item i{width:18px;height:18px;display:block}
 .pp-nav-item span{font:9px var(--mono);letter-spacing:.2px;white-space:nowrap}
