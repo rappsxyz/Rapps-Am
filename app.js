@@ -33,7 +33,7 @@ function setAuthMode(signup) {
   isSignUp = signup;
   $("authTitle").innerHTML = signup ? "JOIN THE<br><span>WORKSHOP.</span>" : "ENTER THE<br><span>WORKSHOP.</span>";
   $("authCopy").textContent = signup ? "Create your AM username and password." : "Sign in with your AM username.";
-  $("authSubmit").textContent = signup ? "CREATE ACCOUNT ↗" : "SIGN IN ↗";
+  $("authSubmit").textContent = signup ? "BUAT AKUN ↗" : "MASUK ↗";
   $("authMode").textContent = signup ? "Already registered? Sign in" : "New here? Create an account";
   $("password").autocomplete = signup ? "new-password" : "current-password";
   $("password").minLength = 8;
@@ -57,7 +57,7 @@ function setSignedIn(user, persist = true) {
   $("accountAction").textContent = user ? "ACCOUNT CONNECTED ✓" : "SIGN IN TO CONTINUE ↗";
   $("profileName").textContent = user ? user.username.toUpperCase() : "GUEST PLAYER";
   const roleEl = $("profileRole"); if (roleEl) roleEl.innerHTML = "";
-  $("profileEmail").textContent = user ? "MEMBER ACCOUNT" : "Sign in to load your profile";
+  $("profileEmail").textContent = user ? "MEMBER ACCOUNT" : "Masuk untuk melihat profil";
   $("avatar").textContent = user ? user.username.slice(0, 1).toUpperCase() : "?";
   if (user) loadDashboard();
   else {
@@ -243,7 +243,7 @@ function resetGenerator() {
 $("authOpen").addEventListener("click", openAuth);
 $("signOut").addEventListener("click", () => {
   setSignedIn(null);
-  toast("You have signed out.");
+  toast("Kamu sudah keluar dari akun.");
 });
 $("accountAction").addEventListener("click", () => currentUser ? window.scrollTo({ top: 0, behavior: "smooth" }) : openAuth());
 $("authMode").addEventListener("click", () => setAuthMode(!isSignUp));
@@ -253,7 +253,7 @@ $("authForm").addEventListener("submit", async (event) => {
   const password = $("password").value;
   const submit = $("authSubmit");
   submit.disabled = true;
-  submit.textContent = "PLEASE WAIT…";
+  submit.textContent = "TUNGGU SEBENTAR…";
   $("authMessage").textContent = "";
   try {
     if (isSignUp) {
@@ -262,21 +262,21 @@ $("authForm").addEventListener("submit", async (event) => {
       setSignedIn({ username: result.username || username, token: result.token });
       $("authDialog").close();
       $("password").value = "";
-      toast("Account created. Welcome to AM Multi Service.");
+      toast("Akun berhasil dibuat.");
       loadStats();
     } else {
       const result = await api("/login", { method: "POST", body: JSON.stringify({ username, password }) });
       setSignedIn({ username: result.username || username, token: result.token });
       $("authDialog").close();
       $("password").value = "";
-      toast("Welcome to AM Multi Service.");
+      toast("Berhasil masuk.");
       loadStats();
     }
   } catch (error) {
-    $("authMessage").textContent = error.message || "Authentication failed.";
+    $("authMessage").textContent = error.message || "Gagal masuk. Periksa kembali data akunmu.";
   } finally {
     submit.disabled = false;
-    submit.textContent = isSignUp ? "CREATE ACCOUNT ↗" : "SIGN IN ↗";
+    submit.textContent = isSignUp ? "BUAT AKUN ↗" : "MASUK ↗";
   }
 });
 
@@ -435,13 +435,13 @@ window.addEventListener("focus", loadStats);
     main.append(page);
     return page;
   };
-  const home = makePage("home","AM MULTI SERVICE / OVERVIEW","BERANDA <span>.</span>","ACCOUNT STATUS<br>DAILY USAGE");
-  const services = makePage("services","CHAPTER 01 / WORKSPACE","LAYANAN <span>.</span>","AVAILABLE TOOLS<br>START A PROCESS");
-  const historyPage = makePage("history","CHAPTER 02 / ACTIVITY","RIWAYAT <span>.</span>","RECENT REQUESTS<br>PROCESS LOG");
-  const inbox = makePage("inbox","CHAPTER 03 / UPDATES","NOTIFIKASI <span>.</span>","ACCOUNT & PLATFORM<br>ANNOUNCEMENTS");
+  const home = makePage("home","AM MULTI SERVICE / OVERVIEW","BERANDA <span>.</span>","STATUS AKUN<br>PEMAKAIAN HARIAN");
+  const services = makePage("services","CHAPTER 01 / WORKSPACE","LAYANAN <span>.</span>","LAYANAN TERSEDIA<br>MULAI PROSES");
+  const historyPage = makePage("history","CHAPTER 02 / ACTIVITY","RIWAYAT <span>.</span>","PERMINTAAN TERBARU<br>RIWAYAT PROSES");
+  const inbox = makePage("inbox","CHAPTER 03 / UPDATES","NOTIFIKASI <span>.</span>","INFO AKUN<br>DAN PENGUMUMAN");
   const system = makePage("system","SYSTEM / STATUS","SISTEM <span>.</span>","SERVER NETWORK<br>LIVE STATUS");
-  const toolsPage = makePage("tools","CHAPTER 04 / PUBLIC API TOOLS","TOOLBOX <span>.</span>","PUBLIC API INTEGRATIONS<br>RAPPSXYZ WORKSPACE");
-  const presetPlayerPage = makePage("preset-player","CHAPTER 05 / MOTION WORKSPACE","PRESET <span>PLAYER.</span>","ALIGHT MOTION PROJECT<br>EDITOR WORKSPACE");
+  const toolsPage = makePage("tools","CHAPTER 04 / PUBLIC API TOOLS","TOOLBOX <span>.</span>","ALAT BERBASIS API<br>RAPPSXYZ");
+  const presetPlayerPage = makePage("preset-player","CHAPTER 05 / MOTION WORKSPACE","PRESET <span>PLAYER.</span>","PROYEK ALIGHT MOTION<br>RUANG EDITOR");
   presetPlayerPage.insertAdjacentHTML("beforeend", `
 <section id="presetPlayerComingSoon" class="comic-card preset-player-state">
   <div class="preset-player-symbol"><i data-lucide="clapperboard"></i></div>
@@ -531,13 +531,13 @@ window.addEventListener("focus", loadStats);
   };
   const ppPersistentPreview = document.createElement("section");
   ppPersistentPreview.className = "pp-persistent-preview";
-  ppPersistentPreview.setAttribute("aria-label", "Persistent project preview");
+  ppPersistentPreview.setAttribute("aria-label", "Pratinjau proyek");
   const ppTimeline = ppStage.querySelector(".pp-timeline");
   let ppPlaybackDock = null;
   if (ppTimeline) {
     ppPlaybackDock = document.createElement("div");
     ppPlaybackDock.className = "pp-playback-dock";
-    ppPlaybackDock.setAttribute("aria-label", "Playback controls");
+    ppPlaybackDock.setAttribute("aria-label", "Kontrol pemutaran");
     const timelineTop = ppTimeline.querySelector(".pp-timeline-top");
     const seekControl = ppTimeline.querySelector("#ppSeek");
     const playControls = ppTimeline.querySelector(".pp-play-controls");
@@ -547,7 +547,7 @@ window.addEventListener("focus", loadStats);
   ppPersistentPreview.append(ppStage);
   if (ppPlaybackDock) ppPersistentPreview.append(ppPlaybackDock);
   ppRoot.append(ppPersistentPreview);
-  const ppProjectPage = ppMakeSubpage("project", "PROJECT INPUT");
+  const ppProjectPage = ppMakeSubpage("project", "MASUKKAN PROYEK");
   const ppPreviewPage = ppMakeSubpage("preview", "PREVIEW CONTROLS");
   const ppLayersPage = ppMakeSubpage("layers", "PROJECT LAYERS");
   const ppMediaPage = ppMakeSubpage("media", "MEDIA LIBRARY");
