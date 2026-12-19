@@ -324,22 +324,3 @@ main{width:100%;min-width:0}
 .pp-stage-wrap{background-color:#111;background-image:radial-gradient(#ffffff12 1px,transparent 1px);background-size:12px 12px}
 #ppCanvas{max-height:660px;box-shadow:0 12px 35px #0008;border:1px solid #ffffff28}
 @media(max-width:700px){.pp-source-stack{grid-template-columns:1fr}.pp-link-import{padding:12px}.pp-stage-wrap{min-height:240px}}
-
-
-
-
-/* PRESET PLAYER — SEPARATE WORKSPACE PAGES */
-#presetPlayerDeveloper{padding-bottom:94px;min-height:calc(100vh - 150px)}
-.pp-page-host{min-height:52vh}
-.pp-subpage{display:none;min-height:52vh;animation:ppPageIn .22s ease both}
-.pp-subpage.active{display:grid;align-content:start;gap:18px}
-.pp-subpage>.preset-player-intro{margin-bottom:0}
-.pp-subpage>.pp-stage-column{width:100%;max-width:100%;}
-.pp-subpage>.pp-inspector{width:100%;min-height:48vh}
-.pp-subpage>.pp-export{width:100%;}
-@keyframes ppPageIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
-.pp-bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom));z-index:100;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;width:min(720px,calc(100vw - 24px));margin:0;padding:7px 6px calc(7px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--card) 96%,#111 4%);border:1px solid var(--line);box-shadow:0 10px 35px #0004;backdrop-filter:blur(18px);border-radius:15px}
-.pp-bottom-nav button{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px 3px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:700 10px var(--body);cursor:pointer}
-.pp-bottom-nav button i{width:20px;height:20px;stroke-width:2}
-.pp-bottom-nav button.active{color:var(--red);background:color-mix(in srgb,var(--red) 11%,transparent)}
-@media(max-width:600px){#presetPlayerDeveloper{padding-bottom:100px}.pp-subpage{min-height:calc(100dvh - 240px)}.pp-subpage>.pp-inspector{min-height:calc(100dvh - 245px)}.pp-bottom-nav{width:calc(100vw - 20px);bottom:calc(7px + env(safe-area-inset-bottom));border-radius:14px}.pp-bottom-nav button{font-size:9px;padding:8px 2px}.pp-bottom-nav button i{width:19px;height:19px}}
