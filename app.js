@@ -517,6 +517,10 @@ window.addEventListener("focus", loadStats);
   </nav>`);
   const ppNav = presetPlayerPage.querySelector(".pp-bottom-nav");
   const ppDev = presetPlayerPage.querySelector("#presetPlayerDeveloper");
+  // Keep the Preset Player navigation inside the developer workspace.
+  // This ensures it follows the developer-only visibility state and gives
+  // insertBefore() a valid parent when the independent subpages are mounted.
+  if (ppNav && ppDev && ppNav.parentElement !== ppDev) ppDev.append(ppNav);
   const ppIntro = ppDev.querySelector(".preset-player-intro");
   const ppImport = ppDev.querySelector("#ppProject");
   const ppStats = ppDev.querySelector("#ppStats");
