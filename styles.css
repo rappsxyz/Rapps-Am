@@ -330,6 +330,20 @@ main{width:100%;min-width:0}
 @media(max-width:700px){.pp-source-stack{grid-template-columns:1fr}.pp-link-import{padding:12px}.pp-stage-wrap{min-height:240px}}
 
 
+/* Persistent preview: stays in view while the workspace content scrolls or changes menu. */
+.pp-persistent-preview{position:sticky;top:0;z-index:80;background:var(--bg);padding:8px 0 10px;border-bottom:1px solid var(--line);box-shadow:0 8px 18px #00000012}
+.pp-persistent-preview .pp-stage-column{gap:8px}
+.pp-persistent-preview .pp-panel-head{margin-bottom:4px}
+.pp-persistent-preview .pp-stage-wrap{min-height:0;padding:8px}
+.pp-persistent-preview #ppCanvas{max-height:38vh;max-width:100%;width:auto;height:auto}
+.pp-preview-hint{font:10px/1.6 var(--mono);color:var(--muted);margin:0}
+@media(max-width:700px){
+ .pp-persistent-preview{top:0;padding:5px 0 7px}
+ .pp-persistent-preview .pp-panel-head h3{font-size:18px}
+ .pp-persistent-preview .pp-stage-wrap{padding:5px}
+ .pp-persistent-preview #ppCanvas{max-height:31vh}
+}
+
 /* PRESET PLAYER — persistent sub-navigation with real page switching */
 .preset-player-dev{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .pp-subpage{display:none;min-width:0}
