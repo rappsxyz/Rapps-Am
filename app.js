@@ -80,7 +80,6 @@ function setSignedIn(user, persist = true) {
     $("quotaRing").style.strokeDashoffset = "282.743";
     $("quotaReset").textContent = "PERLU MASUK";
     $("notificationList").innerHTML = '<p class="empty-state">Masuk untuk melihat kabar akun.</p>';
-    $("jobList").innerHTML = '<p class="empty-state">Belum ada riwayat proses.</p>';
   }
 }
 
@@ -131,7 +130,6 @@ async function loadDashboard() {
     $("quotaRing").setAttribute("aria-valuenow", String(Math.round(quotaPercent)));
     $("quotaReset").textContent = "RESETS DAILY · ASIA/JAKARTA";
     $("notificationList").innerHTML = '<p class="empty-state">Memuat pengumuman…</p>';
-    $("jobList").innerHTML = '<p class="empty-state">Riwayat proses akan muncul di sini.</p>';
   } catch (error) {
     console.warn("Dashboard refresh failed:", error);
     if (error.status === 401) {
@@ -437,7 +435,6 @@ window.addEventListener("focus", loadStats);
   const serverCard = main.querySelector(".server-card");
   const inboxCard = main.querySelector(".notifications-card");
   const serviceMain = main.querySelector(".service-main");
-  const historyCard = main.querySelector(".service-history");
 
   const makePage = (id, eyebrow, title, subtitle) => {
     const page = document.createElement("section");
@@ -452,7 +449,6 @@ window.addEventListener("focus", loadStats);
   };
   const home = makePage("home","AM MULTI SERVICE / OVERVIEW","BERANDA <span>.</span>","STATUS AKUN<br>PEMAKAIAN HARIAN");
   const services = makePage("services","CHAPTER 01 / WORKSPACE","LAYANAN <span>.</span>","LAYANAN TERSEDIA<br>MULAI PROSES");
-  const historyPage = makePage("history","CHAPTER 02 / ACTIVITY","RIWAYAT <span>.</span>","PERMINTAAN TERBARU<br>RIWAYAT PROSES");
   const inbox = makePage("inbox","CHAPTER 03 / UPDATES","NOTIFIKASI <span>.</span>","INFO AKUN<br>DAN PENGUMUMAN");
   const system = makePage("system","SYSTEM / STATUS","SISTEM <span>.</span>","SERVER NETWORK<br>LIVE STATUS");
   const toolsPage = makePage("tools","CHAPTER 04 / PUBLIC API TOOLS","TOOLBOX <span>.</span>","ALAT BERBASIS API<br>RAPPSXYZ");
@@ -656,7 +652,6 @@ window.addEventListener("focus", loadStats);
     <div class="stats-updated" id="statsUpdatedAt">MENUNGGU DATA…</div>`;
   home.append(statsPanel, grid);
   if(serviceMain) services.append(serviceMain);
-  if(historyCard) historyPage.append(historyCard);
   if(inboxCard) inbox.append(inboxCard);
   const systemGrid=document.createElement("div");systemGrid.className="workspace-grid";
   if(serverCard)systemGrid.append(serverCard);
@@ -727,7 +722,6 @@ window.addEventListener("focus", loadStats);
   const navItems=[
     ["home","house","Beranda"],
     ["services","layers","Layanan"],
-    ["history","history","Riwayat"],
     ["inbox","bell","Notifikasi"],
     ["system","server","Sistem"],
     ["tools","wrench","Toolbox"],
@@ -739,7 +733,7 @@ window.addEventListener("focus", loadStats);
   drawer.innerHTML='<div class="drawer-head"><div class="drawer-brand">AM<span>!</span> CONTROL DECK</div><button class="drawer-close" id="drawerClose" aria-label="Tutup menu">×</button></div><div class="drawer-caption">NAVIGATION / PAGES</div><nav class="drawer-links" id="drawerLinks"></nav><div class="drawer-foot">AM MULTI SERVICE<br>WEB × TELEGRAM ECOSYSTEM</div>';
   document.body.append(shade,drawer);
   const links=drawer.querySelector("#drawerLinks");
-  const pagePaths = {home:"/halaman",services:"/layanan",history:"/riwayat",inbox:"/notifikasi",system:"/sistem",tools:"/tools","media-storage":"/media","preset-player":"/presetplayer",management:"/management"};
+  const pagePaths = {home:"/halaman",services:"/layanan",inbox:"/notifikasi",system:"/sistem",tools:"/tools","media-storage":"/media","preset-player":"/presetplayer",management:"/management"};
   const pathPages = Object.fromEntries(Object.entries(pagePaths).map(([id,path])=>[path,id]));
   const renderNavItems = () => {
     links.innerHTML="";
