@@ -336,6 +336,12 @@ main{width:100%;min-width:0}
 .pp-persistent-preview .pp-panel-head{margin-bottom:4px}
 .pp-persistent-preview .pp-stage-wrap{min-height:0;padding:8px}
 .pp-persistent-preview #ppCanvas{max-height:38vh;max-width:100%;width:auto;height:auto}
+.pp-playback-dock{padding:8px 12px 10px;border-top:1px solid var(--line);background:var(--bg);display:grid;gap:3px}
+.pp-playback-dock .pp-timeline-top{margin-bottom:2px}
+.pp-playback-dock #ppSeek{margin:5px 0 8px}
+.pp-playback-dock .pp-play-controls{gap:7px}
+.pp-playback-dock .pp-play-controls .button{min-height:40px}
+.pp-track-panel{margin-top:10px}
 .pp-preview-hint{font:10px/1.6 var(--mono);color:var(--muted);margin:0}
 @media(max-width:700px){
  .pp-persistent-preview{top:0;padding:5px 0 7px}
