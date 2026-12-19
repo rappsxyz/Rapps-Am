@@ -46,7 +46,7 @@ function openAuth() {
 
 function setSignedIn(user, persist = true) {
   currentUser = user;
-  currentRole = "GUEST";
+  currentRole = String(user?.role || "GUEST").toUpperCase();
   if (!user && typeof updateRoleToolsNav === "function") updateRoleToolsNav("GUEST");
   if (persist) {
     if (user?.token) localStorage.setItem(SESSION_KEY, user.token);
@@ -388,7 +388,7 @@ async function restoreSession() {
   currentUser = { username: "", token };
   try {
     const me = await api("/me", { auth: true });
-    setSignedIn({ username: me.username, token });
+    setSignedIn({ username: me.username, token, role: me.role });
   } catch (error) {
     console.warn("Session restore failed:", error);
     if (error.status === 401) {
@@ -692,6 +692,8 @@ window.addEventListener("focus", loadStats);
     history.replaceState({page:initialRoute},"",canonicalPath);
   }
   showPage(initialRoute,false);
+  // Apply the role already restored from the first /me response after page panels exist.
+  updateRoleToolsNav(currentRole);
   if(window.lucide)window.lucide.createIcons();
   managementPage.querySelector("#announcementForm").addEventListener("submit", postAnnouncement);
 })();
