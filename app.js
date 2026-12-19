@@ -640,11 +640,13 @@ window.addEventListener("focus", loadStats);
   drawer.innerHTML='<div class="drawer-head"><div class="drawer-brand">AM<span>!</span> CONTROL DECK</div><button class="drawer-close" id="drawerClose" aria-label="Tutup menu">×</button></div><div class="drawer-caption">NAVIGATION / PAGES</div><nav class="drawer-links" id="drawerLinks"></nav><div class="drawer-foot">AM MULTI SERVICE<br>WEB × TELEGRAM ECOSYSTEM</div>';
   document.body.append(shade,drawer);
   const links=drawer.querySelector("#drawerLinks");
+  const pagePaths = {home:"/halaman",services:"/layanan",history:"/riwayat",inbox:"/notifikasi",system:"/sistem",tools:"/tools","preset-player":"/presetplayer",management:"/management"};
+  const pathPages = Object.fromEntries(Object.entries(pagePaths).map(([id,path])=>[path,id]));
   const renderNavItems = () => {
     links.innerHTML="";
     navItems.forEach(([id,icon,label])=>{
       const a=document.createElement("a");
-      a.href="#"+id;
+      a.href=pagePaths[id]||"/halaman";
       a.className="drawer-link";
       a.dataset.page=id;
       a.innerHTML="<span class='drawer-icon'><i data-lucide='"+icon+"' aria-hidden='true'></i></span><b>"+label+"</b>";
@@ -660,12 +662,13 @@ window.addEventListener("focus", loadStats);
   const toggle=document.getElementById("menuToggle");
   if (!toggle) { console.error("AM navigation: menuToggle button missing"); return; }
   const close=()=>{document.body.classList.remove("menu-open");toggle?.setAttribute("aria-expanded","false");};
-  const pagePaths = {home:"/halaman",services:"/layanan",history:"/riwayat",inbox:"/notifikasi",system:"/sistem",tools:"/tools","preset-player":"/presetplayer",management:"/management"};
-  const pathPages = Object.fromEntries(Object.entries(pagePaths).map(([id,path])=>[path,id]));
   const routeFromLocation = () => {
     const requested = new URLSearchParams(location.search).get("__route");
-    const path = requested || location.pathname.replace(/\/+$/, "") || "/";
-    return pathPages[path] || (path === "/" ? "home" : "home");
+    const path = (requested || location.pathname).replace(/\/+$/, "") || "/";
+    const legacyHash = location.hash.replace(/^#/, "");
+    // Accept old hash URLs once, then immediately canonicalize them to real paths.
+    if (path === "/" && pagePaths[legacyHash]) return legacyHash;
+    return pathPages[path] || "home";
   };
   const showPage=(id,updateUrl=true)=>{
     document.querySelectorAll(".page-view").forEach(p=>p.classList.toggle("active",p.id==="page-"+id));
@@ -684,8 +687,9 @@ window.addEventListener("focus", loadStats);
   document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
   const initialRoute = routeFromLocation();
   const routeParams = new URLSearchParams(location.search);
-  if (routeParams.has("__route") || location.pathname === "/") {
-    history.replaceState({page:initialRoute},"",pagePaths[initialRoute]||"/halaman");
+  const canonicalPath = pagePaths[initialRoute] || "/halaman";
+  if (routeParams.has("__route") || location.pathname !== canonicalPath || location.hash) {
+    history.replaceState({page:initialRoute},"",canonicalPath);
   }
   showPage(initialRoute,false);
   if(window.lucide)window.lucide.createIcons();
