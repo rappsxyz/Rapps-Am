@@ -309,3 +309,18 @@ main{width:100%;min-width:0}
 .pp-disclaimer{font:9px/1.7 var(--mono);color:var(--muted);border-left:3px solid var(--red);padding:4px 0 4px 12px;margin:0}
 @media(max-width:850px){.pp-workspace{grid-template-columns:1fr}.pp-inspector-column{grid-template-columns:1fr 1fr}.pp-layers{max-height:300px}}
 @media(max-width:600px){.preset-player-intro{align-items:flex-start;flex-direction:column}.pp-import{grid-template-columns:1fr}.pp-import-actions,.pp-status{grid-column:auto}.pp-inspector-column{grid-template-columns:1fr}.pp-export-controls{grid-template-columns:1fr 1fr}.pp-export-foot{align-items:flex-start;flex-direction:column}.pp-stats>div{padding:10px}.pp-stats strong{font-size:25px}.pp-stage-wrap{padding:8px}.pp-empty{inset:8px}}
+
+/* PRESET PLAYER — LINK IMPORT + CLEARER COMPOSITION STAGE */
+.pp-source-stack{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,.72fr);gap:12px;align-items:stretch}
+.pp-link-import{display:grid;align-content:center;gap:9px;padding:14px;border:1px solid var(--line);background:var(--paper);min-width:0}
+.pp-link-heading{display:flex;align-items:center;gap:8px;font:800 11px var(--display);letter-spacing:.5px}
+.pp-link-heading i{color:var(--red);font-size:17px}
+.pp-link-heading span{margin-left:auto;color:var(--muted);font:9px var(--mono)}
+.pp-link-import input{width:100%;min-width:0;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:12px;font:11px var(--body);outline:none}
+.pp-link-import input:focus{border-color:var(--red);box-shadow:0 0 0 2px #e6322b20}
+.pp-link-import>small{font:9px/1.5 var(--mono);color:var(--muted)}
+.pp-link-import .button{width:100%;font-size:9px;padding:10px}
+.pp-drop{min-width:0}
+.pp-stage-wrap{background-color:#111;background-image:radial-gradient(#ffffff12 1px,transparent 1px);background-size:12px 12px}
+#ppCanvas{max-height:660px;box-shadow:0 12px 35px #0008;border:1px solid #ffffff28}
+@media(max-width:700px){.pp-source-stack{grid-template-columns:1fr}.pp-link-import{padding:12px}.pp-stage-wrap{min-height:240px}}
