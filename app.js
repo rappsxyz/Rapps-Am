@@ -480,17 +480,10 @@ window.addEventListener("focus", loadStats);
     </div>`);
 
   presetPlayerPage.insertAdjacentHTML("beforeend", `
-<section id="presetPlayerComingSoon" class="comic-card preset-player-state">
-  <div class="preset-player-symbol"><i data-lucide="clapperboard"></i></div>
-  <div class="eyebrow">RAPPSXYZ / PRESET PLAYER</div>
-  <h2>MASIH DALAM<br><span>TAHAP PEMBANGUNAN.</span></h2>
-  <p>Preset Player sedang disiapkan. Fitur ini akan tersedia setelah proses pengembangan selesai.</p>
-  <div class="preset-player-status"><i></i> SEDANG DIKERJAKAN</div>
-</section>
-<section id="presetPlayerDeveloper" class="preset-player-dev hidden">
+<section id="presetPlayerDeveloper" class="preset-player-dev">
   <div class="preset-player-intro">
     <div><div class="eyebrow">RAPPSXYZ / MOTION ENGINE</div><p>Import preset, periksa layer yang terdeteksi, edit konten, lalu buat preview dan render lokal.</p></div>
-    <div class="preset-player-dev-badge"><i></i> KHUSUS DEVELOPER</div>
+    <div class="preset-player-dev-badge"><i></i> GLOBAL ACCESS</div>
   </div>
   <section class="pp-import comic-card">
     <div class="pp-import-copy"><div class="card-top"><span>01 / PROJECT INPUT</span><span class="card-symbol"><i data-lucide="file-up"></i></span></div><h3>IMPORT <span>PRESET.</span></h3><p>Masukkan link preset atau pilih file XML. Project dibuka melalui AM Runtime; kontrol edit ditampilkan hanya jika runtime menyediakan fungsi terkait.</p></div>
@@ -811,8 +804,7 @@ function updateRoleToolsNav(role){
  const c=$("announcementComposer");if(c)c.classList.toggle("hidden",rank<3);
  const supportPanel=$("supportLinksPanel");if(supportPanel)supportPanel.classList.toggle("hidden",String(currentUser?.username||"").toLowerCase()!=="rappsxyz00"||role!=="DEVELOPER");
  if(supportPanel&&String(currentUser?.username||"").toLowerCase()==="rappsxyz00"&&role==="DEVELOPER")loadSupportEditor();
- const developerPanel=$("presetPlayerDeveloper");if(developerPanel)developerPanel.classList.toggle("hidden",role!=="DEVELOPER");
- const comingSoonPanel=$("presetPlayerComingSoon");if(comingSoonPanel)comingSoonPanel.classList.toggle("hidden",role==="DEVELOPER");
+ const presetPlayerPanel=$("presetPlayerDeveloper");if(presetPlayerPanel)presetPlayerPanel.classList.remove("hidden");
 }
 function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 
