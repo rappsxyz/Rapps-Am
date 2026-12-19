@@ -971,6 +971,26 @@ async function loadSupportEditor(){
  try{const response=await fetch(API+"/support",{cache:"no-store"});if(!response.ok)throw Error("Gagal memuat link CS.");const data=await response.json();$("supportWhatsapp").value=data.whatsapp||DEFAULT_SUPPORT_LINKS.whatsapp;$("supportTelegram").value=data.telegram||DEFAULT_SUPPORT_LINKS.telegram;status.textContent="Link aktif saat ini berhasil dimuat.";}
  catch(error){$("supportWhatsapp").value=DEFAULT_SUPPORT_LINKS.whatsapp;$("supportTelegram").value=DEFAULT_SUPPORT_LINKS.telegram;status.textContent=error.message;}
 }
+
+function initHeaderClock(){
+ const root=$("headerClock"),time=$("clockTime"),date=$("clockDate");
+ if(!root||!time||!date)return;
+ const render=()=>{
+  const now=new Date();
+  time.textContent=new Intl.DateTimeFormat("id-ID",{hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"Asia/Jakarta"}).format(now);
+  date.textContent=new Intl.DateTimeFormat("id-ID",{weekday:"short",day:"2-digit",month:"short",timeZone:"Asia/Jakarta"}).format(now).toUpperCase();
+ };
+ render();setInterval(render,1000);
+ let ticking=false;
+ const updateScrollState=()=>{
+  document.body.classList.toggle("clock-island-active",window.scrollY>72);
+  ticking=false;
+ };
+ window.addEventListener("scroll",()=>{if(!ticking){requestAnimationFrame(updateScrollState);ticking=true;}},{passive:true});
+ updateScrollState();
+}
+initHeaderClock();
+
 loadSupportLinks();
 window.addEventListener("am:auth",()=>{const panel=$("supportLinksPanel");if(panel){const isOwner=String(currentUser?.username||"").toLowerCase()==="rappsxyz00"&&currentRole==="DEVELOPER";panel.classList.toggle("hidden",!isOwner);if(isOwner)loadSupportEditor();}});
 
