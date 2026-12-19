@@ -23,7 +23,7 @@ $pp("ppPreviewMeta").textContent=pp.loaded?(s.width+" × "+s.height+" · "+(s.fp
 $pp("ppLayerCount").textContent=total+" ITEMS";$pp("ppStatLayers").textContent=total;$pp("ppStatText").textContent=text;$pp("ppStatMedia").textContent=media.length;$pp("ppStatOther").textContent=Math.max(0,total-text-media.length);
 $pp("ppDuration").value=(pp.duration/1000).toFixed(2);$pp("ppDuration").disabled=true;$pp("ppFps").disabled=true;
 const list=$pp("ppLayers");list.replaceChildren();if(!total){list.innerHTML='<div class="pp-empty-list">Runtime belum memberikan data layer untuk proyek ini.</div>';}else pp.layers.forEach((layer,i)=>{const key=ppLayerKey(layer,i),b=document.createElement("button");b.type="button";b.className="pp-layer"+(pp.selected===key?" active":"");const icon=document.createElement("span");icon.className="pp-layer-icon";icon.textContent=({text:"T",image:"▧",video:"▶",audio:"♫",shape:"◇",group:"▣"})[String(layer.type).toLowerCase()]||"◇";const copy=document.createElement("span");copy.className="pp-layer-copy";const strong=document.createElement("strong");strong.textContent=layer.name||layer.label||layer.id||"Layer "+(i+1);const small=document.createElement("small");small.textContent=String(layer.type||"LAYER").toUpperCase()+" · "+ppFmt(ppLayerStart(layer))+" – "+ppFmt(ppLayerEnd(layer,pp.duration));copy.append(strong,small);b.append(icon,copy);b.addEventListener("click",()=>ppSelect(key));list.append(b);});
-ppRenderFonts();ppRenderProjectChoices(s.availableProjects||[]);if($pp("ppPreviewVolume")){$pp("ppPreviewVolume").value=String(s.volume??1);$pp("ppPreviewMuted").checked=!!s.muted;}ppBuildTimeline();if(pp.selected&&!pp.layers.some((l,i)=>ppLayerKey(l,i)===pp.selected))pp.selected=null;if(pp.selected)ppSelect(pp.selected);else $pp("ppInspector").innerHTML='<p class="pp-empty-list">Pilih layer untuk melihat properti yang tersedia.</p>';
+ppRenderFonts();ppRenderAudioTracks();ppRenderProjectChoices(s.availableProjects||[]);if($pp("ppPreviewVolume")){$pp("ppPreviewVolume").value=String(s.volume??1);$pp("ppPreviewMuted").checked=!!s.muted;}ppBuildTimeline();if(pp.selected&&!pp.layers.some((l,i)=>ppLayerKey(l,i)===pp.selected))pp.selected=null;if(pp.selected)ppSelect(pp.selected);else $pp("ppInspector").innerHTML='<p class="pp-empty-list">Pilih layer untuk melihat properti yang tersedia.</p>';
 $pp("ppExportNote").textContent=ppHas("renderVideo")?"Render menggunakan AM Runtime. Opsi yang tidak didukung runtime tidak akan ditampilkan sebagai fitur aktif.":"Runtime belum menyediakan fungsi ekspor video pada sesi ini.";
 }
 function ppRenderMedia(slots=[]){
@@ -50,7 +50,9 @@ function ppRenderMedia(slots=[]){
   const picker=document.createElement("input");picker.type="file";picker.accept=String(slot.type).toLowerCase()==="video"?"video/*":"image/*,video/*";picker.hidden=true;
   replace.addEventListener("click",()=>picker.click());
   picker.addEventListener("change",async()=>{const file=picker.files?.[0];if(!file)return;replace.disabled=true;replace.textContent="MEMUAT MEDIA…";try{for(const id of slot.ids)await ppCall("applyMedia",id,file);await ppCall("waitReady");ppUpdateState();ppStatus("Media berhasil diganti pada "+slot.ids.length+" slot terkait.","ok");}catch(e){ppStatus(e.message||"Gagal mengganti media.","error");}finally{replace.disabled=false;replace.textContent="↻  GANTI MEDIA";picker.value="";}});
-  card.append(thumb,info,replace,picker);root.append(card);
+  const crop=document.createElement("button");crop.type="button";crop.className="pp-media-crop";crop.textContent="CROP";crop.disabled=!ppHas("cropMedia");
+  crop.addEventListener("click",()=>{const raw=prompt("Crop normalized: x,y,w,h (0–1). Contoh: 0,0,1,1","0,0,1,1");if(raw===null)return;const v=raw.split(",").map(Number);if(v.length!==4||v.some(n=>!Number.isFinite(n)||n<0||n>1)||v[2]<=0||v[3]<=0||v[0]+v[2]>1||v[1]+v[3]>1){ppStatus("Crop harus berupa x,y,w,h ternormalisasi antara 0–1.","error");return;}ppAction("Crop media",()=>Promise.all(slot.ids.map(id=>ppCall("cropMedia",id,{x:v[0],y:v[1],w:v[2],h:v[3]}))));});
+  card.append(thumb,info,replace,crop,picker);root.append(card);
  });
 }
 function ppField(panel,label,value,readOnly=true){const field=document.createElement("label");field.className="pp-property-field";field.textContent=label;const input=document.createElement("input");input.value=value==null?"":String(value);input.readOnly=readOnly;field.append(input);panel.append(field);}
@@ -75,7 +77,7 @@ function ppSelect(key){
  }
  if(["audio","video"].includes(String(l.type).toLowerCase())&&ppHas("setLayerVolume"))addField("VOLUME (0–1)",l.volume??1,input=>{const v=Number(input.value);if(v>=0&&v<=1)run("Volume",()=>ppCall("setLayerVolume",key,v));},"number");
  if(ppHas("getEffects")){const effects=ppCall("getEffects",key)||[];const head=document.createElement("strong");head.textContent="EFFECTS · "+effects.length;panel.append(head);
-  effects.forEach((effect,n)=>{const row=document.createElement("div");row.className="pp-effect-row";const label=document.createElement("span");label.textContent=effect.name||effect.id||("Effect "+(n+1));const toggle=document.createElement("input");toggle.type="checkbox";toggle.checked=effect.enabled!==false;toggle.addEventListener("change",()=>run("Effect",()=>ppCall("setEffectEnabled",key,effect.id??n,toggle.checked)));row.append(label,toggle);panel.append(row);
+  effects.forEach((effect,n)=>{const row=document.createElement("div");row.className="pp-effect-row";const label=document.createElement("span");label.textContent=effect.name||effect.id||("Effect "+(n+1));const toggle=document.createElement("input");toggle.type="checkbox";toggle.checked=effect.enabled!==false;toggle.addEventListener("change",()=>run("Effect",()=>ppCall("setEffectEnabled",key,effect.id??n,toggle.checked)));const remove=document.createElement("button");remove.type="button";remove.className="pp-effect-remove";remove.textContent="HAPUS";remove.disabled=!ppHas("removeEffect");remove.addEventListener("click",()=>run("Hapus efek",()=>ppCall("removeEffect",key,effect.id??n)));row.append(label,toggle,remove);panel.append(row);
    for(const param of effect.params||effect.parameters||[]){const pid=param.id??param.key;if(pid==null)continue;addField((param.name||pid).toString(),param.value,input=>run("Effect parameter",()=>ppCall("setEffectParam",key,effect.id??n,pid,Number(input.value))));}
   });
   if(ppHas("addEffect")){const add=document.createElement("button");add.type="button";add.className="pp-media-replace";add.textContent="TAMBAH EFEK";add.addEventListener("click",()=>{const id=prompt("Masukkan Effect ID yang tersedia di runtime:");if(id)run("Tambah efek",()=>ppCall("addEffect",key,id));});panel.append(add);}
@@ -96,10 +98,10 @@ async function ppExport(){
   label.textContent="Memeriksa dukungan encoder…";progress.classList.remove("hidden");
   const support=await ppCall("checkExportSupport",{height,fps,needAudio:!!ppCall("getState")?.hasAudio});
   if(support?.mode==="none")throw new Error(support.reason||"Browser tidak mendukung ekspor video.");
-  bar.style.width="0%";label.textContent="Rendering…";
+  bar.style.width="0%";label.textContent="Rendering…";if($pp("ppCancelExport"))$pp("ppCancelExport").hidden=false;
   const result=await ppCall("renderVideo",{height,fps,quality:"high",audio:true,onProgress:p=>{const pct=Number(p.progressPct??p.progress??0);bar.style.width=Math.max(0,Math.min(100,pct))+"%";label.textContent=p.statsText||p.message||("Rendering "+Math.round(pct)+"%");}});
   await downloadResult(result,"rappsxyz-alight-motion-render.mp4");ppStatus("Video berhasil diekspor.","ok");
- }catch(e){ppStatus(e.message||"Export gagal.","error");}finally{progress.classList.add("hidden");}
+ }catch(e){ppStatus(e.message||"Export gagal.","error");}finally{progress.classList.add("hidden");if($pp("ppCancelExport"))$pp("ppCancelExport").hidden=true;}
 }
 async function ppDemo(){ppStatus("Demo diagnostik dinonaktifkan agar tidak mengirim XML contoh yang belum tentu kompatibel ke runtime.","error");}
 async function ppClear(){ppStop();if(pp.unsubscribe){try{pp.unsubscribe()}catch{}pp.unsubscribe=null;}try{pp.am?.destroy?.()}catch{}pp.am=null;pp.loaded=false;pp.layers=[];pp.selected=null;pp.duration=0;const stage=$pp("ppCanvas")?.parentElement;if(stage&&!stage.querySelector("#ppCanvas")){const canvas=document.createElement("canvas");canvas.id="ppCanvas";canvas.width=540;canvas.height=960;stage.prepend(canvas);}ppUpdateState();$pp("ppEmpty")?.classList.remove("hidden");ppStatus("Project dibersihkan.");}
@@ -109,11 +111,12 @@ function ppBuildAdvancedUI(){
  controls.innerHTML='<div class="card-top"><span>PREVIEW SETTINGS</span><span class="card-symbol">◉</span></div><div class="pp-advanced-grid"><label>PREVIEW RESOLUTION<select id="ppPreviewResolution"><option value="240">240p · Low</option><option value="360">360p</option><option value="480" selected>480p · Balanced</option><option value="720">720p · High</option></select></label><label>PREVIEW VOLUME<input id="ppPreviewVolume" type="range" min="0" max="1" step="0.05" value="1"></label><label class="pp-check-field"><input id="ppPreviewMuted" type="checkbox"> MUTE AUDIO</label></div>';
  stage.after(controls);
  const audio=document.createElement("section");audio.id="ppAudioPanel";audio.className="pp-advanced-controls comic-card";
- audio.innerHTML='<div class="card-top"><span>PROJECT AUDIO</span><span class="card-symbol">♫</span></div><div class="pp-advanced-grid"><label>REPLACE AUDIO<input id="ppAudioFile" type="file" accept="audio/*"></label><button id="ppRestoreAudio" type="button" class="button button-outline">RESTORE ORIGINAL AUDIO</button></div>';
+ audio.innerHTML='<div class="card-top"><span>PROJECT AUDIO</span><span class="card-symbol">♫</span></div><div class="pp-advanced-grid"><label>REPLACE AUDIO<input id="ppAudioFile" type="file" accept="audio/*"></label><button id="ppRestoreAudio" type="button" class="button button-outline">RESTORE ORIGINAL AUDIO</button></div><div id="ppAudioTracks" class="pp-font-list"></div>';
  $pp("ppMediaList")?.parentElement?.append(audio);
  const fonts=document.createElement("section");fonts.id="ppFontsPanel";fonts.className="pp-advanced-controls comic-card";
  fonts.innerHTML='<div class="card-top"><span>FONT LIBRARY</span><span class="card-symbol">T</span></div><div id="ppFontList" class="pp-font-list"><span class="pp-empty-list">Import project untuk membaca font.</span></div>';
  $pp("ppInspector")?.parentElement?.append(fonts);
+ const cancel=document.createElement("button");cancel.id="ppCancelExport";cancel.type="button";cancel.className="button button-outline";cancel.textContent="CANCEL RENDER";cancel.hidden=true;cancel.addEventListener("click",()=>ppAction("Cancel render",()=>ppCall("cancelRender")));$pp("ppExport")?.parentElement?.append(cancel);
  const effects=document.createElement("section");effects.id="ppSceneEffects";effects.className="pp-advanced-controls comic-card";
  effects.innerHTML='<div class="card-top"><span>SCENE EFFECTS</span><span class="card-symbol">✦</span></div><label class="pp-check-field"><input id="ppEffectsEnabled" type="checkbox" checked> ENABLE ALL EFFECTS</label>';
  $pp("ppInspector")?.parentElement?.append(effects);
@@ -129,6 +132,11 @@ function ppRenderFonts(){
  const root=$pp("ppFontList");if(!root||!ppHas("getFonts"))return;const fonts=ppCall("getFonts")||[];root.replaceChildren();
  if(!fonts.length){root.textContent="Tidak ada font terdeteksi.";return;}
  fonts.forEach(font=>{const row=document.createElement("div");row.className="pp-font-row";const name=document.createElement("span");name.textContent=font.name||font.family||font.id||"Font";const status=document.createElement("small");status.textContent=font.loaded?"LOADED":"MISSING";const input=document.createElement("input");input.type="file";input.accept=".ttf,.otf,.woff,.woff2,font/*";input.addEventListener("change",e=>{const file=e.target.files?.[0];if(file)ppAction("Font",()=>ppCall("loadFont",font.name||font.family||font.id,file));});row.append(name,status,input);root.append(row);});
+}
+function ppRenderAudioTracks(){
+ const root=$pp("ppAudioTracks");if(!root||!ppHas("getAudioTracks"))return;const tracks=ppCall("getAudioTracks")||[];root.replaceChildren();
+ const label=document.createElement("small");label.textContent=tracks.length+" AUDIO TRACK(S)";root.append(label);
+ tracks.forEach(track=>{const row=document.createElement("div");row.className="pp-font-row";row.textContent=track.name||track.label||track.id||"Audio layer";root.append(row);});
 }
 function ppRenderProjectChoices(projects=[]){
  let select=$pp("ppProjectChoice");if(!select){select=document.createElement("select");select.id="ppProjectChoice";select.className="pp-project-choice";select.setAttribute("aria-label","Pilih project dalam share link");$pp("ppImportUrl")?.parentElement?.append(select);select.addEventListener("change",()=>{if(select.value)ppAction("Project",()=>ppCall("selectProject",select.value));});}
