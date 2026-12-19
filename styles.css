@@ -551,3 +551,29 @@ main{width:100%;min-width:0}
 .system-monitor-footer p{font:9px/1.6 var(--mono);color:var(--muted);margin:0;max-width:560px}
 .system-monitor-footer .button{white-space:nowrap;display:inline-flex;align-items:center;gap:8px}
 @media(max-width:560px){.system-monitor-summary{gap:6px}.system-monitor-summary>div{padding:10px 8px}.system-monitor-summary small{font-size:7px}.system-monitor-summary strong{font-size:12px}.system-server-row{align-items:flex-start}.system-server-metrics{flex-direction:column;align-items:flex-end;gap:5px}.system-server-metrics .status{min-width:78px}.system-monitor-footer{align-items:flex-start;flex-direction:column}.system-monitor-footer .button{width:100%;justify-content:center}}
+
+
+/* Header clock → compact Dynamic Island-style pill on scroll */
+.topbar{z-index:30}
+.header-clock{display:flex;align-items:center;gap:9px;margin-left:auto;margin-right:clamp(14px,3vw,42px);padding:7px 11px;border:1.5px solid var(--line);background:var(--card);box-shadow:3px 3px 0 var(--ink);transition:opacity .25s ease,transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .25s ease,border-radius .3s ease;white-space:nowrap}
+.header-clock strong{font:800 18px var(--display);letter-spacing:.7px;font-variant-numeric:tabular-nums}
+.header-clock small{font:8px var(--mono);letter-spacing:.5px;color:var(--muted);padding-left:8px;border-left:1px solid var(--line)}
+.clock-live-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#23834e}
+.clock-island-active .header-clock{position:fixed;z-index:100;top:calc(env(safe-area-inset-top,0px) + 9px);left:50%;transform:translateX(-50%);margin:0;padding:8px 17px;gap:10px;border:1.5px solid #3b3b3b;border-radius:999px;background:#111;color:#fff;box-shadow:0 5px 0 #000,0 0 0 1px #ffffff12;min-width:116px;justify-content:center}
+.clock-island-active .header-clock strong{font-size:17px;color:#fff}
+.clock-island-active .header-clock small{color:#aaa;border-color:#555}
+.clock-island-active .clock-live-dot{background:#e6322b;box-shadow:0 0 0 3px #e6322b28}
+@media(max-width:620px){
+ .topbar{padding-left:4%;padding-right:4%;height:70px}
+ .brand{gap:8px}
+ .brand-mark{font-size:28px;padding:0 6px}
+ .brand-copy{font-size:11px}
+ .brand-copy small{font-size:7px}
+ .header-clock{gap:6px;margin-right:8px;padding:6px 8px}
+ .header-clock strong{font-size:15px}
+ .header-clock small{font-size:7px;padding-left:6px}
+ .top-actions{gap:6px}
+ .issue-tag{display:none}
+ .clock-island-active .header-clock{top:calc(env(safe-area-inset-top,0px) + 7px)}
+}
+@media(prefers-reduced-motion:reduce){.header-clock{transition:none}}
