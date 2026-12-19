@@ -86,7 +86,7 @@ async function ppApplyStoredMedia(item,slot,dialog){
 }
 async function ppApplyLocalMedia(file,slot,dialog){
  if(!file)return;
- if(!/^image\\/(jpeg|png|webp|gif)$/i.test(file.type)){ppStatus("Pilih file gambar JPG, PNG, WEBP, atau GIF.","error");return;}
+ if(!/^image\/(jpeg|png|webp|gif)$/i.test(file.type)){ppStatus("Pilih file gambar JPG, PNG, WEBP, atau GIF.","error");return;}
  try{
   ppStatus("Menerapkan "+file.name+"…");
   for(const id of slot.ids)await ppCall("applyMedia",id,file);
