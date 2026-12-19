@@ -84,9 +84,35 @@ async function ppApplyStoredMedia(item,slot,dialog){
   await ppCall("waitReady");ppUpdateState();ppStatus("Media dari Storage berhasil diterapkan ke "+slot.ids.length+" slot.","ok");dialog.close();dialog.remove();
  }catch(error){ppStatus(error.message||"Gagal menerapkan media.","error");if(button)button.disabled=false;}
 }
-function ppOpenMediaPicker(slot){
+async function ppApplyLocalMedia(file,slot,dialog){
+ if(!file)return;
+ if(!/^image\\/(jpeg|png|webp|gif)$/i.test(file.type)){ppStatus("Pilih file gambar JPG, PNG, WEBP, atau GIF.","error");return;}
+ try{
+  ppStatus("Menerapkan "+file.name+"…");
+  for(const id of slot.ids)await ppCall("applyMedia",id,file);
+  await ppCall("waitReady");ppUpdateState();ppStatus("Foto dari perangkat berhasil diterapkan ke "+slot.ids.length+" slot.","ok");
+  dialog.close();dialog.remove();
+ }catch(error){ppStatus(error.message||"Gagal menerapkan foto dari perangkat.","error");}
+}
+function ppOpenMediaSource(slot){
  if(!ppHas("applyMedia")){ppStatus("AM Runtime belum mendukung penggantian media.","error");return;}
- if(String(slot.type||"").toLowerCase()==="video"){ppStatus("Media Storage saat ini mendukung penggantian slot gambar. Video belum didukung.","error");return;}
+ if(String(slot.type||"").toLowerCase()==="video"){ppStatus("Penggantian video belum didukung.","error");return;}
+ const dialog=document.createElement("dialog");dialog.className="pp-media-picker";
+ const head=document.createElement("div");head.className="pp-media-picker-head";
+ const title=document.createElement("strong");title.textContent="PILIH SUMBER FOTO";
+ const close=document.createElement("button");close.type="button";close.textContent="×";close.setAttribute("aria-label","Tutup");close.addEventListener("click",()=>{dialog.close();dialog.remove();});
+ head.append(title,close);
+ const hint=document.createElement("p");hint.textContent="Pilih foto dari Media Storage atau langsung dari file perangkat.";
+ const choices=document.createElement("div");choices.className="pp-media-picker-list";
+ const storage=document.createElement("button");storage.type="button";storage.className="pp-media-picker-item";storage.innerHTML="<strong>PILIH DARI STORAGE</strong><small>Gunakan gambar yang sudah tersimpan di akun AM.</small>";
+ storage.addEventListener("click",()=>{dialog.close();dialog.remove();ppOpenMediaPicker(slot);});
+ const local=document.createElement("button");local.type="button";local.className="pp-media-picker-item";local.innerHTML="<strong>PILIH DARI FILE</strong><small>Buka galeri atau file di perangkat.</small>";
+ const input=document.createElement("input");input.type="file";input.accept="image/jpeg,image/png,image/webp,image/gif";input.hidden=true;
+ input.addEventListener("change",()=>{const file=input.files?.[0];if(file)ppApplyLocalMedia(file,slot,dialog);});
+ local.addEventListener("click",()=>input.click());
+ choices.append(storage,local,input);dialog.append(head,hint,choices);document.body.append(dialog);dialog.showModal();
+}
+function ppOpenMediaPicker(slot){
  const dialog=document.createElement("dialog");dialog.className="pp-media-picker";
  const head=document.createElement("div");head.className="pp-media-picker-head";
  const title=document.createElement("strong");title.textContent="PILIH DARI MEDIA STORAGE";
