@@ -21,13 +21,24 @@ function toast(message) {
 
 async function api(path, options = {}) {
   const { auth, ...fetchOptions } = options;
-  const headers = { "Content-Type": "application/json", ...(fetchOptions.headers || {}) };
+  const isFormData = typeof FormData !== "undefined" && fetchOptions.body instanceof FormData;
+  const headers = { ...(isFormData ? {} : { "Content-Type": "application/json" }), ...(fetchOptions.headers || {}) };
   if (auth && currentUser?.token) headers.Authorization = "Bearer " + currentUser.token;
   const response = await fetch(API + path, { ...fetchOptions, headers });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) { const error = new Error(data.error || "Request gagal (" + response.status + ")"); error.status = response.status; throw error; }
   return data;
 }
+window.AMAPI = {
+  request: (path, options = {}) => api(path, { ...options, auth: true }),
+  raw: (path, options = {}) => {
+    const headers = new Headers(options.headers || {});
+    if (currentUser?.token) headers.set("Authorization", "Bearer " + currentUser.token);
+    return fetch(API + path, { ...options, headers });
+  },
+  isAuthenticated: () => !!currentUser?.token,
+  openLogin: () => openAuth()
+};
 
 function setAuthMode(signup) {
   isSignUp = signup;
@@ -47,6 +58,7 @@ function openAuth() {
 function setSignedIn(user, persist = true) {
   currentUser = user;
   currentRole = String(user?.role || "GUEST").trim().toUpperCase();
+  window.dispatchEvent(new Event("am:auth"));
   if (!user && typeof updateRoleToolsNav === "function") updateRoleToolsNav("GUEST");
   if (persist) {
     if (user?.token) localStorage.setItem(SESSION_KEY, user.token);
@@ -442,6 +454,28 @@ window.addEventListener("focus", loadStats);
   const system = makePage("system","SYSTEM / STATUS","SISTEM <span>.</span>","SERVER NETWORK<br>LIVE STATUS");
   const toolsPage = makePage("tools","CHAPTER 04 / PUBLIC API TOOLS","TOOLBOX <span>.</span>","ALAT BERBASIS API<br>RAPPSXYZ");
   const presetPlayerPage = makePage("preset-player","CHAPTER 05 / MOTION WORKSPACE","PRESET <span>PLAYER.</span>","PROYEK ALIGHT MOTION<br>RUANG EDITOR");
+  const mediaStoragePage = makePage("media-storage","CHAPTER 06 / PERSONAL ASSETS","MEDIA <span>STORAGE.</span>","PENYIMPANAN MEDIA<br>AKUN PENGGUNA");
+  mediaStoragePage.insertAdjacentHTML("beforeend", `
+    <div class="media-storage-shell">
+      <section class="comic-card am-media-upload">
+        <div class="card-top"><span>01 / UPLOAD CENTER</span><span class="card-symbol"><i data-lucide="cloud-upload"></i></span></div>
+        <h2>YOUR MEDIA <span>LIBRARY.</span></h2>
+        <p>Simpan gambar di akunmu, lalu gunakan kembali saat mengedit preset. File hanya bisa diakses oleh pemilik akun.</p>
+        <div class="am-media-upload-actions">
+          <label class="button button-dark" for="amMediaFiles"><i data-lucide="image-plus"></i> PILIH GAMBAR</label>
+          <input id="amMediaFiles" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
+          <button id="amMediaUpload" class="button button-red" type="button" disabled>UPLOAD MEDIA ↗</button>
+          <button id="amMediaRefresh" class="button button-outline" type="button">REFRESH ↻</button>
+        </div>
+        <p id="amMediaStatus" class="am-media-status" role="status">Masuk untuk membuka Media Storage.</p>
+        <div class="am-media-limits">JPG · PNG · WEBP · GIF <span>MAKS. 5 MB / FILE · KUOTA 50 MB</span></div>
+      </section>
+      <section class="comic-card am-media-library">
+        <div class="card-top"><span>02 / PERSONAL LIBRARY</span><span id="amMediaCount" class="am-media-count">0 FILE</span></div>
+        <div id="amMediaGrid" class="am-media-grid"><p class="empty-state">Media akan muncul setelah akun masuk.</p></div>
+      </section>
+    </div>`);
+
   presetPlayerPage.insertAdjacentHTML("beforeend", `
 <section id="presetPlayerComingSoon" class="comic-card preset-player-state">
   <div class="preset-player-symbol"><i data-lucide="clapperboard"></i></div>
@@ -633,6 +667,7 @@ window.addEventListener("focus", loadStats);
     ["inbox","bell","Notifikasi"],
     ["system","server","Sistem"],
     ["tools","wrench","Toolbox"],
+    ["media-storage","images","Media Storage"],
     ["preset-player","clapperboard","Preset Player"]
   ];
   const shade=document.createElement("div");shade.className="drawer-shade";shade.id="drawerShade";
@@ -640,7 +675,7 @@ window.addEventListener("focus", loadStats);
   drawer.innerHTML='<div class="drawer-head"><div class="drawer-brand">AM<span>!</span> CONTROL DECK</div><button class="drawer-close" id="drawerClose" aria-label="Tutup menu">×</button></div><div class="drawer-caption">NAVIGATION / PAGES</div><nav class="drawer-links" id="drawerLinks"></nav><div class="drawer-foot">AM MULTI SERVICE<br>WEB × TELEGRAM ECOSYSTEM</div>';
   document.body.append(shade,drawer);
   const links=drawer.querySelector("#drawerLinks");
-  const pagePaths = {home:"/halaman",services:"/layanan",history:"/riwayat",inbox:"/notifikasi",system:"/sistem",tools:"/tools","preset-player":"/presetplayer",management:"/management"};
+  const pagePaths = {home:"/halaman",services:"/layanan",history:"/riwayat",inbox:"/notifikasi",system:"/sistem",tools:"/tools","media-storage":"/media","preset-player":"/presetplayer",management:"/management"};
   const pathPages = Object.fromEntries(Object.entries(pagePaths).map(([id,path])=>[path,id]));
   const renderNavItems = () => {
     links.innerHTML="";
@@ -678,7 +713,7 @@ window.addEventListener("focus", loadStats);
       const path=pagePaths[id]||"/halaman";
       if(location.pathname!==path || location.search) window.history.pushState({page:id},"",path);
     }
-    close();window.scrollTo({top:0,behavior:"instant"});
+    close();window.scrollTo({top:0,behavior:"instant"});window.dispatchEvent(new CustomEvent("am:page",{detail:{page:id}}));
   };
   window.addEventListener("popstate",()=>showPage(routeFromLocation(),false));
   toggle.addEventListener("click",()=>{const open=!document.body.classList.contains("menu-open");document.body.classList.toggle("menu-open",open);toggle.setAttribute("aria-expanded",String(open));});
