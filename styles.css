@@ -850,6 +850,5 @@ body::before{
 /* CS position changes only while Preset Player is active.
    The offset is measured from the actual floating navigation box by app.js. */
 .floating-support.preset-player-offset{
-  top:auto!important;
-  bottom:var(--support-bottom-offset, 110px)!important;
+  display:none!important;
 }
