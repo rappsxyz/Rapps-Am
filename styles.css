@@ -324,3 +324,13 @@ main{width:100%;min-width:0}
 .pp-stage-wrap{background-color:#111;background-image:radial-gradient(#ffffff12 1px,transparent 1px);background-size:12px 12px}
 #ppCanvas{max-height:660px;box-shadow:0 12px 35px #0008;border:1px solid #ffffff28}
 @media(max-width:700px){.pp-source-stack{grid-template-columns:1fr}.pp-link-import{padding:12px}.pp-stage-wrap{min-height:240px}}
+
+
+/* PRESET PLAYER — INTERNAL BOTTOM WORKSPACE NAV */
+#presetPlayerDeveloper{padding-bottom:86px}
+.pp-bottom-nav{position:sticky;bottom:10px;z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:18px -2px 0;padding:8px 7px calc(8px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--card) 94%,#111 6%);border:1px solid var(--line);box-shadow:0 10px 32px #0002;backdrop-filter:blur(18px);border-radius:15px}
+.pp-bottom-nav button{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:9px 3px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:700 10px var(--body);cursor:pointer;transition:background .2s,color .2s}
+.pp-bottom-nav button i{width:20px;height:20px;stroke-width:2}
+.pp-bottom-nav button.active{color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent)}
+#ppProject,#ppMedia,#ppText,#ppLayer,#ppExportPanel{scroll-margin-top:24px}
+@media(max-width:600px){#presetPlayerDeveloper{padding-bottom:92px}.pp-bottom-nav{position:fixed;left:12px;right:12px;bottom:calc(8px + env(safe-area-inset-bottom));margin:0;border-radius:14px;padding:6px 5px calc(6px + env(safe-area-inset-bottom));}.pp-bottom-nav button{font-size:9px;padding:8px 2px}.pp-bottom-nav button i{width:19px;height:19px}}
