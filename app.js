@@ -442,7 +442,63 @@ window.addEventListener("focus", loadStats);
   const system = makePage("system","SYSTEM / STATUS","SISTEM <span>.</span>","SERVER NETWORK<br>LIVE STATUS");
   const toolsPage = makePage("tools","CHAPTER 04 / PUBLIC API TOOLS","TOOLBOX <span>.</span>","PUBLIC API INTEGRATIONS<br>RAPPSXYZ WORKSPACE");
   const presetPlayerPage = makePage("preset-player","CHAPTER 05 / MOTION WORKSPACE","PRESET <span>PLAYER.</span>","ALIGHT MOTION PROJECT<br>EDITOR WORKSPACE");
-  presetPlayerPage.insertAdjacentHTML("beforeend", '<section id="presetPlayerComingSoon" class="comic-card preset-player-state"><div class="preset-player-symbol"><i data-lucide="clapperboard"></i></div><div class="eyebrow">RAPPSXYZ / PRESET PLAYER</div><h2>MASIH DALAM<br><span>TAHAP PEMBANGUNAN.</span></h2><p>Preset Player sedang disiapkan. Fitur ini akan tersedia setelah proses pengembangan selesai.</p><div class="preset-player-status"><i></i> DEVELOPMENT IN PROGRESS</div></section><section id="presetPlayerDeveloper" class="comic-card preset-player-state hidden"><div class="card-top"><span>DEVELOPER WORKSPACE / PRIVATE ACCESS</span><span class="live-label"><i></i> DEVELOPER ONLY</span></div><div class="preset-player-symbol"><i data-lucide="clapperboard"></i></div><div class="eyebrow">RAPPSXYZ / MOTION ENGINE</div><h2>PRESET <span>PLAYER.</span></h2><p>Akses developer aktif. Workspace Preset Player sudah disiapkan sebagai halaman terpisah; mesin pembaca preset, timeline, renderer, dan export akan diintegrasikan di tahap berikutnya.</p><div class="preset-player-status"><i></i> PRIVATE DEVELOPMENT WORKSPACE</div><div class="preset-player-roadmap"><span>01 / PRESET PARSER</span><span>02 / MEDIA & TEXT EDITOR</span><span>03 / TIMELINE ENGINE</span><span>04 / VIDEO EXPORT</span></div></section>');
+  presetPlayerPage.insertAdjacentHTML("beforeend", `
+<section id="presetPlayerComingSoon" class="comic-card preset-player-state">
+  <div class="preset-player-symbol"><i data-lucide="clapperboard"></i></div>
+  <div class="eyebrow">RAPPSXYZ / PRESET PLAYER</div>
+  <h2>MASIH DALAM<br><span>TAHAP PEMBANGUNAN.</span></h2>
+  <p>Preset Player sedang disiapkan. Fitur ini akan tersedia setelah proses pengembangan selesai.</p>
+  <div class="preset-player-status"><i></i> DEVELOPMENT IN PROGRESS</div>
+</section>
+<section id="presetPlayerDeveloper" class="preset-player-dev hidden">
+  <div class="preset-player-intro">
+    <div><div class="eyebrow">RAPPSXYZ / MOTION ENGINE · PRIVATE BUILD</div><h2>PRESET <span>PLAYER.</span></h2><p>Import preset, periksa layer yang terdeteksi, edit konten, lalu buat preview dan render lokal.</p></div>
+    <div class="preset-player-dev-badge"><i></i> DEVELOPER ONLY</div>
+  </div>
+  <section class="pp-import comic-card">
+    <div class="pp-import-copy"><div class="card-top"><span>01 / PROJECT INPUT</span><span class="card-symbol"><i data-lucide="file-up"></i></span></div><h3>IMPORT <span>PRESET.</span></h3><p>File XML atau project package berbasis ZIP. File diproses di browser; tidak diunggah ke server.</p></div>
+    <label class="pp-drop" for="ppFile"><i data-lucide="upload-cloud"></i><strong>PILIH FILE PRESET</strong><small>XML · ZIP · ALIGHT PACKAGE</small><input id="ppFile" type="file" accept=".xml,.zip,.alight,.amp,.json,application/xml,text/xml,application/zip"></label>
+    <div class="pp-import-actions"><button id="ppLoadDemo" class="button button-outline" type="button">LOAD DEMO PROJECT</button><button id="ppClear" class="button button-dark" type="button" disabled>CLEAR PROJECT</button></div>
+    <p id="ppStatus" class="pp-status" role="status">Menunggu file preset. Import XML untuk mulai memeriksa struktur.</p>
+  </section>
+  <div class="pp-stats" id="ppStats">
+    <div><strong id="ppStatLayers">0</strong><span>LAYERS</span></div><div><strong id="ppStatText">0</strong><span>TEXT</span></div><div><strong id="ppStatMedia">0</strong><span>MEDIA</span></div><div><strong id="ppStatOther">0</strong><span>OTHER</span></div>
+  </div>
+  <div class="pp-workspace">
+    <section class="pp-stage-column">
+      <div class="pp-panel-head"><div><div class="eyebrow">02 / LIVE COMPOSITION</div><h3>PREVIEW <span>STAGE.</span></h3></div><span id="ppPreviewMeta">NO PROJECT</span></div>
+      <div class="pp-stage-wrap"><canvas id="ppCanvas" width="540" height="960" aria-label="Preset preview canvas"></canvas><div id="ppEmpty" class="pp-empty"><i data-lucide="film"></i><strong>NO PROJECT LOADED</strong><small>Import XML atau project package untuk melihat preview.</small></div></div>
+      <div class="pp-timeline">
+        <div class="pp-timeline-top"><strong>TIMELINE</strong><span id="ppTimeLabel">00:00.00 / 00:05.00</span></div>
+        <input id="ppSeek" type="range" min="0" max="5" step="0.01" value="0" disabled aria-label="Timeline position">
+        <div class="pp-play-controls"><button id="ppPlay" type="button" class="button button-dark" disabled>PLAY ▶</button><label>DURATION <input id="ppDuration" type="number" min="1" max="120" step="0.5" value="5" disabled></label><label>FPS <select id="ppFps" disabled><option>24</option><option selected>30</option><option>60</option></select></label></div>
+        <div id="ppTrackList" class="pp-track-list"><span>Tracks will appear after import.</span></div>
+      </div>
+    </section>
+    <aside class="pp-inspector-column">
+      <section class="pp-inspector">
+        <div class="pp-panel-head"><div><div class="eyebrow">03 / PROJECT CONTENT</div><h3>DETECTED <span>LAYERS.</span></h3></div><span id="ppLayerCount">0 ITEMS</span></div>
+        <div id="ppLayers" class="pp-layers"><div class="pp-empty-list">Belum ada layer yang dibaca.</div></div>
+      </section>
+      <section class="pp-inspector pp-properties">
+        <div class="pp-panel-head"><div><div class="eyebrow">04 / PROPERTY CONTROL</div><h3>EDIT <span>ELEMENT.</span></h3></div></div>
+        <div id="ppInspector" class="pp-inspector-body"><p class="pp-empty-list">Pilih layer untuk mengubah properti.</p></div>
+      </section>
+    </aside>
+  </div>
+  <section class="pp-export comic-card">
+    <div class="card-top"><span>05 / LOCAL RENDER</span><span class="card-symbol"><i data-lucide="clapperboard"></i></span></div>
+    <h3>EXPORT <span>OUTPUT.</span></h3>
+    <div class="pp-export-controls">
+      <label>RESOLUTION<select id="ppResolution"><option value="720">720p</option><option value="1080" selected>1080p</option><option value="1440">2K</option><option value="2160">4K</option></select></label>
+      <label>FRAME RATE<select id="ppExportFps"><option>24</option><option selected>30</option><option>60</option></select></label>
+      <label>OUTPUT<select id="ppOutput"><option value="video">VIDEO</option><option value="frame">CURRENT FRAME PNG</option><option value="project">EDITED PROJECT ZIP</option><option value="xml">EDITED XML</option></select></label>
+    </div>
+    <div class="pp-export-foot"><p id="ppExportNote">Video export memakai MediaRecorder browser. Format MP4 hanya tersedia jika browser mendukungnya; selain itu hasilnya WebM.</p><button id="ppExport" class="button button-red" type="button" disabled>EXPORT ↗</button></div>
+    <div class="pp-progress hidden" id="ppProgress"><span id="ppProgressLabel">Preparing render…</span><div><i id="ppProgressBar"></i></div></div>
+  </section>
+  <p class="pp-disclaimer">ENGINE STATUS: EARLY COMPATIBILITY BUILD · Efek, keyframe, font, blend mode, dan transformasi khas Alight Motion belum seluruhnya diterjemahkan. Preview awal merupakan komposisi diagnostik dari layer yang berhasil dikenali, bukan jaminan render identik dengan aplikasi AM.</p>
+</section>`);
   const managementPage = makePage("management","ROLE CONTROL / ADMINISTRATION","TOOLS <span>.</span>","ROLE MANAGEMENT<br>ANNOUNCEMENT CENTER");
   managementPage.insertAdjacentHTML("beforeend", '<div class="role-tools-grid"><section class="comic-card"><div class="card-top"><span>ROLE MANAGEMENT</span><span class="card-symbol">◇</span></div><p class="role-tools-copy">Kelola akun sesuai tingkat akses role lu.</p><div id="adminUserList" class="admin-user-list"><p class="empty-state">Memuat pengguna…</p></div></section><section class="comic-card" id="announcementComposer"><div class="card-top"><span>ANNOUNCEMENT CENTER</span><span class="card-symbol">!</span></div><form id="announcementForm" class="announcement-form"><label for="announcementMessage">ISI PENGUMUMAN</label><textarea id="announcementMessage" maxlength="500" required placeholder="Tulis pengumuman…"></textarea><button class="button button-primary" type="submit">POST PENGUMUMAN ↗</button><p id="announcementStatus" class="empty-state"></p></form></section></div>');
   window.AMManagementNav = function(){ if(!navItems.some(x=>x[0]==="management")) navItems.push(["management","shield-check","TOOLS ROLE"]); renderNavItems(); };
