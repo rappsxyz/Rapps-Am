@@ -485,7 +485,7 @@ main{width:100%;min-width:0}
 .quota-ring svg{width:100%;height:100%;overflow:visible;transform:rotate(-90deg)}
 .quota-ring-track,.quota-ring-progress{fill:none;stroke-width:8}
 .quota-ring-track{stroke:var(--muted);opacity:.18}
-.quota-ring-progress{stroke:var(--red);stroke-linecap:round;stroke-dasharray:282.743;stroke-dashoffset:282.743;filter:drop-shadow(0 0 5px #e6322b55);transition:stroke-dashoffset 1.1s cubic-bezier(.2,.75,.25,1)}
+.quota-ring-progress{stroke:var(--red);stroke-linecap:square;stroke-dasharray:282.743;stroke-dashoffset:282.743;filter:none;transition:stroke-dashoffset .75s cubic-bezier(.2,.75,.25,1)}
 .quota-ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .quota-ring-value{display:flex;align-items:baseline;gap:4px;font-family:var(--display)}
 .quota-ring-value strong{font-size:39px;line-height:1;font-weight:900}
