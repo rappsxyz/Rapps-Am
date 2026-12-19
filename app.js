@@ -664,7 +664,7 @@ window.addEventListener("focus", loadStats);
   const pathPages = Object.fromEntries(Object.entries(pagePaths).map(([id,path])=>[path,id]));
   const routeFromLocation = () => {
     const requested = new URLSearchParams(location.search).get("__route");
-    const path = requested || location.pathname.replace(/\\/+$/, "") || "/";
+    const path = requested || location.pathname.replace(/\/+$/, "") || "/";
     return pathPages[path] || (path === "/" ? "home" : "home");
   };
   const showPage=(id,updateUrl=true)=>{
