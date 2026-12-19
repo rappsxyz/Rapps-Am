@@ -68,8 +68,26 @@ function ppSelect(key){
  const timing=l.timing||{};
  addField("START TIME (MS)",timing.startTime??l.startTime??ppLayerStart(l),input=>{const v=Number(input.value);if(Number.isFinite(v))run("Timing",()=>ppCall("setLayerTiming",key,{startTime:v}));});
  addField("END TIME (MS)",timing.endTime??l.endTime??ppLayerEnd(l,pp.duration),input=>{const v=Number(input.value);if(Number.isFinite(v))run("Timing",()=>ppCall("setLayerTiming",key,{endTime:v}));});
- const visible=addField("VISIBILITY",l.visible===false||l.hidden?"hidden":"visible",input=>run("Visibility",()=>ppCall("setLayerVisibility",key,input.value!=="hidden")));
- visible.tagName==="INPUT"&&(visible.placeholder="visible / hidden");
+ const isHidden = l.visible === false || l.hidden === true;
+ const visibilityButton = document.createElement("button");
+ visibilityButton.type = "button";
+ visibilityButton.className = "pp-media-replace";
+ visibilityButton.textContent = isHidden ? "TAMPILKAN LAYER" : "SEMBUNYIKAN LAYER";
+ visibilityButton.setAttribute("aria-pressed", String(isHidden));
+ visibilityButton.addEventListener("click", async () => {
+  visibilityButton.disabled = true;
+  try {
+   await ppCall("setLayerVisibility", key, isHidden);
+   await ppCall("waitReady");
+   ppUpdateState();
+   ppStatus(isHidden ? "Layer ditampilkan kembali." : "Layer berhasil disembunyikan.", "ok");
+  } catch (e) {
+   ppStatus(e.message || "Gagal mengubah visibility layer.", "error");
+  } finally {
+   visibilityButton.disabled = false;
+  }
+ });
+ panel.append(visibilityButton);
  if(l.transform&&ppHas("setLayerTransform"))for(const [channel,label] of [["location","POSITION"],["scale","SCALE"],["rotation","ROTATION"],["opacity","OPACITY"]]){
   const raw=l.transform[channel]?.value??l.transform[channel];if(raw==null)continue;
   const value=Array.isArray(raw)?raw.join(","):raw;
