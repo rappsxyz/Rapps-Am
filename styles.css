@@ -747,3 +747,32 @@ body::before{
 @media(prefers-reduced-motion:reduce){
   .floating-support .support-popover{transition:none!important}
 }
+
+
+/* GLOBAL CS WIDGET — viewport anchored on every page */
+.floating-support{
+ position:fixed!important;right:max(16px,env(safe-area-inset-right))!important;
+ bottom:max(18px,env(safe-area-inset-bottom))!important;z-index:2200!important;
+ display:block!important;width:max-content;height:auto;pointer-events:none;
+}
+.floating-support .support-launch{
+ position:relative;z-index:2;pointer-events:auto;transform:translate3d(0,0,0);
+ transition:transform .38s cubic-bezier(.22,.8,.24,1),box-shadow .3s ease!important;
+}
+.floating-support.is-open .support-launch{transform:translate3d(0,-9px,0)}
+.floating-support .support-popover{
+ position:absolute!important;right:0;bottom:calc(100% + 13px);display:grid!important;gap:0;
+ width:min(285px,calc(100vw - 32px));transform:translate3d(0,14px,0) scale(.96);
+ transform-origin:bottom right;opacity:0;visibility:hidden;pointer-events:none;
+ transition:opacity .28s ease,transform .4s cubic-bezier(.22,.8,.24,1),visibility .28s;
+ will-change:opacity,transform;
+}
+.floating-support .support-popover.is-open{
+ transform:translate3d(0,0,0) scale(1);opacity:1;visibility:visible;pointer-events:auto;
+}
+@media(max-width:560px){
+ .floating-support{right:max(12px,env(safe-area-inset-right))!important;bottom:max(14px,env(safe-area-inset-bottom))!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .floating-support .support-launch,.floating-support .support-popover{transition:none!important}
+}
