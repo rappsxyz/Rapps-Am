@@ -794,3 +794,10 @@ body::before{
   inset-inline-end:max(12px,env(safe-area-inset-right))!important;
  }
 }
+
+
+/* LAYER FIX — global navigation must stay above the Preset Player preview stage. */
+.pp-persistent-preview{z-index:1!important}
+#presetPlayerFloatingNav{z-index:90!important}
+.drawer-shade{z-index:10000!important}
+.menu-drawer{z-index:10001!important}
