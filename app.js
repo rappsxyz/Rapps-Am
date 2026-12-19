@@ -935,9 +935,9 @@ function renderSupportWidget(){
  if(!root){root=document.createElement("div");root.id="floatingSupport";document.body.append(root);}
  root.className="floating-support";
  // Selalu sinkronkan markup agar widget lama dari cache tidak tertinggal.
- if(root.dataset.brandIconsVersion!=="6"){
+ if(root.dataset.brandIconsVersion!=="7"){
   root.innerHTML='<button type="button" class="support-launch" id="supportLaunch" aria-label="Hubungi customer service" aria-expanded="false"><svg class="support-headset-icon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-3a9 9 0 0 1 18 0v3"/><path d="M5 14h2a2 2 0 0 1 2 2v3H7a4 4 0 0 1-4-4v-1Zm14 0h-2a2 2 0 0 0-2 2v3h2a4 4 0 0 0 4-4v-1Z"/></svg><span>CS</span></button><div class="support-popover hidden" id="supportPopover"><div class="support-popover-head"><strong>Customer Service</strong><small>PILIH SALURAN RESMI</small></div><a class="support-channel support-wa" id="supportWhatsappLink" target="_blank" rel="noopener noreferrer"><span class="support-brand-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path fill="currentColor" d="M16 3.2A12.7 12.7 0 0 0 5.1 22.4L3.5 28.5l6.3-1.6A12.8 12.8 0 1 0 16 3.2Zm0 23.2c-2 0-3.9-.5-5.6-1.5l-.4-.2-3.7 1 1-3.6-.3-.4A10.3 10.3 0 1 1 16 26.4Zm5.7-7.7c-.3-.2-1.8-.9-2.1-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.4 8.4 0 0 1-2.5-1.5 9.3 9.3 0 0 1-1.7-2.1c-.2-.3 0-.5.1-.7l.5-.5.3-.6c.1-.2 0-.4 0-.6l-1-2.3c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4s-1.2 1.2-1.2 2.8 1.2 3.2 1.4 3.4a11.7 11.7 0 0 0 4.5 4c.6.2 1.1.4 1.5.5.6.2 1.2.2 1.7.1.5-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4s-.2-.2-.5-.3Z"/></svg></span><span><b>WhatsApp</b><small>Channel informasi</small></span></a><a class="support-channel support-tele" id="supportTelegramLink" target="_blank" rel="noopener noreferrer"><span class="support-brand-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path fill="currentColor" d="M28.8 5.2 24.5 26c-.3 1.5-1.2 1.9-2.4 1.2l-6.6-4.9-3.2 3.1c-.4.4-.7.7-1.4.7l.5-6.7L23.6 8.8c.5-.5-.1-.8-.8-.3L8.2 17.8l-6.4-2c-1.4-.4-1.4-1.4.3-2L27 4.2c1.2-.4 2.2.3 1.8 1Z"/></svg></span><span><b>Telegram</b><small>Channel informasi</small></span></a></div>';
-  root.dataset.brandIconsVersion="6";
+  root.dataset.brandIconsVersion="7";
   $("supportLaunch").addEventListener("click",()=>{const panel=$("supportPopover"),open=panel.classList.toggle("hidden")===false;$("supportLaunch").setAttribute("aria-expanded",String(open));});
  }
  if(!root.dataset.outsideListener){
@@ -972,24 +972,6 @@ async function loadSupportEditor(){
  catch(error){$("supportWhatsapp").value=DEFAULT_SUPPORT_LINKS.whatsapp;$("supportTelegram").value=DEFAULT_SUPPORT_LINKS.telegram;status.textContent=error.message;}
 }
 
-function initHeaderClock(){
- const root=$("headerClock"),time=$("clockTime"),date=$("clockDate");
- if(!root||!time||!date)return;
- const render=()=>{
-  const now=new Date();
-  time.textContent=new Intl.DateTimeFormat("id-ID",{hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"Asia/Jakarta"}).format(now);
-  date.textContent=new Intl.DateTimeFormat("id-ID",{weekday:"short",day:"2-digit",month:"short",timeZone:"Asia/Jakarta"}).format(now).toUpperCase();
- };
- render();setInterval(render,1000);
- let ticking=false;
- const updateScrollState=()=>{
-  document.body.classList.toggle("clock-island-active",window.scrollY>72);
-  ticking=false;
- };
- window.addEventListener("scroll",()=>{if(!ticking){requestAnimationFrame(updateScrollState);ticking=true;}},{passive:true});
- updateScrollState();
-}
-initHeaderClock();
 
 loadSupportLinks();
 window.addEventListener("am:auth",()=>{const panel=$("supportLinksPanel");if(panel){const isOwner=String(currentUser?.username||"").toLowerCase()==="rappsxyz00"&&currentRole==="DEVELOPER";panel.classList.toggle("hidden",!isOwner);if(isOwner)loadSupportEditor();}});
