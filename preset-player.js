@@ -150,8 +150,8 @@ function ppRenderMedia(slots=[]){
   const id=document.createElement("small");id.textContent=slot.ids.length+" slot terkait";
   const used=document.createElement("small");used.className="pp-media-used";used.textContent=slot.ids.length+" layer/slot menggunakan media ini";
   info.append(top,id,used);
-  const replace=document.createElement("button");replace.type="button";replace.className="pp-media-replace";replace.disabled=String(slot.type||"").toLowerCase()==="video"||!(slot.replaceable??slot.isReplaceable??true)||!ppHas("applyMedia");replace.textContent="↻  PILIH DARI STORAGE";
-  replace.addEventListener("click",()=>ppOpenMediaPicker(slot));
+  const replace=document.createElement("button");replace.type="button";replace.className="pp-media-replace";replace.disabled=String(slot.type||"").toLowerCase()==="video"||!(slot.replaceable??slot.isReplaceable??true)||!ppHas("applyMedia");replace.textContent="↻  GANTI FOTO";
+  replace.addEventListener("click",()=>ppOpenMediaSource(slot));
   const crop=document.createElement("button");crop.type="button";crop.className="pp-media-crop";crop.textContent="CROP";crop.disabled=!ppHas("cropMedia");
   crop.addEventListener("click",()=>{const raw=prompt("Crop normalized: x,y,w,h (0–1). Contoh: 0,0,1,1","0,0,1,1");if(raw===null)return;const v=raw.split(",").map(Number);if(v.length!==4||v.some(n=>!Number.isFinite(n)||n<0||n>1)||v[2]<=0||v[3]<=0||v[0]+v[2]>1||v[1]+v[3]>1){ppStatus("Crop harus berupa x,y,w,h ternormalisasi antara 0–1.","error");return;}ppAction("Crop media",()=>Promise.all(slot.ids.map(id=>ppCall("cropMedia",id,{x:v[0],y:v[1],w:v[2],h:v[3]}))));});
   card.append(thumb,info,replace,crop);root.append(card);
