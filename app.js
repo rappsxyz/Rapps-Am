@@ -516,12 +516,42 @@ window.addEventListener("focus", loadStats);
     <button type="button" data-pp-jump="ppExportPanel"><i data-lucide="film"></i><span>Ekspor</span></button>
   </nav>`);
   const ppNav = presetPlayerPage.querySelector(".pp-bottom-nav");
-  ppNav?.querySelectorAll("[data-pp-jump]").forEach(button => {
-    button.addEventListener("click", () => {
-      const target = presetPlayerPage.querySelector("#" + button.dataset.ppJump);
-      if (!target) return;
-      ppNav.querySelectorAll("button").forEach(item => item.classList.toggle("active", item === button));
-      target.scrollIntoView({behavior:"smooth", block:"start"});
+  const ppDev = presetPlayerPage.querySelector("#presetPlayerDeveloper");
+  const ppIntro = ppDev.querySelector(".preset-player-intro");
+  const ppImport = ppDev.querySelector("#ppProject");
+  const ppStats = ppDev.querySelector("#ppStats");
+  const ppStage = ppDev.querySelector(".pp-stage-column");
+  const ppText = ppDev.querySelector("#ppText");
+  const ppLayer = ppDev.querySelector("#ppLayer");
+  const ppExport = ppDev.querySelector("#ppExportPanel");
+  const ppDisclaimer = ppDev.querySelector(".pp-disclaimer");
+  const ppPages = [
+    ["ppProject","Proyek",[ppIntro,ppImport,ppStats]],
+    ["ppMedia","Media",[ppStage]],
+    ["ppText","Teks",[ppText]],
+    ["ppLayer","Layer",[ppLayer]],
+    ["ppExportPanel","Ekspor",[ppExport,ppDisclaimer]]
+  ];
+  const ppPageHost = document.createElement("div");
+  ppPageHost.className = "pp-page-host";
+  ppPages.forEach(([id,label,nodes],index)=>{
+    const page=document.createElement("section");
+    page.className="pp-subpage"+(index===0?" active":"");
+    page.dataset.ppPage=id;
+    page.setAttribute("aria-label",label);
+    nodes.forEach(node=>{if(node)page.append(node);});
+    ppPageHost.append(page);
+  });
+  const oldWorkspace=ppDev.querySelector(".pp-workspace");
+  if(oldWorkspace) oldWorkspace.remove();
+  ppDev.insertBefore(ppPageHost,ppNav);
+  ppNav?.querySelectorAll("[data-pp-jump]").forEach(button=>{
+    button.addEventListener("click",()=>{
+      const id=button.dataset.ppJump;
+      ppPageHost.querySelectorAll(".pp-subpage").forEach(page=>page.classList.toggle("active",page.dataset.ppPage===id));
+      ppNav.querySelectorAll("button").forEach(item=>item.classList.toggle("active",item===button));
+      ppDev.scrollIntoView({behavior:"smooth",block:"start"});
+      if(window.lucide)window.lucide.createIcons();
     });
   });
 
