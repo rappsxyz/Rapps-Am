@@ -324,3 +324,27 @@ main{width:100%;min-width:0}
 .pp-stage-wrap{background-color:#111;background-image:radial-gradient(#ffffff12 1px,transparent 1px);background-size:12px 12px}
 #ppCanvas{max-height:660px;box-shadow:0 12px 35px #0008;border:1px solid #ffffff28}
 @media(max-width:700px){.pp-source-stack{grid-template-columns:1fr}.pp-link-import{padding:12px}.pp-stage-wrap{min-height:240px}}
+
+
+/* PRESET PLAYER — persistent sub-navigation with real page switching */
+.preset-player-dev{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+.pp-subpage{display:none;min-width:0}
+.pp-subpage.active{display:grid;gap:16px;animation:ppPageEnter .18s ease-out}
+.pp-subpage-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.pp-subpage-heading span{font:9px var(--mono);letter-spacing:1px;color:var(--muted)}
+.pp-subpage-heading strong{font:800 12px var(--display);letter-spacing:.7px;text-align:right}
+.pp-bottom-nav{position:fixed;z-index:90;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(680px,calc(100% - 28px));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:7px;background:#171719;color:#fff;border:1px solid #ffffff24;box-shadow:0 12px 35px #0005}
+.pp-nav-item{min-width:0;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid transparent;background:transparent;color:#c9c7c2;padding:7px 3px;cursor:pointer}
+.pp-nav-item i{width:18px;height:18px;display:block}
+.pp-nav-item span{font:9px var(--mono);letter-spacing:.2px;white-space:nowrap}
+.pp-nav-item.active{background:var(--red);border-color:#fff;color:#fff;box-shadow:2px 2px 0 #000}
+.pp-nav-item:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@keyframes ppPageEnter{from{opacity:.65;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){
+  .preset-player-dev{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+  .pp-bottom-nav{width:calc(100% - 20px);bottom:calc(8px + env(safe-area-inset-bottom));padding:5px;gap:2px}
+  .pp-nav-item{min-height:51px;gap:4px}
+  .pp-nav-item span{font-size:8px}
+  .pp-subpage-heading{align-items:flex-start;flex-direction:column;gap:5px}
+  .pp-subpage-heading strong{text-align:left}
+}
