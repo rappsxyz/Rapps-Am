@@ -26,6 +26,85 @@ const list=$pp("ppLayers");list.replaceChildren();if(!total){list.innerHTML='<di
 ppRenderFonts();ppRenderAudioTracks();let choices=s.availableProjects||[];if(!choices.length&&ppHas("getAvailableProjects")){try{choices=ppCall("getAvailableProjects")||[]}catch{}}ppRenderProjectChoices(choices);if($pp("ppPreviewVolume")){$pp("ppPreviewVolume").value=String(s.volume??1);$pp("ppPreviewMuted").checked=!!s.muted;}ppBuildTimeline();if(pp.selected&&!pp.layers.some((l,i)=>ppLayerKey(l,i)===pp.selected))pp.selected=null;if(pp.selected)ppSelect(pp.selected);else $pp("ppInspector").innerHTML='<p class="pp-empty-list">Pilih layer untuk melihat properti yang tersedia.</p>';
 $pp("ppExportNote").textContent=ppHas("renderVideo")?"Render dijalankan melalui AM Runtime. Pilihan yang belum didukung runtime tidak bisa digunakan.":"Fungsi ekspor video belum tersedia di runtime ini.";
 }
+function ppStorageSize(bytes){const n=Number(bytes)||0;return n>=1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB";}
+let ppStorageItems=[];
+async function ppStorageLoad(){
+ const root=$pp("amMediaGrid"),status=$pp("amMediaStatus"),count=$pp("amMediaCount"),upload=$pp("amMediaUpload");
+ if(!root)return;
+ if(!window.AMAPI?.isAuthenticated()){root.innerHTML='<p class="empty-state">Masuk ke akun AM untuk melihat media milikmu.</p>';if(status)status.textContent="Login diperlukan untuk mengakses penyimpanan.";if(upload)upload.disabled=true;if(count)count.textContent="0 FILE";return;}
+ if(status)status.textContent="Memuat daftar media…";
+ try{
+  const data=await window.AMAPI.request("/media");
+  ppStorageItems=Array.isArray(data.items)?data.items:[];
+  if(count)count.textContent=ppStorageItems.length+" / 50 FILE";
+  if(upload)upload.disabled=false;
+  root.replaceChildren();
+  if(!ppStorageItems.length){const empty=document.createElement("p");empty.className="empty-state";empty.textContent="Belum ada gambar tersimpan. Upload gambar pertama lu.";root.append(empty);}
+  ppStorageItems.forEach(item=>{
+   const card=document.createElement("article");card.className="am-media-item";
+   const icon=document.createElement("div");icon.className="am-media-item-icon";icon.innerHTML='<i data-lucide="image"></i>';
+   const copy=document.createElement("div");copy.className="am-media-item-copy";
+   const name=document.createElement("strong");name.textContent=item.name||"Media";
+   const meta=document.createElement("small");meta.textContent=String(item.mime||"IMAGE").replace("image/","").toUpperCase()+" · "+ppStorageSize(item.size);
+   copy.append(name,meta);
+   const del=document.createElement("button");del.type="button";del.className="am-media-delete";del.textContent="HAPUS";del.addEventListener("click",async()=>{
+    if(!confirm("Hapus media ini dari penyimpanan akun?"))return;
+    del.disabled=true;try{await window.AMAPI.request("/media/"+encodeURIComponent(item.id),{method:"DELETE"});await ppStorageLoad();ppStatus("Media berhasil dihapus dari library.","ok");}catch(e){if(status)status.textContent=e.message||"Gagal menghapus media.";del.disabled=false;}
+   });
+   card.append(icon,copy,del);root.append(card);
+  });
+  if(window.lucide)window.lucide.createIcons();
+  if(status)status.textContent=ppStorageItems.length+" file tersimpan · "+ppStorageSize(data.used_bytes||0)+" dari 50 MB digunakan.";
+ }catch(error){if(status)status.textContent=error.message||"Gagal memuat Media Storage.";root.innerHTML='<p class="empty-state">Media Storage belum dapat dimuat. Coba refresh.</p>';}
+}
+async function ppStorageUpload(files){
+ const status=$pp("amMediaStatus"),button=$pp("amMediaUpload");
+ if(!window.AMAPI?.isAuthenticated()){window.AMAPI?.openLogin?.();return;}
+ if(!files.length)return;
+ button.disabled=true;let done=0;
+ try{
+  for(const file of files){
+   if(!/^image\/(jpeg|png|webp|gif)$/i.test(file.type)||file.size>5*1024*1024)throw new Error("Gunakan JPG, PNG, WEBP, atau GIF maksimal 5 MB per file.");
+   const body=new FormData();body.append("file",file,file.name);
+   if(status)status.textContent="Mengunggah "+file.name+" ("+(done+1)+"/"+files.length+")…";
+   await window.AMAPI.request("/media",{method:"POST",body});done++;
+  }
+  if(status)status.textContent=done+" file berhasil disimpan.";
+  await ppStorageLoad();
+ }catch(error){if(status)status.textContent=(error.message||"Upload gagal.")+(done?" · "+done+" file berhasil diunggah sebelumnya.":"");}
+ finally{button.disabled=false;}
+}
+async function ppApplyStoredMedia(item,slot,dialog){
+ const button=dialog.querySelector("[data-media-id='"+item.id+"']");if(button)button.disabled=true;
+ try{
+  const response=await window.AMAPI.raw("/media/"+encodeURIComponent(item.id)+"/content");
+  if(!response.ok){const data=await response.json().catch(()=>({}));throw new Error(data.error||"File media tidak dapat diunduh.");}
+  const blob=await response.blob(),file=new File([blob],item.name||"am-media-image",{type:item.mime||blob.type||"image/png"});
+  for(const id of slot.ids)await ppCall("applyMedia",id,file);
+  await ppCall("waitReady");ppUpdateState();ppStatus("Media dari Storage berhasil diterapkan ke "+slot.ids.length+" slot.","ok");dialog.close();dialog.remove();
+ }catch(error){ppStatus(error.message||"Gagal menerapkan media.","error");if(button)button.disabled=false;}
+}
+function ppOpenMediaPicker(slot){
+ if(!ppHas("applyMedia")){ppStatus("AM Runtime belum mendukung penggantian media.","error");return;}
+ if(String(slot.type||"").toLowerCase()==="video"){ppStatus("Media Storage saat ini mendukung penggantian slot gambar. Video belum didukung.","error");return;}
+ const dialog=document.createElement("dialog");dialog.className="pp-media-picker";
+ const head=document.createElement("div");head.className="pp-media-picker-head";
+ const title=document.createElement("strong");title.textContent="PILIH DARI MEDIA STORAGE";
+ const close=document.createElement("button");close.type="button";close.textContent="×";close.setAttribute("aria-label","Tutup");close.addEventListener("click",()=>{dialog.close();dialog.remove();});
+ head.append(title,close);
+ const hint=document.createElement("p");hint.textContent="Pilih gambar yang sudah tersimpan di akun lu.";
+ const list=document.createElement("div");list.className="pp-media-picker-list";
+ if(!ppStorageItems.length){const empty=document.createElement("p");empty.className="pp-empty-list";empty.textContent="Library masih kosong. Upload gambar melalui menu Media Storage.";list.append(empty);}
+ ppStorageItems.forEach(item=>{
+  const pick=document.createElement("button");pick.type="button";pick.className="pp-media-picker-item";pick.dataset.mediaId=item.id;
+  const name=document.createElement("strong");name.textContent=item.name||"Media";
+  const meta=document.createElement("small");meta.textContent=ppStorageSize(item.size)+" · "+String(item.mime||"image").replace("image/","").toUpperCase();
+  pick.append(name,meta);pick.addEventListener("click",()=>ppApplyStoredMedia(item,slot,dialog));list.append(pick);
+ });
+ const footer=document.createElement("div");footer.className="pp-media-picker-foot";
+ const manage=document.createElement("a");manage.href="/media";manage.textContent="BUKA MEDIA STORAGE ↗";
+ footer.append(manage);dialog.append(head,hint,list,footer);document.body.append(dialog);dialog.showModal();
+}
 function ppRenderMedia(slots=[]){
  const root=$pp("ppMediaList");if(!root)return;root.replaceChildren();
  if(!pp.loaded){root.innerHTML='<div class="pp-empty-list">Import project terlebih dahulu untuk melihat media.</div>';return;}
@@ -43,16 +122,13 @@ function ppRenderMedia(slots=[]){
   const kind=document.createElement("span");kind.className="pp-media-kind";kind.textContent=String(slot.type||"MEDIA").toUpperCase();
   const name=document.createElement("strong");name.textContent=slot.name||("Media "+(index+1));top.append(kind,name);
   const id=document.createElement("small");id.textContent=slot.ids.length+" slot terkait";
-  const users=pp.layers.filter(layer=>slot.ids.includes(layer.mediaId)||slot.ids.includes(layer.mediaSlotId)||slot.ids.includes(layer.sourceId));
-  const used=document.createElement("small");used.className="pp-media-used";used.textContent=(users.length||slot.ids.length)+" layer/slot menggunakan media ini";
+  const used=document.createElement("small");used.className="pp-media-used";used.textContent=slot.ids.length+" layer/slot menggunakan media ini";
   info.append(top,id,used);
-  const replace=document.createElement("button");replace.type="button";replace.className="pp-media-replace";replace.disabled=!(slot.replaceable??slot.isReplaceable??true)||!ppHas("applyMedia");replace.textContent="↻  GANTI MEDIA";
-  const picker=document.createElement("input");picker.type="file";picker.accept=String(slot.type).toLowerCase()==="video"?"video/*":"image/*,video/*";picker.hidden=true;
-  replace.addEventListener("click",()=>picker.click());
-  picker.addEventListener("change",async()=>{const file=picker.files?.[0];if(!file)return;replace.disabled=true;replace.textContent="MEMUAT MEDIA…";try{for(const id of slot.ids)await ppCall("applyMedia",id,file);await ppCall("waitReady");ppUpdateState();ppStatus("Media berhasil diganti pada "+slot.ids.length+" slot terkait.","ok");}catch(e){ppStatus(e.message||"Gagal mengganti media.","error");}finally{replace.disabled=false;replace.textContent="↻  GANTI MEDIA";picker.value="";}});
+  const replace=document.createElement("button");replace.type="button";replace.className="pp-media-replace";replace.disabled=String(slot.type||"").toLowerCase()==="video"||!(slot.replaceable??slot.isReplaceable??true)||!ppHas("applyMedia");replace.textContent="↻  PILIH DARI STORAGE";
+  replace.addEventListener("click",()=>ppOpenMediaPicker(slot));
   const crop=document.createElement("button");crop.type="button";crop.className="pp-media-crop";crop.textContent="CROP";crop.disabled=!ppHas("cropMedia");
   crop.addEventListener("click",()=>{const raw=prompt("Crop normalized: x,y,w,h (0–1). Contoh: 0,0,1,1","0,0,1,1");if(raw===null)return;const v=raw.split(",").map(Number);if(v.length!==4||v.some(n=>!Number.isFinite(n)||n<0||n>1)||v[2]<=0||v[3]<=0||v[0]+v[2]>1||v[1]+v[3]>1){ppStatus("Crop harus berupa x,y,w,h ternormalisasi antara 0–1.","error");return;}ppAction("Crop media",()=>Promise.all(slot.ids.map(id=>ppCall("cropMedia",id,{x:v[0],y:v[1],w:v[2],h:v[3]}))));});
-  card.append(thumb,info,replace,crop,picker);root.append(card);
+  card.append(thumb,info,replace,crop);root.append(card);
  });
 }
 function ppField(panel,label,value,readOnly=true){const field=document.createElement("label");field.className="pp-property-field";field.textContent=label;const input=document.createElement("input");input.value=value==null?"":String(value);input.readOnly=readOnly;field.append(input);panel.append(field);}
@@ -165,8 +241,17 @@ function ppRenderProjectChoices(projects=[]){
  projects.forEach(project=>{const option=document.createElement("option");option.value=project.name||project.id||project;option.textContent=project.title||project.name||project.id||String(project);select.append(option);});
 }
 function ppInit(){
- if(!$pp("ppFile"))return;
+ const mediaInput=$pp("amMediaFiles"),mediaUpload=$pp("amMediaUpload"),mediaRefresh=$pp("amMediaRefresh");
+ if(mediaInput&&mediaUpload){
+  mediaInput.addEventListener("change",()=>{mediaUpload.disabled=!mediaInput.files?.length;const status=$pp("amMediaStatus");if(status&&mediaInput.files?.length)status.textContent=mediaInput.files.length+" file dipilih. Tekan UPLOAD MEDIA untuk menyimpan.";});
+  mediaUpload.addEventListener("click",async()=>{const files=Array.from(mediaInput.files||[]);await ppStorageUpload(files);mediaInput.value="";mediaUpload.disabled=true;});
+  mediaRefresh?.addEventListener("click",ppStorageLoad);
+ }
+ window.addEventListener("am:auth",()=>ppStorageLoad());
+ window.addEventListener("am:page",event=>{if(event.detail?.page==="media-storage")ppStorageLoad();});
+ if(!$pp("ppFile")){if(window.AMAPI?.isAuthenticated())ppStorageLoad();return;}
  ppBuildAdvancedUI();
+
  $pp("ppFile").addEventListener("change",async e=>{const file=e.target.files?.[0];if(file)try{if(!/\.xml$/i.test(file.name)&&!file.type.includes("xml"))throw new Error("Pilih file XML proyek Alight Motion.");await ppLoad(file);}catch(err){ppStatus(err.message,"error");}e.target.value="";});
  $pp("ppImportUrl").addEventListener("click",ppImportFromURL);$pp("ppUrl").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();ppImportFromURL();}});
  $pp("ppClear").addEventListener("click",ppClear);$pp("ppPlay").addEventListener("click",ppTogglePlay);
