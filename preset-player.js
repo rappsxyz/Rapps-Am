@@ -60,7 +60,7 @@ function ppParseXML(xmlText){
     const duration=Number(durationAttr?.value);
     const end=endAttr?Math.max(start,Number(endAttr.value)||0):(Number.isFinite(duration)&&duration>0?start+duration:Infinity);
     layers.push({id,el,index,type:kind.type,name,tag:el.localName,textAttr:kind.textAttr?.[0]||null,textNode,
-      text:kind.textAttr?.[1]??textNode?.nodeValue?.trim()??"",
+      text:kind.textAttr?.[1]??textNode?.nodeValue?.trim()??(kind.type==="text"?el.textContent.trim():""),
       pathAttr:kind.path?.[0]||null,path:kind.path?.[1]||"",start,end,sourcePath:kind.path?.[1]||"",
       media:null,override:null,visible:true});
   });
@@ -91,12 +91,13 @@ function ppFindZipMedia(path){
   return null;
 }
 async function ppImport(file){
-  if(file.size>150*1024*1024)throw new Error("Ukuran file terlalu besar. Batas import awal adalah 150 MB.");
   ppStop();
+  ppState.urls.forEach(URL.revokeObjectURL);ppState.urls.clear();
   ppState.doc=null;ppState.layers=[];ppState.selected=null;ppState.overrides.clear();ppState.zipFiles.clear();
   let xmlText="",mediaCount=0,xmlName=file.name;
   const isZip=/\.zip$|\.alight$|\.amp$/i.test(file.name);
   try{
+    if(file.size>150*1024*1024)throw new Error("Ukuran file terlalu besar. Batas import awal adalah 150 MB.");
     if(isZip){const result=await ppReadZip(file);xmlText=result.xmlText;xmlName=result.xmlName;mediaCount=result.mediaCount;}
     else if(/\.xml$/i.test(file.name)||file.type.includes("xml")||file.type.startsWith("text/"))xmlText=await file.text();
     else throw new Error("Format belum dikenali. Gunakan XML atau project package ZIP yang berisi XML.");
@@ -183,7 +184,7 @@ function ppSelect(id){
     wrap.append(strong,input,note);panel.append(wrap);
   }
   const nameField=document.createElement("label");nameField.className="pp-property-field";nameField.textContent="LAYER LABEL";
-  const nameInput=document.createElement("input");nameInput.value=layer.name;nameInput.addEventListener("change",()=>{layer.name=nameInput.value;ppRenderAll()});nameField.append(nameInput);panel.append(nameField);
+  const nameInput=document.createElement("input");nameInput.value=layer.name;nameInput.addEventListener("change",()=>{layer.name=nameInput.value;if(layer.el.hasAttribute("name"))layer.el.setAttribute("name",layer.name);else if(layer.el.hasAttribute("label"))layer.el.setAttribute("label",layer.name);ppRenderAll()});nameField.append(nameInput);panel.append(nameField);
   const timing=document.createElement("div");timing.className="pp-empty-list";timing.textContent="Visible range: "+layer.start.toFixed(2)+"s – "+(Number.isFinite(layer.end)?layer.end.toFixed(2):"project end")+"s";panel.append(timing);
 }
 function ppDraw(){
@@ -245,8 +246,8 @@ async function ppExport(){
     if(mode==="xml"){const xml=new XMLSerializer().serializeToString(ppState.doc);ppDownload(new Blob([xml],{type:"application/xml"}),ppState.sourceName.replace(/\.[^.]+$/,"")+"_edited.xml");ppStatus("XML hasil edit berhasil disiapkan.","ok");return;}
     if(mode==="project"){
       if(!window.JSZip)throw new Error("Library ZIP belum tersedia.");
-      const zip=new JSZip(),xml=new XMLSerializer().serializeToString(ppState.doc);
-      zip.file(ppState.xmlName.split("/").pop(),xml);
+      const zip=new JSZip();
+      for(const [path,blob] of ppState.zipFiles)zip.file(path,blob);
       for(const layer of ppState.layers){if(layer.override){const path="media/"+layer.override.file.name; if(layer.pathAttr)layer.el.setAttribute(layer.pathAttr,path);zip.file(path,layer.override.file);}}
       const updated=new XMLSerializer().serializeToString(ppState.doc);zip.file(ppState.xmlName.split("/").pop(),updated);
       const blob=await zip.generateAsync({type:"blob"});ppDownload(blob,ppState.sourceName.replace(/\.[^.]+$/,"")+"_edited_bundle.zip");ppStatus("Bundle XML + media berhasil dibuat. Ini bundle generik, bukan jaminan package native AM.","ok");return;
