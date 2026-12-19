@@ -776,3 +776,21 @@ body::before{
 @media(prefers-reduced-motion:reduce){
  .floating-support .support-launch,.floating-support .support-popover{transition:none!important}
 }
+
+
+/* HARD RESET POSITION: closed CS must always rest at the viewport bottom. */
+.floating-support:not(.is-open){
+ top:auto!important;
+ bottom:max(18px,env(safe-area-inset-bottom))!important;
+ inset-inline-end:max(16px,env(safe-area-inset-right))!important;
+}
+.floating-support:not(.is-open) .support-launch{
+ top:auto!important;bottom:auto!important;margin:0!important;
+ transform:translate3d(0,0,0)!important;translate:none!important;
+}
+@media(max-width:560px){
+ .floating-support:not(.is-open){
+  bottom:max(14px,env(safe-area-inset-bottom))!important;
+  inset-inline-end:max(12px,env(safe-area-inset-right))!important;
+ }
+}
