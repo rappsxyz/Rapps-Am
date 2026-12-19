@@ -812,23 +812,17 @@ body.menu-open .pp-persistent-preview{
 }
 
 
-/* PRESET PLAYER / GLOBAL DRAWER — hard isolation fix.
-   Hide the entire Preset Player surface (including its portaled bottom navigation)
-   while the main navigation drawer is open, then restore it automatically on close. */
-body.menu-open #page-preset-player,
-body.menu-open #presetPlayerFloatingNav{
-  visibility:hidden!important;
-  opacity:0!important;
-  pointer-events:none!important;
-}
-body.menu-open #presetPlayerFloatingNav{
-  display:none!important;
-}
+
+/* PRESET PLAYER / GLOBAL DRAWER — layer the drawer above the preview,
+   while keeping the top header above both. The preview remains visible. */
 body.menu-open .drawer-shade{
-  z-index:2147483646!important;
+  z-index:2147483644!important;
 }
 body.menu-open .menu-drawer{
-  z-index:2147483647!important;
+  z-index:2147483645!important;
   position:fixed!important;
   isolation:isolate;
+}
+body.menu-open .topbar{
+  z-index:2147483646!important;
 }
