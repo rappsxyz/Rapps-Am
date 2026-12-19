@@ -852,3 +852,8 @@ body::before{
 .floating-support.preset-player-offset{
   display:none!important;
 }
+
+/* Hard guarantee: never render the global CS widget while Preset Player is active. */
+body:has(#page-preset-player.active) #floatingSupport{
+  display:none!important;
+}
