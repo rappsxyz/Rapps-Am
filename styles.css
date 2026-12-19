@@ -628,3 +628,18 @@ button:active,.button:active,.drawer-link:active,.icon-btn:active,.menu-toggle:a
   button,.button,.drawer-link,.icon-btn,.menu-toggle,.pp-nav-item,
   .menu-drawer,.drawer-shade,.toast{transition:none!important}
 }
+
+/* CS BUTTON — soft clock-like entrance */
+@keyframes supportButtonAppear{
+  0%{opacity:0;transform:translate3d(0,20px,0) scale(.88);filter:blur(7px)}
+  58%{opacity:1;filter:blur(0)}
+  78%{transform:translate3d(0,-2px,0) scale(1.015)}
+  100%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}
+}
+.support-launch{
+  animation:supportButtonAppear .82s cubic-bezier(.2,.8,.22,1) .12s both;
+  transition:transform .28s cubic-bezier(.2,.8,.22,1),box-shadow .28s ease;
+}
+@media(prefers-reduced-motion:reduce){
+  .support-launch{animation:none!important;transition:none!important}
+}
