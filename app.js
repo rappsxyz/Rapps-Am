@@ -884,8 +884,14 @@ function renderSupportWidget(){
  $("supportTelegramLink").href=activeSupportLinks.telegram;
 }
 async function loadSupportLinks(){
- try{const response=await fetch(API+"/support",{cache:"no-store"});if(!response.ok)throw Error("Support links unavailable");const data=await response.json();activeSupportLinks={whatsapp:validSupportUrl(data.whatsapp,"whatsapp")?data.whatsapp:DEFAULT_SUPPORT_LINKS.whatsapp,telegram:validSupportUrl(data.telegram,"telegram")?data.telegram:DEFAULT_SUPPORT_LINKS.telegram};}
- catch(error){console.warn("Support links:",error);}
+ // Tampilkan widget global seketika dengan tautan default; jangan tunggu API selesai.
+ renderSupportWidget();
+ try{
+  const response=await fetch(API+"/support",{cache:"no-store"});
+  if(!response.ok)throw Error("Support links unavailable");
+  const data=await response.json();
+  activeSupportLinks={whatsapp:validSupportUrl(data.whatsapp,"whatsapp")?data.whatsapp:DEFAULT_SUPPORT_LINKS.whatsapp,telegram:validSupportUrl(data.telegram,"telegram")?data.telegram:DEFAULT_SUPPORT_LINKS.telegram};
+ }catch(error){console.warn("Support links:",error);}
  renderSupportWidget();
 }
 async function saveSupportLinks(event){
