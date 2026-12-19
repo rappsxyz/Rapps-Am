@@ -1,4 +1,4 @@
-const API_VERSION="0.5.0",UA="RappsXYZ-AM-Premium-Free/1.0";
+const API_VERSION="0.6.0",UA="RappsXYZ-AM-Premium-Free/1.0";
 const SERVERS={
  server1:{base:"https://alightmotionpremium.zone.id/api",send:"/send-link",verify:"/verify-link",ts:30000,tv:60000},
  server2:{base:"https://am.kyzzz.xyz",send:"/api/send-link",verify:"/api/verify",ts:30000,tv:60000},
@@ -12,6 +12,28 @@ export default {async fetch(request,env){
  try{
   const path=new URL(request.url).pathname;
   if(path==="/health")return json({ok:true,service:"AM Premium Free API",version:API_VERSION});
+  if(path==="/system/status"&&request.method==="GET"){
+   const checkedAt=Date.now();
+   const probe=async(id,name)=>{
+    const server=SERVERS[id],controller=new AbortController(),started=Date.now(),timer=setTimeout(()=>controller.abort(),6500);
+    try{
+     const response=await fetch(server.base,{method:"GET",redirect:"manual",signal:controller.signal,headers:{"User-Agent":UA,"Accept":"application/json, text/plain, */*"}});
+     const latency=Date.now()-started;
+     const status=response.status>=500?"maintenance":"online";
+     return{id,name,status,latency_ms:latency,http_status:response.status,detail:status==="online"?"Host merespons · HTTP "+response.status:"Host merespons dengan gangguan · HTTP "+response.status};
+    }catch(error){
+     return{id,name,status:"offline",latency_ms:null,http_status:null,detail:error?.name==="AbortError"?"Tidak merespons dalam 6,5 detik":"Host tidak dapat dijangkau"};
+    }finally{clearTimeout(timer);}
+   };
+   const [gateway, ...servers]=await Promise.all([
+    (async()=>({status:"online",version:API_VERSION}))(),
+    probe("server1","AM SERVER 01"),
+    probe("server2","AM SERVER 02"),
+    probe("server3","AM SERVER 03")
+   ]);
+   return json({gateway,servers,checked_at:checkedAt});
+  }
+
 
   if(path==="/media"&&request.method==="GET"){
    const username=await authenticate(request,env);if(!username)return json({error:"Akses ditolak."},401);
