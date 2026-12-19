@@ -34,7 +34,7 @@ export default {async fetch(request,env){
    const uploaded=await upload.json().catch(()=>({}));
    if(!upload.ok)throw new Error("GitHub media upload "+upload.status+": "+String(uploaded.message||"gagal").slice(0,200));
    const item={id,username,name:safeName,mime,size:file.size,created_at:Date.now(),path,sha:uploaded.content?.sha||""};
-   await writeMediaDB(env,{items:[...d.items,item]});
+   await writeMediaDB(env,current=>({items:[...current.items.filter(x=>x.id!==item.id),item]}));
    return json({ok:true,item:{id,name:safeName,mime,size:file.size,created_at:item.created_at}},201);
   }
   const mediaContentMatch=path.match(/^\/media\/([a-f0-9]{32})\/content$/);
@@ -51,7 +51,7 @@ export default {async fetch(request,env){
    const username=await authenticate(request,env);if(!username)return json({error:"Akses ditolak."},401);
    const d=await readMediaDB(env),item=d.items.find(x=>x.id===mediaDeleteMatch[1]&&x.username===username);
    if(!item)return json({error:"Media tidak ditemukan."},404);
-   await writeMediaDB(env,{items:d.items.filter(x=>x.id!==item.id)});
+   await writeMediaDB(env,current=>({items:current.items.filter(x=>x.id!==item.id)}));
    if(item.sha){
     const removed=await fetch(githubContentUrl(env,item.path),{method:"DELETE",headers:githubJsonHeaders(env),body:JSON.stringify({message:"Delete AM media "+item.id,sha:item.sha})});
     if(!removed.ok&&removed.status!==404)throw new Error("GitHub media delete "+removed.status);
@@ -192,17 +192,18 @@ async function readMediaDB(e){
  if(!d||!Array.isArray(d.items))throw Error("media.json format invalid");
  return{items:d.items};
 }
-async function writeMediaDB(e,d){
+async function writeMediaDB(e,update){
  const url=githubContentUrl(e,"media.json");
  for(let attempt=0;attempt<4;attempt++){
   const current=await fetch(url,{headers:githubJsonHeaders(e)});
-  let sha=null;
-  if(current.ok){const f=await current.json();sha=f.sha;}
+  let sha=null,latest={items:[]};
+  if(current.ok){const f=await current.json();sha=f.sha;if(typeof f.content!=="string")throw Error("media.json content missing");latest=JSON.parse(atob(f.content.replace(/\\n/g,"")));if(!Array.isArray(latest.items))latest={items:[]};}
   else if(current.status!==404)throw Error("GitHub media read "+current.status);
-  const body={message:"Update AM Media Storage metadata",content:btoa(unescape(encodeURIComponent(JSON.stringify(d,null,2)+"\n")))};
+  const next=typeof update==="function"?update(latest):update;
+  const body={message:"Update AM Media Storage metadata",content:btoa(unescape(encodeURIComponent(JSON.stringify(next,null,2)+"\\n")))};
   if(sha)body.sha=sha;
   const saved=await fetch(url,{method:"PUT",headers:githubJsonHeaders(e),body:JSON.stringify(body)});
-  if(saved.ok)return d;
+  if(saved.ok)return next;
   if(saved.status===409||saved.status===422){await new Promise(resolve=>setTimeout(resolve,100*(attempt+1)));continue;}
   const err=await saved.json().catch(()=>({}));
   throw Error("GitHub media metadata write "+saved.status+": "+String(err.message||"failed").slice(0,200));
