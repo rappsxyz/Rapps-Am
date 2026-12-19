@@ -102,7 +102,7 @@ async function ppExport(){
  }catch(e){ppStatus(e.message||"Export gagal.","error");}finally{progress.classList.add("hidden");}
 }
 async function ppDemo(){ppStatus("Demo diagnostik dinonaktifkan agar tidak mengirim XML contoh yang belum tentu kompatibel ke runtime.","error");}
-async function ppClear(){ppStop();try{pp.am?.destroy?.()}catch{}pp.am=null;pp.loaded=false;pp.layers=[];pp.selected=null;pp.duration=0;const stage=$pp("ppCanvas")?.parentElement;if(stage&&!stage.querySelector("#ppCanvas")){const canvas=document.createElement("canvas");canvas.id="ppCanvas";canvas.width=540;canvas.height=960;stage.prepend(canvas);}ppUpdateState();$pp("ppEmpty")?.classList.remove("hidden");ppStatus("Project dibersihkan.");}
+async function ppClear(){ppStop();if(pp.unsubscribe){try{pp.unsubscribe()}catch{}pp.unsubscribe=null;}try{pp.am?.destroy?.()}catch{}pp.am=null;pp.loaded=false;pp.layers=[];pp.selected=null;pp.duration=0;const stage=$pp("ppCanvas")?.parentElement;if(stage&&!stage.querySelector("#ppCanvas")){const canvas=document.createElement("canvas");canvas.id="ppCanvas";canvas.width=540;canvas.height=960;stage.prepend(canvas);}ppUpdateState();$pp("ppEmpty")?.classList.remove("hidden");ppStatus("Project dibersihkan.");}
 function ppBuildAdvancedUI(){
  const stage=$pp("ppCanvas")?.parentElement; if(!stage||$pp("ppPreviewControls"))return;
  const controls=document.createElement("section");controls.id="ppPreviewControls";controls.className="pp-advanced-controls comic-card";
@@ -138,6 +138,7 @@ function ppRenderProjectChoices(projects=[]){
 }
 function ppInit(){
  if(!$pp("ppFile"))return;
+ ppBuildAdvancedUI();
  $pp("ppFile").addEventListener("change",async e=>{const file=e.target.files?.[0];if(file)try{if(!/\.xml$/i.test(file.name)&&!file.type.includes("xml"))throw new Error("Pilih file XML project Alight Motion.");await ppLoad(file);}catch(err){ppStatus(err.message,"error");}e.target.value="";});
  $pp("ppImportUrl").addEventListener("click",ppImportFromURL);$pp("ppUrl").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();ppImportFromURL();}});
  $pp("ppLoadDemo").addEventListener("click",ppDemo);$pp("ppClear").addEventListener("click",ppClear);$pp("ppPlay").addEventListener("click",ppTogglePlay);
