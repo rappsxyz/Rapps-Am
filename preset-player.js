@@ -7,7 +7,7 @@ function ppStatus(message,type=""){const el=$pp("ppStatus");if(el){el.textConten
 function ppFmt(ms){const s=Math.max(0,Number(ms)||0)/1000;return String(Math.floor(s/60)).padStart(2,"0")+":"+(s%60).toFixed(2).padStart(5,"0");}
 function ppDownload(blob,name){if(!blob)throw new Error("Runtime tidak menghasilkan file.");const u=URL.createObjectURL(blob),a=document.createElement("a");pp.urls.add(u);a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>{URL.revokeObjectURL(u);pp.urls.delete(u)},30000);}
 function ppEnsureRuntime(){return new Promise((resolve,reject)=>{if(window.AMPP?.createAM)return resolve();let s=document.querySelector('script[data-am-runtime]');if(!s){s=document.createElement("script");s.src="https://am.zervida.my.id/cdn/am-runtime.js";s.dataset.amRuntime="1";s.async=true;document.head.append(s);}s.addEventListener("load",()=>window.AMPP?.createAM?resolve():reject(new Error("AM Runtime loaded, tetapi AMPP.createAM tidak tersedia.")),{once:true});s.addEventListener("error",()=>reject(new Error("Gagal memuat AM Runtime dari am.zervida.my.id.")),{once:true});});}
-async function ppInitEngine(){if(pp.am)return pp.am;await ppEnsureRuntime();const stage=$pp("ppCanvas")?.parentElement;if(!stage)throw new Error("Preview stage tidak ditemukan.");pp.am=window.AMPP.createAM({attribution:false});pp.am.mount(stage,{attribution:false});const canvas=pp.am.canvasElement||stage.querySelector("canvas");if(canvas){canvas.id="ppCanvas";canvas.setAttribute("aria-label","Alight Motion live preview");}if(pp.am.onLog)pp.unsubscribe=pp.am.onLog(entry=>{const msg=typeof entry==="string"?entry:entry?.message||entry?.text;if(msg)console.debug("[AM Runtime]",msg);});return pp.am;}
+async function ppInitEngine(){if(pp.am)return pp.am;await ppEnsureRuntime();const stage=$pp("ppCanvas")?.parentElement;if(!stage)throw new Error("Preview stage tidak ditemukan.");stage.querySelector("#ppCanvas")?.remove();pp.am=window.AMPP.createAM({attribution:false});pp.am.mount(stage,{attribution:false});const canvas=pp.am.canvasElement||stage.querySelector("canvas");if(canvas){canvas.id="ppCanvas";canvas.setAttribute("aria-label","Alight Motion live preview");}if(pp.am.onLog)pp.unsubscribe=pp.am.onLog(entry=>{const msg=typeof entry==="string"?entry:entry?.message||entry?.text;if(msg)console.debug("[AM Runtime]",msg);});return pp.am;}
 function ppSetBusy(on,label="Memproses preset…"){pp.busy=on;const b=$pp("ppImportUrl");if(b){b.disabled=on;b.textContent=on?"MEMPROSES…":"AMBIL PRESET DARI LINK ↗";}const f=$pp("ppFile");if(f)f.disabled=on;if(on)ppStatus(label);}
 function ppLayerKey(l,i){return l.key??l.id??l.uuid??i;}
 function ppLayerStart(l){return Number(l.startMs??l.startTimeMs??l.startTime??l.inPoint??0)||0;}
@@ -23,7 +23,7 @@ $pp("ppPreviewMeta").textContent=pp.loaded?(s.width+" × "+s.height+" · "+(s.fp
 $pp("ppLayerCount").textContent=total+" ITEMS";$pp("ppStatLayers").textContent=total;$pp("ppStatText").textContent=text;$pp("ppStatMedia").textContent=media.length;$pp("ppStatOther").textContent=Math.max(0,total-text-media.length);
 $pp("ppDuration").value=(pp.duration/1000).toFixed(2);$pp("ppDuration").disabled=true;$pp("ppFps").disabled=true;
 const list=$pp("ppLayers");list.replaceChildren();if(!total){list.innerHTML='<div class="pp-empty-list">Runtime belum memberikan data layer untuk proyek ini.</div>';}else pp.layers.forEach((layer,i)=>{const key=ppLayerKey(layer,i),b=document.createElement("button");b.type="button";b.className="pp-layer"+(pp.selected===key?" active":"");const icon=document.createElement("span");icon.className="pp-layer-icon";icon.textContent=({text:"T",image:"▧",video:"▶",audio:"♫",shape:"◇",group:"▣"})[String(layer.type).toLowerCase()]||"◇";const copy=document.createElement("span");copy.className="pp-layer-copy";const strong=document.createElement("strong");strong.textContent=layer.name||layer.label||layer.id||"Layer "+(i+1);const small=document.createElement("small");small.textContent=String(layer.type||"LAYER").toUpperCase()+" · "+ppFmt(ppLayerStart(layer))+" – "+ppFmt(ppLayerEnd(layer,pp.duration));copy.append(strong,small);b.append(icon,copy);b.addEventListener("click",()=>ppSelect(key));list.append(b);});
-ppBuildTimeline();if(pp.selected&&!pp.layers.some((l,i)=>ppLayerKey(l,i)===pp.selected))pp.selected=null;if(pp.selected)ppSelect(pp.selected);else $pp("ppInspector").innerHTML='<p class="pp-empty-list">Pilih layer untuk melihat properti yang tersedia.</p>';
+ppRenderFonts();ppRenderProjectChoices(s.availableProjects||[]);if($pp("ppPreviewVolume")){$pp("ppPreviewVolume").value=String(s.volume??1);$pp("ppPreviewMuted").checked=!!s.muted;}ppBuildTimeline();if(pp.selected&&!pp.layers.some((l,i)=>ppLayerKey(l,i)===pp.selected))pp.selected=null;if(pp.selected)ppSelect(pp.selected);else $pp("ppInspector").innerHTML='<p class="pp-empty-list">Pilih layer untuk melihat properti yang tersedia.</p>';
 $pp("ppExportNote").textContent=ppHas("renderVideo")?"Render menggunakan AM Runtime. Opsi yang tidak didukung runtime tidak akan ditampilkan sebagai fitur aktif.":"Runtime belum menyediakan fungsi ekspor video pada sesi ini.";
 }
 function ppRenderMedia(slots=[]){
@@ -103,6 +103,39 @@ async function ppExport(){
 }
 async function ppDemo(){ppStatus("Demo diagnostik dinonaktifkan agar tidak mengirim XML contoh yang belum tentu kompatibel ke runtime.","error");}
 async function ppClear(){ppStop();try{pp.am?.destroy?.()}catch{}pp.am=null;pp.loaded=false;pp.layers=[];pp.selected=null;pp.duration=0;const stage=$pp("ppCanvas")?.parentElement;if(stage&&!stage.querySelector("#ppCanvas")){const canvas=document.createElement("canvas");canvas.id="ppCanvas";canvas.width=540;canvas.height=960;stage.prepend(canvas);}ppUpdateState();$pp("ppEmpty")?.classList.remove("hidden");ppStatus("Project dibersihkan.");}
+function ppBuildAdvancedUI(){
+ const stage=$pp("ppCanvas")?.parentElement; if(!stage||$pp("ppPreviewControls"))return;
+ const controls=document.createElement("section");controls.id="ppPreviewControls";controls.className="pp-advanced-controls comic-card";
+ controls.innerHTML='<div class="card-top"><span>PREVIEW SETTINGS</span><span class="card-symbol">◉</span></div><div class="pp-advanced-grid"><label>PREVIEW RESOLUTION<select id="ppPreviewResolution"><option value="240">240p · Low</option><option value="360">360p</option><option value="480" selected>480p · Balanced</option><option value="720">720p · High</option></select></label><label>PREVIEW VOLUME<input id="ppPreviewVolume" type="range" min="0" max="1" step="0.05" value="1"></label><label class="pp-check-field"><input id="ppPreviewMuted" type="checkbox"> MUTE AUDIO</label></div>';
+ stage.after(controls);
+ const audio=document.createElement("section");audio.id="ppAudioPanel";audio.className="pp-advanced-controls comic-card";
+ audio.innerHTML='<div class="card-top"><span>PROJECT AUDIO</span><span class="card-symbol">♫</span></div><div class="pp-advanced-grid"><label>REPLACE AUDIO<input id="ppAudioFile" type="file" accept="audio/*"></label><button id="ppRestoreAudio" type="button" class="button button-outline">RESTORE ORIGINAL AUDIO</button></div>';
+ $pp("ppMediaList")?.parentElement?.append(audio);
+ const fonts=document.createElement("section");fonts.id="ppFontsPanel";fonts.className="pp-advanced-controls comic-card";
+ fonts.innerHTML='<div class="card-top"><span>FONT LIBRARY</span><span class="card-symbol">T</span></div><div id="ppFontList" class="pp-font-list"><span class="pp-empty-list">Import project untuk membaca font.</span></div>';
+ $pp("ppInspector")?.parentElement?.append(fonts);
+ const effects=document.createElement("section");effects.id="ppSceneEffects";effects.className="pp-advanced-controls comic-card";
+ effects.innerHTML='<div class="card-top"><span>SCENE EFFECTS</span><span class="card-symbol">✦</span></div><label class="pp-check-field"><input id="ppEffectsEnabled" type="checkbox" checked> ENABLE ALL EFFECTS</label>';
+ $pp("ppInspector")?.parentElement?.append(effects);
+ $pp("ppPreviewResolution").addEventListener("change",e=>ppAction("Preview resolution",()=>ppCall("setPreviewResolution",Number(e.target.value))));
+ $pp("ppPreviewVolume").addEventListener("input",e=>{if(ppHas("setPreviewVolume"))ppCall("setPreviewVolume",Number(e.target.value));});
+ $pp("ppPreviewMuted").addEventListener("change",e=>ppAction("Mute",()=>ppCall("setPreviewMuted",e.target.checked)));
+ $pp("ppAudioFile").addEventListener("change",e=>{const file=e.target.files?.[0];if(file)ppAction("Audio project",()=>ppCall("setAudio",file));e.target.value="";});
+ $pp("ppRestoreAudio").addEventListener("click",()=>ppAction("Audio original",()=>ppCall("setAudio",null)));
+ $pp("ppEffectsEnabled").addEventListener("change",e=>ppAction("Scene effects",()=>ppCall("setEffectsEnabled",e.target.checked)));
+}
+async function ppAction(label,fn){try{await fn();await ppCall("waitReady");ppUpdateState();ppStatus(label+" berhasil diperbarui.","ok");}catch(e){ppStatus(e.message||label+" gagal.","error");}}
+function ppRenderFonts(){
+ const root=$pp("ppFontList");if(!root||!ppHas("getFonts"))return;const fonts=ppCall("getFonts")||[];root.replaceChildren();
+ if(!fonts.length){root.textContent="Tidak ada font terdeteksi.";return;}
+ fonts.forEach(font=>{const row=document.createElement("div");row.className="pp-font-row";const name=document.createElement("span");name.textContent=font.name||font.family||font.id||"Font";const status=document.createElement("small");status.textContent=font.loaded?"LOADED":"MISSING";const input=document.createElement("input");input.type="file";input.accept=".ttf,.otf,.woff,.woff2,font/*";input.addEventListener("change",e=>{const file=e.target.files?.[0];if(file)ppAction("Font",()=>ppCall("loadFont",font.name||font.family||font.id,file));});row.append(name,status,input);root.append(row);});
+}
+function ppRenderProjectChoices(projects=[]){
+ let select=$pp("ppProjectChoice");if(!select){select=document.createElement("select");select.id="ppProjectChoice";select.className="pp-project-choice";select.setAttribute("aria-label","Pilih project dalam share link");$pp("ppImportUrl")?.parentElement?.append(select);select.addEventListener("change",()=>{if(select.value)ppAction("Project",()=>ppCall("selectProject",select.value));});}
+ select.replaceChildren();if(!projects.length){select.classList.add("hidden");return;}select.classList.remove("hidden");
+ const first=document.createElement("option");first.value="";first.textContent="Pilih project dari link…";select.append(first);
+ projects.forEach(project=>{const option=document.createElement("option");option.value=project.name||project.id||project;option.textContent=project.title||project.name||project.id||String(project);select.append(option);});
+}
 function ppInit(){
  if(!$pp("ppFile"))return;
  $pp("ppFile").addEventListener("change",async e=>{const file=e.target.files?.[0];if(file)try{if(!/\.xml$/i.test(file.name)&&!file.type.includes("xml"))throw new Error("Pilih file XML project Alight Motion.");await ppLoad(file);}catch(err){ppStatus(err.message,"error");}e.target.value="";});
