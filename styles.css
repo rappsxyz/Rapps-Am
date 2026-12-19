@@ -802,27 +802,23 @@ body::before{
 .drawer-shade{z-index:10000!important}
 .menu-drawer{z-index:10001!important}
 
-
-/* PRESET PLAYER — temporarily hide persistent preview while the global drawer is open.
-   This avoids the sticky video stage visually competing with the navigation drawer. */
-body.menu-open .pp-persistent-preview{
-  visibility:hidden!important;
-  opacity:0!important;
-  pointer-events:none!important;
+/* LAYER ORDER: LIST MENU > TOPBAR > PREVIEW.
+   Keep the preview visible; only control stacking order. */
+.pp-persistent-preview{
+  position:sticky!important;
+  z-index:1!important;
 }
-
-
-
-/* PRESET PLAYER / GLOBAL DRAWER — layer the drawer above the preview,
-   while keeping the top header above both. The preview remains visible. */
-body.menu-open .drawer-shade{
-  z-index:2147483644!important;
-}
-body.menu-open .menu-drawer{
-  z-index:2147483645!important;
-  position:fixed!important;
-  isolation:isolate;
+#presetPlayerFloatingNav{
+  z-index:90!important;
 }
 body.menu-open .topbar{
+  z-index:2147483644!important;
+}
+body.menu-open .drawer-shade{
+  z-index:2147483645!important;
+}
+body.menu-open .menu-drawer{
+  position:fixed!important;
   z-index:2147483646!important;
+  isolation:isolate;
 }
