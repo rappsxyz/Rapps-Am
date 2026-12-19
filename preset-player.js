@@ -128,17 +128,17 @@ async function ppClear(){ppStop();if(pp.unsubscribe){try{pp.unsubscribe()}catch{
 function ppBuildAdvancedUI(){
  const stage=$pp("ppCanvas")?.parentElement; if(!stage||$pp("ppPreviewControls"))return;
  const controls=document.createElement("section");controls.id="ppPreviewControls";controls.className="pp-advanced-controls comic-card";
- controls.innerHTML='<div class="card-top"><span>PREVIEW SETTINGS</span><span class="card-symbol">◉</span></div><div class="pp-advanced-grid"><label>PREVIEW RESOLUTION<select id="ppPreviewResolution"><option value="240">240p · Low</option><option value="360">360p</option><option value="480" selected>480p · Balanced</option><option value="720">720p · High</option></select></label><label>PREVIEW VOLUME<input id="ppPreviewVolume" type="range" min="0" max="1" step="0.05" value="1"></label><label class="pp-check-field"><input id="ppPreviewMuted" type="checkbox"> MUTE AUDIO</label></div>';
+ controls.innerHTML='<div class="card-top"><span>PENGATURAN PREVIEW</span><span class="card-symbol">◉</span></div><div class="pp-advanced-grid"><label>RESOLUSI PREVIEW<select id="ppPreviewResolution"><option value="240">240p · Rendah</option><option value="360">360p</option><option value="480" selected>480p · Sedang</option><option value="720">720p · Tinggi</option></select></label><label>VOLUME PREVIEW<input id="ppPreviewVolume" type="range" min="0" max="1" step="0.05" value="1"></label><label class="pp-check-field"><input id="ppPreviewMuted" type="checkbox"> MATIKAN AUDIO</label></div>';
  stage.after(controls);
  const audio=document.createElement("section");audio.id="ppAudioPanel";audio.className="pp-advanced-controls comic-card";
- audio.innerHTML='<div class="card-top"><span>PROJECT AUDIO</span><span class="card-symbol">♫</span></div><div class="pp-advanced-grid"><label>REPLACE AUDIO<input id="ppAudioFile" type="file" accept="audio/*"></label><button id="ppRestoreAudio" type="button" class="button button-outline">RESTORE ORIGINAL AUDIO</button></div><div id="ppAudioTracks" class="pp-font-list"></div>';
+ audio.innerHTML='<div class="card-top"><span>AUDIO PROYEK</span><span class="card-symbol">♫</span></div><div class="pp-advanced-grid"><label>GANTI AUDIO<input id="ppAudioFile" type="file" accept="audio/*"></label><button id="ppRestoreAudio" type="button" class="button button-outline">KEMBALIKAN AUDIO ASLI</button></div><div id="ppAudioTracks" class="pp-font-list"></div>';
  $pp("ppMediaList")?.parentElement?.append(audio);
  const fonts=document.createElement("section");fonts.id="ppFontsPanel";fonts.className="pp-advanced-controls comic-card";
- fonts.innerHTML='<div class="card-top"><span>FONT LIBRARY</span><span class="card-symbol">T</span></div><div id="ppFontList" class="pp-font-list"><span class="pp-empty-list">Import project untuk membaca font.</span></div>';
+ fonts.innerHTML='<div class="card-top"><span>DAFTAR FONT</span><span class="card-symbol">T</span></div><div id="ppFontList" class="pp-font-list"><span class="pp-empty-list">Masukkan proyek untuk melihat font.</span></div>';
  $pp("ppInspector")?.parentElement?.append(fonts);
  const cancel=document.createElement("button");cancel.id="ppCancelExport";cancel.type="button";cancel.className="button button-outline";cancel.textContent="BATALKAN RENDER";cancel.hidden=true;cancel.addEventListener("click",()=>ppAction("Cancel render",()=>ppCall("cancelRender")));$pp("ppExport")?.parentElement?.append(cancel);
  const effects=document.createElement("section");effects.id="ppSceneEffects";effects.className="pp-advanced-controls comic-card";
- effects.innerHTML='<div class="card-top"><span>SCENE EFFECTS</span><span class="card-symbol">✦</span></div><label class="pp-check-field"><input id="ppEffectsEnabled" type="checkbox" checked> ENABLE ALL EFFECTS</label>';
+ effects.innerHTML='<div class="card-top"><span>EFEK ADEGAN</span><span class="card-symbol">✦</span></div><label class="pp-check-field"><input id="ppEffectsEnabled" type="checkbox" checked> AKTIFKAN SEMUA EFEK</label>';
  $pp("ppInspector")?.parentElement?.append(effects);
  $pp("ppPreviewResolution").addEventListener("change",e=>ppAction("Preview resolution",()=>ppCall("setPreviewResolution",Number(e.target.value))));
  $pp("ppPreviewVolume").addEventListener("input",e=>{if(ppHas("setPreviewVolume"))ppCall("setPreviewVolume",Number(e.target.value));});
