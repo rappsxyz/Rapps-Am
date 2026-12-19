@@ -801,3 +801,12 @@ body::before{
 #presetPlayerFloatingNav{z-index:90!important}
 .drawer-shade{z-index:10000!important}
 .menu-drawer{z-index:10001!important}
+
+
+/* PRESET PLAYER — temporarily hide persistent preview while the global drawer is open.
+   This avoids the sticky video stage visually competing with the navigation drawer. */
+body.menu-open .pp-persistent-preview{
+  visibility:hidden!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
