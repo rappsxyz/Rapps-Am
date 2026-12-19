@@ -47,6 +47,7 @@ function openAuth() {
 function setSignedIn(user, persist = true) {
   currentUser = user;
   currentRole = "GUEST";
+  if (!user && typeof updateRoleToolsNav === "function") updateRoleToolsNav("GUEST");
   if (persist) {
     if (user?.token) localStorage.setItem(SESSION_KEY, user.token);
     else localStorage.removeItem(SESSION_KEY);
