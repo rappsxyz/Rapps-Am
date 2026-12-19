@@ -577,3 +577,54 @@ main{width:100%;min-width:0}
  .clock-island-active .header-clock{top:calc(env(safe-area-inset-top,0px) + 7px)}
 }
 @media(prefers-reduced-motion:reduce){.header-clock{transition:none}}
+
+
+/* GLOBAL SOFT MOTION — smooth page changes and interaction feedback */
+.page-view{animation:pageIn .46s cubic-bezier(.22,.8,.24,1) both}
+@keyframes pageIn{
+  0%{opacity:0;transform:translate3d(0,18px,0) scale(.985);filter:blur(5px)}
+  65%{opacity:1;filter:blur(0)}
+  100%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}
+}
+.page-view.active .page-heading{animation:softRise .48s cubic-bezier(.22,.8,.24,1) both}
+.page-view.active .comic-card,
+.page-view.active .service-card,
+.page-view.active .global-stats,
+.page-view.active .media-storage-shell,
+.page-view.active .role-tools-grid{
+  animation:softRise .52s cubic-bezier(.22,.8,.24,1) both;
+}
+.page-view.active .comic-card:nth-of-type(2),
+.page-view.active .service-card:nth-of-type(2){animation-delay:.055s}
+.page-view.active .comic-card:nth-of-type(3){animation-delay:.1s}
+.page-view.active .comic-card:nth-of-type(4){animation-delay:.145s}
+@keyframes softRise{
+  from{opacity:0;transform:translate3d(0,13px,0);filter:blur(3px)}
+  to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}
+}
+/* Tap feedback: no abrupt snap when buttons and navigation are pressed */
+button,.button,.drawer-link,.icon-btn,.menu-toggle,.pp-nav-item{
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .22s cubic-bezier(.2,.75,.25,1),box-shadow .22s ease,background-color .22s ease,color .22s ease,border-color .22s ease,opacity .22s ease;
+}
+button:active,.button:active,.drawer-link:active,.icon-btn:active,.menu-toggle:active,.pp-nav-item:active{
+  transform:scale(.965);
+}
+.menu-drawer{transition:transform .36s cubic-bezier(.22,.8,.24,1)}
+.drawer-shade{transition:opacity .32s ease}
+.auth-dialog[open],#generatorDialog[open]{
+  animation:dialogEnter .34s cubic-bezier(.22,.8,.24,1) both;
+}
+@keyframes dialogEnter{
+  from{opacity:0;transform:translateY(16px) scale(.97);filter:blur(4px)}
+  to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+}
+.toast{transition:opacity .28s ease,transform .34s cubic-bezier(.22,.8,.24,1)}
+@media(prefers-reduced-motion:reduce){
+  .page-view,.page-view.active .page-heading,.page-view.active .comic-card,
+  .page-view.active .service-card,.page-view.active .global-stats,
+  .page-view.active .media-storage-shell,.page-view.active .role-tools-grid,
+  .auth-dialog[open],#generatorDialog[open]{animation:none!important}
+  button,.button,.drawer-link,.icon-btn,.menu-toggle,.pp-nav-item,
+  .menu-drawer,.drawer-shade,.toast{transition:none!important}
+}
