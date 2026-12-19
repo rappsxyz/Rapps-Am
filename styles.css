@@ -698,3 +698,52 @@ button:active,.button:active,.drawer-link:active,.icon-btn:active,.menu-toggle:a
 @media(prefers-reduced-motion:reduce){
   .floating-support .support-launch{animation:none!important;will-change:auto}
 }
+
+
+/* FIXED AM! HEADER — stays pinned during all page scrolling */
+body::before{
+  content:"";
+  display:block;
+  height:78px;
+}
+.topbar{
+  position:fixed!important;
+  inset:0 0 auto 0!important;
+  width:100%!important;
+  height:78px!important;
+  z-index:1500!important;
+  background:var(--paper)!important;
+  border-bottom:2px solid var(--line)!important;
+}
+@media(max-width:760px){
+  body::before{height:68px}
+  .topbar{height:68px!important}
+}
+
+/* CS PANEL — animate the panel itself, not the floating CS trigger */
+.floating-support .support-launch{
+  animation:none!important;
+  scale:1!important;
+  opacity:1!important;
+  will-change:auto!important;
+}
+.floating-support .support-popover{
+  display:grid!important;
+  gap:0;
+  transform:translate3d(0,12px,0) scale(.94);
+  transform-origin:bottom right;
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  transition:opacity .32s ease,transform .42s cubic-bezier(.2,.8,.2,1),visibility .32s;
+  will-change:opacity,transform;
+}
+.floating-support .support-popover.is-open{
+  transform:translate3d(0,0,0) scale(1);
+  opacity:1;
+  visibility:visible;
+  pointer-events:auto;
+}
+@media(prefers-reduced-motion:reduce){
+  .floating-support .support-popover{transition:none!important}
+}
