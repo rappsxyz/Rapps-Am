@@ -498,3 +498,27 @@ main{width:100%;min-width:0}
 .quota-ring-info .quota-foot{display:grid;gap:5px;margin-top:9px;padding-top:9px;border-top:1px dashed var(--muted);font-size:8px}
 .quota-ring-info .quota-foot span:last-child{color:var(--red);font-weight:500}
 @media(max-width:420px){.quota-ring-layout{gap:14px;padding:17px 0 2px}.quota-ring{width:122px;height:122px;flex-basis:122px}.quota-ring-value strong{font-size:34px}.quota-ring-info>strong{font-size:20px}.quota-ring-info>span{font-size:9px}}
+
+
+/* DAILY QUOTA — compact manga treatment */
+#page-home .quota-card{min-height:176px;padding:17px}
+.quota-ring-layout{gap:15px;padding:10px 2px 0;min-height:112px}
+.quota-ring{width:108px;height:108px;flex:0 0 108px}
+.quota-ring-track,.quota-ring-progress{stroke-width:7}
+.quota-ring-track{stroke:var(--ink);opacity:.2}
+.quota-ring-progress{filter:none;stroke-linecap:square;transition:stroke-dashoffset .75s cubic-bezier(.2,.7,.25,1)}
+.quota-ring-value strong{font-size:31px}
+.quota-ring-value span{font-size:12px}
+.quota-ring-center>small{font-size:7px;letter-spacing:1px}
+.quota-ring-info{gap:5px}
+.quota-ring-info>strong{font-size:19px;letter-spacing:.8px}
+.quota-ring-info>span{font-size:9px}
+.quota-ring-info .quota-foot{margin-top:5px;padding-top:6px;font-size:7px}
+@media(max-width:420px){
+ #page-home .quota-card{min-height:164px;padding:15px}
+ .quota-ring-layout{gap:12px;padding:8px 0 0;min-height:105px}
+ .quota-ring{width:96px;height:96px;flex-basis:96px}
+ .quota-ring-value strong{font-size:28px}
+ .quota-ring-info>strong{font-size:17px}
+ .quota-ring-info>span{font-size:8px}
+}
