@@ -77,7 +77,7 @@ function setSignedIn(user, persist = true) {
     $("telegramValue").textContent = "NOT LINKED";
     $("quotaUsed").textContent = "—";
     $("quotaLimit").textContent = "—";
-    $("quotaBar").style.width = "0%";
+    $("quotaRing").style.strokeDashoffset = "282.743";
     $("quotaReset").textContent = "PERLU MASUK";
     $("notificationList").innerHTML = '<p class="empty-state">Masuk untuk melihat kabar akun.</p>';
     $("jobList").innerHTML = '<p class="empty-state">Belum ada riwayat proses.</p>';
@@ -125,7 +125,10 @@ async function loadDashboard() {
     $("quotaUsed").textContent = me.unlimited ? "∞" : (me.used_today ?? 0);
     $("quotaLimit").textContent = me.unlimited ? "∞" : (me.daily_limit ?? 10);
     const limit = Number(me.daily_limit || 10);
-    $("quotaBar").style.width = me.unlimited ? "100%" : Math.min(100, (Number(me.used_today || 0) / limit) * 100) + "%";
+    const quotaPercent = me.unlimited ? 100 : Math.min(100, Math.max(0, (Number(me.used_today || 0) / Math.max(1, limit)) * 100));
+    const ringLength = 282.743;
+    $("quotaRing").style.strokeDashoffset = String(ringLength * (1 - quotaPercent / 100));
+    $("quotaRing").setAttribute("aria-valuenow", String(Math.round(quotaPercent)));
     $("quotaReset").textContent = "RESETS DAILY · ASIA/JAKARTA";
     $("notificationList").innerHTML = '<p class="empty-state">Memuat pengumuman…</p>';
     $("jobList").innerHTML = '<p class="empty-state">Riwayat proses akan muncul di sini.</p>';
