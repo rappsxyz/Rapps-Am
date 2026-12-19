@@ -287,8 +287,12 @@ main{width:100%;min-width:0}
 .pp-track>div{height:13px;background:var(--paper);border:1px solid var(--line);position:relative;overflow:hidden}
 .pp-track>div i{display:block;height:100%;background:var(--red);opacity:.75}
 .pp-layers{display:grid;gap:6px;max-height:380px;overflow:auto}
-.pp-layer{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:10px;cursor:pointer;min-width:0}
+.pp-layer{display:flex;align-items:center;gap:6px;width:100%;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:4px 6px;min-width:0}
 .pp-layer.active{border-color:var(--red);box-shadow:inset 3px 0 var(--red)}
+.pp-layer-select{display:flex;align-items:center;gap:9px;flex:1;min-width:0;text-align:left;border:0;background:transparent;color:inherit;padding:6px 4px;cursor:pointer}
+.pp-layer-visibility{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border:1px solid var(--line);border-radius:7px;background:transparent;color:#16a6bf;font-size:18px;cursor:pointer}
+.pp-layer-visibility.is-hidden{color:var(--muted);opacity:.65}
+.pp-layer-visibility:disabled{opacity:.45;cursor:wait}
 .pp-layer-icon{width:25px;flex:0 0 25px;color:var(--red);text-align:center}
 .pp-layer-copy{display:grid;gap:3px;min-width:0;flex:1}
 .pp-layer-copy strong{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
