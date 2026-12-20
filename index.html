@@ -105,11 +105,25 @@
       <div id="generatorMessage" class="auth-message" role="status" aria-live="polite"></div>
     </form>
   </dialog>
+  <dialog id="generatorSuccessDialog" class="auth-dialog generator-success-dialog">
+    <div class="eyebrow">ALIGHT MOTION / SELESAI</div>
+    <h2>PROSES<br><span>BERHASIL.</span></h2>
+    <section class="generator-success-card">
+      <strong class="generator-success-title">✓ AM PREMIUM BERHASIL</strong>
+      <small>PROSES SELESAI · DETAIL PEMBUATAN</small>
+      <pre id="generatorSuccessDetails" class="generator-success-details"></pre>
+      <button type="button" class="button button-outline full" id="generatorSuccessCopy">SALIN HASIL ↗</button>
+    </section>
+    <div class="generator-success-actions">
+      <button type="button" class="button button-red" id="generatorCreateAgain">BUAT LAGI ↻</button>
+      <button type="button" class="button button-dark" id="generatorSuccessBack">KEMBALI</button>
+    </div>
+  </dialog>
   <div id="floatingSupport" class="floating-support" aria-live="polite"></div>
   <div id="toast" class="toast" role="status"></div>
   <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-  <script type="module" src="./app.js?v=result-format-1"></script>
+  <script type="module" src="./app.js?v=result-popup-2"></script>
   <script type="module" src="./preset-player.js?v=support-brand-icons-7"></script>
   <script type="module" src="./tools.js?v=5"></script>
 </body>
