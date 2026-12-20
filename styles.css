@@ -888,3 +888,29 @@ body:has(#page-preset-player.active) #floatingSupport{
 .generator-success-dialog .generator-success-details{max-height:34vh;overflow:auto}
 .generator-success-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .generator-success-actions button{min-height:48px}
+
+
+/* Centered success modal — always displayed above the page */
+dialog.generator-success-dialog{
+  position:fixed!important;
+  inset:50% auto auto 50%!important;
+  transform:translate(-50%,-50%)!important;
+  margin:0!important;
+  width:min(92vw,480px)!important;
+  max-width:calc(100vw - 28px)!important;
+  max-height:calc(100dvh - 40px)!important;
+  overflow-y:auto!important;
+  z-index:9999!important;
+}
+dialog.generator-success-dialog[open]{
+  display:block!important;
+}
+dialog.generator-success-dialog::backdrop{
+  position:fixed;
+  background:rgba(8,8,8,.78);
+  backdrop-filter:blur(7px);
+}
+@media(max-width:480px){
+  dialog.generator-success-dialog{padding:22px!important}
+  .generator-success-actions{grid-template-columns:1fr 1fr}
+}
