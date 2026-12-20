@@ -307,6 +307,12 @@ $("generatorDialog").addEventListener("close", () => {
   resetGenerator();
 });
 
+$("generatorCreateAgain").addEventListener("click", () => {
+  $("generatorSuccessDialog").close();
+  resetGenerator();
+  $("generatorDialog").showModal();
+});
+$("generatorSuccessBack").addEventListener("click", () => $("generatorSuccessDialog").close());
 $("modePersonal").addEventListener("click", () => setGeneratorMode("personal"));
 $("modeBulk").addEventListener("click", () => { setActiveTempMailbox(activeTempMailbox || getTempMailboxes()[0] || null); setGeneratorMode("bulk"); });
 $("generatorBulkCreate").addEventListener("click", createGeneratorBulkEmail);
