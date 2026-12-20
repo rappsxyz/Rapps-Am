@@ -877,3 +877,14 @@ body:has(#page-preset-player.active) #floatingSupport{
 .generator-success-dialog .generator-success-details{max-height:34vh;overflow:auto}
 .generator-success-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .generator-success-actions button{min-height:48px}
+
+
+/* AM success popup */
+.generator-success-dialog{width:min(92vw,480px);max-height:88vh;overflow-y:auto}
+.generator-success-dialog::backdrop{background:rgba(12,12,12,.78);backdrop-filter:blur(5px)}
+.generator-success-dialog h2{margin-bottom:18px}
+.generator-success-dialog .generator-success-card{margin:0 0 18px}
+.generator-success-dialog .generator-success-title{font-size:21px}
+.generator-success-dialog .generator-success-details{max-height:34vh;overflow:auto}
+.generator-success-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.generator-success-actions button{min-height:48px}
