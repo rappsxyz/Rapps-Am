@@ -395,33 +395,14 @@ $("generatorForm").addEventListener("submit", async (event) => {
         "",
         "CREATED BY RAPPSXYZ"
       ].join("\n");
-      const message = $("generatorMessage");
-      message.replaceChildren();
-      const card = document.createElement("section");
-      card.className = "generator-success-card";
-      const heading = document.createElement("strong");
-      heading.className = "generator-success-title";
-      heading.textContent = "✓ AM PREMIUM BERHASIL";
-      const note = document.createElement("small");
-      note.textContent = "PROSES SELESAI · SIMPAN DETAIL DI BAWAH";
-      const details = document.createElement("pre");
-      details.className = "generator-success-details";
-      details.textContent = report;
-      const copy = document.createElement("button");
-      copy.type = "button";
-      copy.className = "button button-red full";
-      copy.textContent = "SALIN HASIL ↗";
-      copy.addEventListener("click", async () => {
-        try {
-          await navigator.clipboard.writeText(report);
-          copy.textContent = "BERHASIL DISALIN ✓";
-        } catch {
-          copy.textContent = "GAGAL MENYALIN";
-        }
-      });
-      card.append(heading, note, details, copy);
-      message.append(card);
-      $("generatorForm").classList.add("is-complete");
+      $("generatorSuccessDetails").textContent = report;
+      $("generatorSuccessCopy").textContent = "SALIN HASIL ↗";
+      $("generatorSuccessCopy").onclick = async () => {
+        try { await navigator.clipboard.writeText(report); $("generatorSuccessCopy").textContent = "BERHASIL DISALIN ✓"; }
+        catch { $("generatorSuccessCopy").textContent = "GAGAL MENYALIN"; }
+      };
+      $("generatorDialog").close();
+      $("generatorSuccessDialog").showModal();
       toast(result.notification_sent ? "AM berhasil dibuat." : "AM berhasil dibuat; notifikasi belum terkonfirmasi.");
       loadDashboard();
       loadStats();
