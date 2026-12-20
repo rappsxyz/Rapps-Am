@@ -302,6 +302,11 @@ $("openGenerator").addEventListener("click", () => {
   restorePendingGenerator();
 });
 
+$("generatorDialog").addEventListener("close", () => {
+  $("generatorForm").classList.remove("is-complete");
+  resetGenerator();
+});
+
 $("modePersonal").addEventListener("click", () => setGeneratorMode("personal"));
 $("modeBulk").addEventListener("click", () => { setActiveTempMailbox(activeTempMailbox || getTempMailboxes()[0] || null); setGeneratorMode("bulk"); });
 $("generatorBulkCreate").addEventListener("click", createGeneratorBulkEmail);
@@ -376,15 +381,50 @@ $("generatorForm").addEventListener("submit", async (event) => {
           magicLink: $("magicLink").value.trim()
         })
       });
-      const notice = result.notification_sent ? "Process berhasil. Notifikasi Telegram terkirim." : "Proses berhasil, tetapi notifikasi Telegram belum terkonfirmasi.";
-      $("generatorMessage").textContent = notice;
-      toast(result.notification_sent ? "AM process completed." : "AM completed; notification pending.");
+      const serverLabel = $("generatorServer").selectedOptions[0]?.textContent?.trim() || $("generatorServer").value;
+      const completedAt = new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "medium", timeZone: "Asia/Jakarta" }).format(new Date());
+      const report = [
+        "AM PREMIUM BERHASIL",
+        "Status : SUCCESS",
+        "Email : " + $("generatorEmail").value.trim(),
+        "Server : " + serverLabel,
+        "Akun : " + (currentUser?.username || "—"),
+        "Waktu : " + completedAt + " WIB",
+        "Total Berhasil : " + Number(result.total_success || 0).toLocaleString("id-ID"),
+        "Notifikasi Telegram : " + (result.notification_sent ? "TERKIRIM" : "BELUM TERKONFIRMASI"),
+        "",
+        "CREATED BY RAPPSXYZ"
+      ].join("\n");
+      const message = $("generatorMessage");
+      message.replaceChildren();
+      const card = document.createElement("section");
+      card.className = "generator-success-card";
+      const heading = document.createElement("strong");
+      heading.className = "generator-success-title";
+      heading.textContent = "✓ AM PREMIUM BERHASIL";
+      const note = document.createElement("small");
+      note.textContent = "PROSES SELESAI · SIMPAN DETAIL DI BAWAH";
+      const details = document.createElement("pre");
+      details.className = "generator-success-details";
+      details.textContent = report;
+      const copy = document.createElement("button");
+      copy.type = "button";
+      copy.className = "button button-red full";
+      copy.textContent = "SALIN HASIL ↗";
+      copy.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(report);
+          copy.textContent = "BERHASIL DISALIN ✓";
+        } catch {
+          copy.textContent = "GAGAL MENYALIN";
+        }
+      });
+      card.append(heading, note, details, copy);
+      message.append(card);
+      $("generatorForm").classList.add("is-complete");
+      toast(result.notification_sent ? "AM berhasil dibuat." : "AM berhasil dibuat; notifikasi belum terkonfirmasi.");
       loadDashboard();
       loadStats();
-      setTimeout(() => {
-        $("generatorDialog").close();
-        resetGenerator();
-      }, 1300);
     }
   } catch (error) {
     $("generatorMessage").textContent = error.message || "Process failed.";
