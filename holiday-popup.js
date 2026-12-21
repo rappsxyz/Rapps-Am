@@ -32,7 +32,7 @@
     const img=document.createElement("img");
     img.className="am-holiday-image";
     img.alt="Gambar ucapan tahun baru";
-    img.src=new URL("./assets/file_00000000b578821185fa9c8439fe1058.png",document.baseURI).href;
+    img.src=new URL("/assets/file_00000000b578821185fa9c8439fe1058.png",window.location.origin).href;
     img.onerror=()=>{card.style.background="#f4f0e8";card.style.display="grid";card.style.placeItems="center";const msg=document.createElement("p");msg.textContent="Gambar popup tidak dapat dimuat";msg.style.cssText="color:#171717;font:600 16px Arial";card.appendChild(msg);};
     card.append(closeButton,img);
     popup.appendChild(card);
