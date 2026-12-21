@@ -35,7 +35,8 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
 
   // Never cache API/auth responses or user-specific data.
-  if (/\\/(api|auth)(\\/|$)/i.test(url.pathname)) return;
+  const pathParts = url.pathname.split("/").filter(Boolean);
+  if (pathParts[0] === "api" || pathParts[0] === "auth") return;
 
   if (request.mode === "navigate") {
     event.respondWith(
@@ -53,7 +54,8 @@ self.addEventListener("fetch", (event) => {
   }
 
   // Cache only static same-origin assets; always prefer the cached shell.
-  if (/\\.(?:css|js|png|svg|webp|ico|woff2?)$/i.test(url.pathname)) {
+  const extension = url.pathname.split(".").pop().toLowerCase();
+  if (["css", "js", "png", "svg", "webp", "ico", "woff", "woff2"].includes(extension)) {
     event.respondWith(
       caches.match(request).then((cached) => cached || fetch(request).then((response) => {
         if (response.ok) {
