@@ -1,6 +1,6 @@
 /* AM Holiday Popup — seasonal module.
  * To remove after the holiday: delete this file and remove its script tag from index.html.
- * The image is stored separately at ./assets/holiday-popup.jpg.
+ * The image is stored separately at ./assets/file_00000000b578821185fa9c8439fe1058.png.
  */
 (() => {
   if (document.getElementById("amHolidayPopup")) return;
