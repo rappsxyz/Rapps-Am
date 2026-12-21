@@ -1,0 +1,27 @@
+{
+  "id": "/",
+  "name": "AM Multi Service",
+  "short_name": "AM",
+  "description": "AM Multi Service — layanan Alight Motion dan fitur pendukung RAPPSXYZ.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f0e8",
+  "theme_color": "#f4f0e8",
+  "icons": [
+    {
+      "src": "./assets/am-theme-icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/am-theme-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
