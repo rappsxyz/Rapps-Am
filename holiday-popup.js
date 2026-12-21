@@ -87,7 +87,7 @@
   popup.innerHTML = `
     <div class="am-holiday-card">
       <button class="am-holiday-close" type="button" aria-label="Tutup popup">×</button>
-      <img class="am-holiday-image" src="./assets/holiday-popup.jpg" alt="Ucapan Merry Christmas dari AM Rappsxyz">
+      <img class="am-holiday-image" src="/assets/file_00000000b578821185fa9c8439fe1058.png" alt="Ucapan Merry Christmas dari AM Rappsxyz">
     </div>
   `;
   document.body.appendChild(popup);
