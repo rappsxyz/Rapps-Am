@@ -1,4 +1,4 @@
-const CACHE_NAME = "am-shell-v1";
+const CACHE_NAME = "am-shell-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
