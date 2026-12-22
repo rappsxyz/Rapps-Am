@@ -1,4 +1,4 @@
-const CACHE_NAME = "am-shell-v14-modern-dark";
+const CACHE_NAME = "am-shell-v15-modern-dark";
 const CACHE_PREFIX = "am-shell-";
 
 const APP_SHELL = [
