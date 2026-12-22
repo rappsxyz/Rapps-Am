@@ -939,7 +939,7 @@ async function loadAnnouncements(allowPopup=true){
  announcementLoadInFlight=true;
  const loadId=++announcementLoadSequence;
  try{
-  const updateResponse=await fetch("./updates.json",{cache:"no-store"});
+  const updateResponse=await fetch("./updates.json",{cache:"no-store",signal:AbortSignal.timeout(10000)});
   if(!updateResponse.ok)throw new Error("Update log HTTP "+updateResponse.status);
   const staticUpdates=await updateResponse.json();
   let serverUpdates=[];
