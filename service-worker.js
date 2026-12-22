@@ -1,4 +1,4 @@
-const CACHE_NAME = "am-shell-v4";
+const CACHE_NAME = "am-shell-v5";
 const CACHE_PREFIX = "am-shell-";
 
 const APP_SHELL = [
@@ -41,18 +41,31 @@ self.addEventListener("fetch", (event) => {
   if (path === "/api" || path.startsWith("/api/") ||
       path === "/auth" || path.startsWith("/auth/")) return;
 
-  // App navigation: try the live page first, keep the cached shell for offline use.
+  // Navigation must never wait forever on a stalled origin. Fall back to the
+  // previously cached app shell when the live request takes too long.
   if (request.mode === "navigate") {
     event.respondWith((async () => {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 8000);
       try {
-        const response = await fetch(request, { cache: "no-cache" });
+        const response = await fetch(request, {
+          cache: "no-cache",
+          signal: controller.signal
+        });
+        clearTimeout(timeout);
         if (response && response.ok) {
           const cache = await caches.open(CACHE_NAME);
-          await cache.put("./index.html", response.clone());
+          event.waitUntil(cache.put("./index.html", response.clone()).catch(() => {}));
         }
         return response;
       } catch {
-        return (await caches.match("./index.html")) || (await caches.match("./"));
+        clearTimeout(timeout);
+        return (await caches.match("./index.html")) ||
+          (await caches.match("./")) ||
+          new Response("AM sedang tidak dapat terhubung. Periksa koneksi lalu coba lagi.", {
+            status: 503,
+            headers: { "Content-Type": "text/plain; charset=utf-8" }
+          });
       }
     })());
     return;
