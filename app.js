@@ -949,6 +949,11 @@ async function loadAnnouncements(allowPopup=true,force=false){
   const localLatest=announcementItemsCache[0];
   if(allowPopup&&localLatest&&!popupSeenIds().includes(localLatest.id))showAnnouncementPopup(localLatest);
 
+  // TEMP DIAGNOSTIC: isolate the authenticated announcements API from the mobile freeze.
+  // Keep the local updates.json feed available while testing.
+  window.amAnnouncementsFetchedAt=Date.now();
+  return;
+
   // Load signed-in announcements only after the local feed is already visible.
   if(currentUser?.token){
    try{
