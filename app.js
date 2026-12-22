@@ -939,26 +939,36 @@ async function loadAnnouncements(allowPopup=true){
  announcementLoadInFlight=true;
  const loadId=++announcementLoadSequence;
  try{
-  const updateResponse=await fetch("./updates.json",{cache:"no-store",signal:AbortSignal.timeout(10000)});
+  // Render the lightweight local update immediately; account API must never hold the page open.
+  const updateResponse=await fetch("./updates.json",{cache:"no-store",signal:AbortSignal.timeout(7000)});
   if(!updateResponse.ok)throw new Error("Update log HTTP "+updateResponse.status);
   const staticUpdates=await updateResponse.json();
-  let serverUpdates=[];
+  if(loadId!==announcementLoadSequence)return;
+  const localItems=Array.isArray(staticUpdates)?staticUpdates.slice(0,20):[];
+  announcementItemsCache=localItems;
+  renderAnnouncementTabs();
+  const localLatest=announcementItemsCache[0];
+  if(allowPopup&&localLatest&&!popupSeenIds().includes(localLatest.id))showAnnouncementPopup(localLatest);
+
+  // Load signed-in announcements only after the local feed is already visible.
   if(currentUser?.token){
    try{
-    const d=await api("/announcements",{auth:true,signal:AbortSignal.timeout(10000)});
-    serverUpdates=Array.isArray(d.announcements)?d.announcements:[];
-   }catch(error){console.warn("Server announcements unavailable; showing update log:",error);}
+    const d=await api("/announcements",{auth:true,signal:AbortSignal.timeout(7000)});
+    if(loadId!==announcementLoadSequence)return;
+    const serverUpdates=Array.isArray(d.announcements)?d.announcements.slice(0,50):[];
+    const merged=[...localItems,...serverUpdates];
+    announcementItemsCache=merged.sort((a,b)=>{
+     const da=new Date(a.date||a.created_at||a.createdAt||a.timestamp||0).getTime()||0;
+     const db=new Date(b.date||b.created_at||b.createdAt||b.timestamp||0).getTime()||0;
+     return db-da;
+    }).slice(0,20);
+    renderAnnouncementTabs();
+    const latest=announcementItemsCache[0];
+    if(allowPopup&&latest&&!popupSeenIds().includes(latest.id))showAnnouncementPopup(latest);
+   }catch(error){
+    console.warn("Server announcements unavailable; keeping local update visible:",error);
+   }
   }
-  if(loadId!==announcementLoadSequence)return;
-  const merged=[...(Array.isArray(staticUpdates)?staticUpdates:[]),...serverUpdates];
-  announcementItemsCache=merged.sort((a,b)=>{
-   const da=new Date(a.date||a.created_at||a.createdAt||a.timestamp||0).getTime()||0;
-   const db=new Date(b.date||b.created_at||b.createdAt||b.timestamp||0).getTime()||0;
-   return db-da;
-  });
-  renderAnnouncementTabs();
-  const latest=announcementItemsCache[0];
-  if(allowPopup&&latest&&!popupSeenIds().includes(latest.id))showAnnouncementPopup(latest);
  }catch(e){
   console.warn("AM update log:",e);
   const box=$("notificationList");
