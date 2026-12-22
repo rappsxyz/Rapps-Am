@@ -1,10 +1,10 @@
 [
   {
-    "id": "am-mobile-inbox-stability-2026-12-22",
-    "version": "AM Mobile Fix v11",
+    "id": "am-mobile-inbox-stability-2026-12-22-v12",
+    "version": "AM Mobile Fix v12",
     "date": "2026-12-22T18:00:00+07:00",
-    "title": "Stabilitas menu Pembaruan di HP",
+    "title": "Menghentikan polling Pembaruan otomatis",
     "type": "fix",
-    "message": "Menu Pembaruan kini mengambil data akun hanya saat dibuka, memakai cache sementara, dan endpoint baca pengumuman tidak lagi menulis database saat GET. Tampilan lokal tetap tersedia sebagai cadangan."
+    "message": "Pembaruan kini hanya mengambil data saat menu dibuka. Polling database setiap 60 detik dihapus, cache sementara mengurangi permintaan berulang, dan endpoint GET pengumuman tidak mengubah database."
   }
 ]
