@@ -127,7 +127,7 @@ async function loadDashboard() {
     currentRole = role;
     const rank = ({MEMBER:0,PREMIUM:1,MODERATOR:2,ADMIN:3,DEVELOPER:4})[role] ?? 0;
     const roleEl = $("profileRole");
-    if (roleEl) roleEl.innerHTML = role === "MEMBER" ? '<span class="role-badge role-member">MEMBER</span>' : '<span class="role-badge role-outline role-' + role.toLowerCase() + '">' + role + '</span>' + (role === "PREMIUM" ? "" : '<span class="verified-badge" title="Verified ' + role + '" aria-label="Verified ' + role + '"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#f4f0e8" stroke="#171717" stroke-width="2"/><path d="m7.4 12.2 3 3.1 6.4-6.6" fill="none" stroke="#171717" stroke-width="2.7"/></svg></span>');
+    if (roleEl) roleEl.innerHTML = '<span class="role-badge role-' + role.toLowerCase() + '">' + role + '</span>' + (role === "MEMBER" || role === "PREMIUM" ? "" : '<span class="verified-badge" title="Verified ' + role + '" aria-label="Verified ' + role + '"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ff922e"/><path d="m6.8 12.2 3.3 3.3 7.1-7.2" fill="none" stroke="#17191c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>');
     $("profileEmail").textContent = role + " ACCOUNT";
     if (window.lucide) window.lucide.createIcons();
     $("planValue").textContent = me.unlimited ? role + " · UNLIMITED" : "FREE";
@@ -902,7 +902,7 @@ function renderAnnouncementTabs(){
  const box=$("notificationList");if(!box)return;
  const items=announcementItemsCache,unread=items.filter(x=>!x.read),read=items.filter(x=>x.read);
  box.replaceChildren();
- const count=document.createElement("div");count.className="notification-unread-count";count.textContent=unread.length+" BELUM DIBACA";box.append(count);
+ const count=document.createElement("span");count.className="notification-unread-count";count.textContent=unread.length+" BELUM DIBACA";box.append(count);
  const tabs=document.createElement("div");tabs.className="notification-tabs";
  [["unread","Belum dibaca",unread.length],["read","Sudah dibaca",read.length]].forEach(([key,label,total])=>{
   const tab=document.createElement("button");tab.type="button";tab.className="notification-tab"+(activeAnnouncementTab===key?" active":"");tab.textContent=label+" · "+total;
