@@ -855,16 +855,15 @@ function markPopupSeen(id){const ids=popupSeenIds();if(!ids.includes(id))ids.pus
 function closeAnnouncementPopup(){const p=$("announcementPopup");if(p)p.classList.remove("is-visible");clearTimeout(announcementPopupTimer);announcementPopupTimer=null;announcementPopupId=null;}
 function ensureAnnouncementPopup(){
  let p=$("announcementPopup");if(p)return p;
- p=document.createElement("section");p.id="announcementPopup";p.className="announcement-popup";p.setAttribute("role","dialog");p.setAttribute("aria-live","polite");p.setAttribute("aria-label","Pengumuman terbaru");
+ p=document.createElement("section");p.id="announcementPopup";p.className="announcement-popup";p.setAttribute("role","dialog");p.setAttribute("aria-live","polite");p.setAttribute("aria-label","Pembaruan AM terbaru");
  const head=document.createElement("div");head.className="announcement-popup-head";
  const tag=document.createElement("strong");tag.id="announcementPopupTag";tag.textContent="[ PEMBARUAN AM ]";
  const close=document.createElement("button");close.type="button";close.className="announcement-popup-close";close.textContent="×";close.setAttribute("aria-label","Tutup pengumuman");close.addEventListener("click",closeAnnouncementPopup);
  head.append(tag,close);
  const marquee=document.createElement("div");marquee.className="announcement-popup-marquee";
  const track=document.createElement("div");track.id="announcementPopupText";track.className="announcement-popup-track";marquee.append(track);
- const button=document.createElement("button");button.type="button";button.id="announcementMarkRead";button.className="button button-red full";button.textContent="TANDAI SUDAH DIBACA";
  const note=document.createElement("small");note.className="announcement-popup-note";note.textContent="POPUP OTOMATIS TERTUTUP DALAM 60 DETIK";
- p.append(head,marquee,button,note);document.body.append(p);return p;
+ p.append(head,marquee,note);document.body.append(p);return p;
 }
 function showAnnouncementPopup(item){
  if(!item||item.read||popupSeenIds().includes(item.id))return;
@@ -872,29 +871,7 @@ function showAnnouncementPopup(item){
  closeAnnouncementPopup();announcementPopupId=item.id;markPopupSeen(item.id);tag.replaceChildren(document.createTextNode("[ PEMBARUAN AM ]"));
  if(item.role==="DEVELOPER"){const badge=document.createElement("span");badge.className="announcement-popup-badge";badge.textContent="UPDATE RESMI";tag.append(badge);}
  track.textContent=String(item.message||"");p.classList.add("is-visible");
- button.onclick=()=>markAnnouncementRead(announcementPopupId,button,true);
  announcementPopupTimer=setTimeout(closeAnnouncementPopup,60000);
-}
-async function markAnnouncementRead(id,button,fromPopup=false){
- if(!id||button?.disabled)return;
- if(button)button.disabled=true;
- try{
-  await api("/announcements/read",{
-   method:"POST",auth:true,body:JSON.stringify({id}),
-   signal:AbortSignal.timeout(10000)
-  });
-  if(announcementPopupId===id)closeAnnouncementPopup();
-  activeAnnouncementTab="read";
-  await loadAnnouncements(false);
-  toast("Pengumuman ditandai sudah dibaca.");
- }catch(error){
-  const message=error.name==="TimeoutError"||error.name==="AbortError"
-   ?"Server notifikasi terlalu lama merespons. Coba lagi."
-   :(error.message||"Gagal memperbarui notifikasi.");
-  toast(message);
- }finally{
-  if(button)button.disabled=false;
- }
 }
 let announcementItemsCache=[];
 function renderAnnouncementTabs(){
@@ -935,8 +912,8 @@ async function loadAnnouncements(allowPopup=true){
   if(loadId!==announcementLoadSequence||!currentUser?.token)return;
   announcementItemsCache=Array.isArray(d.announcements)?d.announcements:[];
   renderAnnouncementTabs();
-  const unread=announcementItemsCache.filter(x=>!x.read);
-  if(allowPopup&&unread.length){const candidate=unread.find(x=>!popupSeenIds().includes(x.id));if(candidate)showAnnouncementPopup(candidate);}
+  const latest=announcementItemsCache[0];
+  if(allowPopup&&latest&&!popupSeenIds().includes(latest.id))showAnnouncementPopup(latest);
  }catch(e){console.warn("Announcements:",e);}
 }
 async function loadAdminUsers(){
