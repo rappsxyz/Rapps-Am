@@ -862,59 +862,54 @@ body:has(#page-preset-player.active) #floatingSupport{
 /* Successful AM creation report */
 #generatorForm.is-complete > :not(#generatorMessage){display:none!important}
 #generatorForm.is-complete #generatorMessage{display:block;margin:0;min-height:0}
-.generator-success-card{border:2px solid var(--ink);background:var(--card);padding:16px;box-shadow:4px 4px 0 var(--red);color:var(--ink)}
-.generator-success-title{display:block;font:900 23px/1.1 var(--display);letter-spacing:.4px;color:#26834e}
-.generator-success-card>small{display:block;margin-top:6px;font:9px var(--mono);letter-spacing:1px;color:var(--muted)}
-.generator-success-details{white-space:pre-wrap;overflow-wrap:anywhere;margin:16px 0 4px;padding:13px;background:var(--paper);border:1px dashed var(--muted);color:var(--ink);font:11px/1.9 var(--mono)}
 
-
-/* AM success popup */
-.generator-success-dialog{width:min(92vw,480px);max-height:88vh;overflow-y:auto}
-.generator-success-dialog::backdrop{background:rgba(12,12,12,.78);backdrop-filter:blur(5px)}
-.generator-success-dialog h2{margin-bottom:18px}
-.generator-success-dialog .generator-success-card{margin:0 0 18px}
-.generator-success-dialog .generator-success-title{font-size:21px}
-.generator-success-dialog .generator-success-details{max-height:34vh;overflow:auto}
-.generator-success-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.generator-success-actions button{min-height:48px}
-
-
-/* AM success popup */
-.generator-success-dialog{width:min(92vw,480px);max-height:88vh;overflow-y:auto}
-.generator-success-dialog::backdrop{background:rgba(12,12,12,.78);backdrop-filter:blur(5px)}
-.generator-success-dialog h2{margin-bottom:18px}
-.generator-success-dialog .generator-success-card{margin:0 0 18px}
-.generator-success-dialog .generator-success-title{font-size:21px}
-.generator-success-dialog .generator-success-details{max-height:34vh;overflow:auto}
-.generator-success-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.generator-success-actions button{min-height:48px}
-
-
-/* Centered success modal — always displayed above the page */
+/* AM success modal — Modern Dark */
 dialog.generator-success-dialog{
-  position:fixed!important;
-  inset:50% auto auto 50%!important;
-  transform:translate(-50%,-50%)!important;
-  margin:0!important;
-  width:min(92vw,480px)!important;
-  max-width:calc(100vw - 28px)!important;
-  max-height:calc(100dvh - 40px)!important;
-  overflow-y:auto!important;
-  z-index:9999!important;
+  position:fixed!important;inset:50% auto auto 50%!important;
+  transform:translate(-50%,-50%)!important;margin:0!important;
+  width:min(92vw,520px)!important;max-width:calc(100vw - 28px)!important;
+  max-height:calc(100dvh - 32px)!important;overflow-y:auto!important;
+  padding:clamp(20px,4.5vw,32px)!important;
+  border:1px solid #34383d!important;border-radius:24px!important;
+  background:linear-gradient(145deg,#1d2024 0%,#15181b 100%)!important;
+  color:#f4f5f6!important;box-shadow:0 28px 90px rgba(0,0,0,.58),inset 0 1px rgba(255,255,255,.035)!important;
+  scrollbar-width:thin;z-index:9999!important
 }
-dialog.generator-success-dialog[open]{
-  display:block!important;
-}
-dialog.generator-success-dialog::backdrop{
-  position:fixed;
-  background:rgba(8,8,8,.78);
-  backdrop-filter:blur(7px);
-}
+dialog.generator-success-dialog[open]{display:block!important}
+dialog.generator-success-dialog::backdrop{position:fixed;background:rgba(4,6,8,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.success-modal-topline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:30px}
+.success-kicker,.success-state,.success-index,.success-modal-footer{font:500 10px/1.4 var(--mono);letter-spacing:1.5px}
+.success-kicker{color:#ff9a38}
+.success-state{display:inline-flex;align-items:center;gap:7px;color:#a8b0b8}
+.success-state i{width:7px;height:7px;border-radius:50%;background:#43c98b;box-shadow:0 0 12px rgba(67,201,139,.6)}
+.success-index{color:#858d96}
+.generator-success-dialog .success-heading h2{margin:9px 0 8px;font:800 clamp(42px,9vw,58px)/.94 var(--display);letter-spacing:-1.5px;color:#f4f5f6}
+.generator-success-dialog .success-heading h2 span{color:#ff9635}
+.success-heading p{margin:0 0 22px;color:#a2a9b1;font-size:12px;line-height:1.6}
+.generator-success-card{margin:0 0 16px;padding:17px;border:1px solid #f0f2f4;background:#191c20;box-shadow:5px 5px 0 #ff9635;color:#f4f5f6}
+.success-card-head{display:flex;align-items:center;gap:12px;margin-bottom:13px}
+.success-check{display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:12px;background:rgba(57,190,126,.13);border:1px solid rgba(57,190,126,.35);color:#48cf91;font-size:24px;font-weight:800}
+.generator-success-title{display:block;font:800 18px/1.15 var(--display);letter-spacing:.3px;color:#48cf91}
+.generator-success-card>small,.success-card-head small{display:block;margin-top:5px;font:9px var(--mono);letter-spacing:1px;color:#929aa3}
+.success-card-head small b{color:#48cf91;font-weight:500}
+.generator-success-details{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 13px;padding:13px;border:1px dashed #50565e;border-radius:9px;background:#111417;color:#e5e8eb;font:11px/1.9 var(--mono)}
+.generator-success-dialog .button-outline{display:flex;align-items:center;justify-content:space-between;min-height:46px;padding:0 14px;border:1px solid #3d444c;border-radius:12px;background:#20252b;color:#f4f5f6}
+.generator-success-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.generator-success-actions button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:13px;font-weight:800}
+.generator-success-actions .button-red{background:#ff9635;border-color:#ff9635;color:#17191c}
+.generator-success-actions .button-dark{background:#252b32;border-color:#39414a;color:#f4f5f6}
+.success-modal-footer{display:flex;justify-content:space-between;gap:10px;margin-top:22px;padding-top:13px;border-top:1px solid #30363d;color:#7f8993;font-size:8px;letter-spacing:1px}
 @media(max-width:480px){
-  dialog.generator-success-dialog{padding:22px!important}
-  .generator-success-actions{grid-template-columns:1fr 1fr}
+  dialog.generator-success-dialog{padding:20px!important;border-radius:20px!important}
+  .success-modal-topline{margin-bottom:24px}
+  .generator-success-details{font-size:10px;line-height:1.85;padding:11px}
+  .generator-success-actions{gap:8px}
+  .generator-success-actions button{font-size:11px;min-height:48px}
 }
-
+@media(prefers-reduced-motion:no-preference){
+  dialog.generator-success-dialog[open]{animation:amSuccessEnter .32s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes amSuccessEnter{from{opacity:0;translate:0 10px;scale:.985}to{opacity:1;translate:0 0;scale:1}}
+}
 
 /* Global scroll lock: dialogs and the navigation drawer must not move the page behind them. */
 html:has(body.modal-open),
