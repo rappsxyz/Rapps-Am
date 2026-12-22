@@ -771,7 +771,7 @@ window.addEventListener("focus", loadStats);
   drawer.innerHTML='<div class="drawer-head"><div class="drawer-brand">AM<span>!</span> CONTROL DECK</div><button class="drawer-close" id="drawerClose" aria-label="Tutup menu">×</button></div><div class="drawer-caption">NAVIGATION / PAGES</div><nav class="drawer-links" id="drawerLinks"></nav><div class="drawer-foot">AM MULTI SERVICE<br>WEB × TELEGRAM ECOSYSTEM</div>';
   document.body.append(shade,drawer);
   const links=drawer.querySelector("#drawerLinks");
-  const pagePaths = {home:"/halaman",services:"/layanan",history:"/riwayat",inbox:"/notifikasi",system:"/sistem",tools:"/tools","media-storage":"/media","preset-player":"/presetplayer",management:"/management"};
+  const pagePaths = {home:"/halaman",services:"/layanan",history:"/riwayat",inbox:"/pembaruan",system:"/sistem",tools:"/tools","media-storage":"/media","preset-player":"/presetplayer",management:"/management"};
   const pathPages = Object.fromEntries(Object.entries(pagePaths).map(([id,path])=>[path,id]));
   const renderNavItems = () => {
     links.innerHTML="";
@@ -905,16 +905,33 @@ function renderAnnouncementTabs(){
 }
 
 async function loadAnnouncements(allowPopup=true){
- if(!currentUser?.token)return;
  const loadId=++announcementLoadSequence;
  try{
-  const d=await api("/announcements",{auth:true,signal:AbortSignal.timeout(10000)});
-  if(loadId!==announcementLoadSequence||!currentUser?.token)return;
-  announcementItemsCache=Array.isArray(d.announcements)?d.announcements:[];
+  const updateResponse=await fetch("./updates.json",{cache:"no-store"});
+  if(!updateResponse.ok)throw new Error("Update log HTTP "+updateResponse.status);
+  const staticUpdates=await updateResponse.json();
+  let serverUpdates=[];
+  if(currentUser?.token){
+   try{
+    const d=await api("/announcements",{auth:true,signal:AbortSignal.timeout(10000)});
+    serverUpdates=Array.isArray(d.announcements)?d.announcements:[];
+   }catch(error){console.warn("Server announcements unavailable; showing update log:",error);}
+  }
+  if(loadId!==announcementLoadSequence)return;
+  const merged=[...(Array.isArray(staticUpdates)?staticUpdates:[]),...serverUpdates];
+  announcementItemsCache=merged.sort((a,b)=>{
+   const da=new Date(a.date||a.created_at||a.createdAt||a.timestamp||0).getTime()||0;
+   const db=new Date(b.date||b.created_at||b.createdAt||b.timestamp||0).getTime()||0;
+   return db-da;
+  });
   renderAnnouncementTabs();
   const latest=announcementItemsCache[0];
   if(allowPopup&&latest&&!popupSeenIds().includes(latest.id))showAnnouncementPopup(latest);
- }catch(e){console.warn("Announcements:",e);}
+ }catch(e){
+  console.warn("AM update log:",e);
+  const box=$("notificationList");
+  if(box){box.replaceChildren();const note=document.createElement("p");note.className="empty-state notification-announcement-note";note.textContent="Pembaruan belum dapat dimuat. Coba muat ulang halaman.";box.append(note);}
+ }
 }
 async function loadAdminUsers(){
  if(!currentUser?.token)return;
