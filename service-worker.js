@@ -1,4 +1,4 @@
-const CACHE_NAME = "am-shell-v7";
+const CACHE_NAME = "am-shell-v8-modern-dark";
 const CACHE_PREFIX = "am-shell-";
 
 const APP_SHELL = [
@@ -70,7 +70,7 @@ self.addEventListener("fetch", (event) => {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
       const cached = await cache.match(request, { ignoreSearch: true });
-      const isCodeAsset = /\\.(?:css|js|mjs)$/i.test(url.pathname);
+      const isCodeAsset = /\.(?:css|js|mjs)$/i.test(url.pathname);
       // Always try fresh code first so installed PWAs don't keep stale auth/UI logic.
       if (isCodeAsset) {
         try {
