@@ -801,18 +801,44 @@ window.addEventListener("focus", loadStats);
     if (path === "/" && pagePaths[legacyHash]) return legacyHash;
     return pathPages[path] || "home";
   };
+  let activePageId = routeFromLocation();
+  let pendingNavigation = null;
+  let navigationFrame = 0;
   const showPage=(id,updateUrl=true)=>{
-    document.querySelectorAll(".page-view").forEach(p=>p.classList.toggle("active",p.id==="page-"+id));
-    const ppNav=document.getElementById("presetPlayerFloatingNav");
-    ppNav?.classList.toggle("is-visible",id==="preset-player");
-    const supportRoot=document.getElementById("floatingSupport");
-    supportRoot?.classList.toggle("preset-player-offset",id==="preset-player");
-    links.querySelectorAll(".drawer-link").forEach(a=>a.classList.toggle("active",a.dataset.page===id));
-    if(updateUrl){
-      const path=pagePaths[id]||"/halaman";
-      if(location.pathname!==path || location.search) window.history.pushState({page:id},"",path);
-    }
-    close();window.scrollTo({top:0,behavior:"instant"});window.dispatchEvent(new CustomEvent("am:page",{detail:{page:id}}));
+    if(!pagePaths[id] || !document.getElementById("page-"+id)) return;
+    // Collapse multiple taps made before the next paint into one page change.
+    pendingNavigation = {id,updateUrl};
+    if(navigationFrame) return;
+    navigationFrame = requestAnimationFrame(()=>{
+      navigationFrame = 0;
+      const next = pendingNavigation;
+      pendingNavigation = null;
+      if(!next) return;
+      const {id:target,updateUrl:shouldUpdateUrl} = next;
+      close();
+      if(target===activePageId){
+        if(shouldUpdateUrl){
+          const samePath=pagePaths[target];
+          if(location.pathname!==samePath || location.search) history.replaceState({page:target},"",samePath);
+        }
+        return;
+      }
+      activePageId = target;
+      document.querySelectorAll(".page-view.active").forEach(p=>p.classList.remove("active"));
+      document.getElementById("page-"+target)?.classList.add("active");
+      const ppNav=document.getElementById("presetPlayerFloatingNav");
+      ppNav?.classList.toggle("is-visible",target==="preset-player");
+      const supportRoot=document.getElementById("floatingSupport");
+      supportRoot?.classList.toggle("preset-player-offset",target==="preset-player");
+      links.querySelectorAll(".drawer-link.active").forEach(a=>a.classList.remove("active"));
+      links.querySelector(`.drawer-link[data-page="${target}"]`)?.classList.add("active");
+      if(shouldUpdateUrl){
+        const path=pagePaths[target]||"/halaman";
+        if(location.pathname!==path || location.search) history.pushState({page:target},"",path);
+      }
+      window.scrollTo({top:0,behavior:"instant"});
+      window.dispatchEvent(new CustomEvent("am:page",{detail:{page:target}}));
+    });
   };
   window.addEventListener("popstate",()=>showPage(routeFromLocation(),false));
   toggle.addEventListener("click",()=>{const open=!document.body.classList.contains("menu-open");document.body.classList.toggle("menu-open",open);toggle.setAttribute("aria-expanded",String(open));});
