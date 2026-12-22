@@ -1,4 +1,4 @@
-const CACHE_NAME = "am-shell-v5";
+const CACHE_NAME = "am-shell-v6";
 const CACHE_PREFIX = "am-shell-";
 
 const APP_SHELL = [
@@ -37,54 +37,52 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  const path = url.pathname.replace(/\\/+$/, "") || "/";
+  const path = url.pathname.replace(/\/+$/, "") || "/";
   if (path === "/api" || path.startsWith("/api/") ||
       path === "/auth" || path.startsWith("/auth/")) return;
 
-  // Navigation must never wait forever on a stalled origin. Fall back to the
-  // previously cached app shell when the live request takes too long.
+  const isStaticAsset = /\.(?:css|js|mjs|png|jpe?g|webp|svg|ico|woff2?|ttf)$/i.test(url.pathname);
+
   if (request.mode === "navigate") {
     event.respondWith((async () => {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 8000);
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match("./index.html");
       try {
         const response = await fetch(request, {
           cache: "no-cache",
-          signal: controller.signal
+          signal: AbortSignal.timeout(6000)
         });
-        clearTimeout(timeout);
         if (response && response.ok) {
-          const cache = await caches.open(CACHE_NAME);
           event.waitUntil(cache.put("./index.html", response.clone()).catch(() => {}));
         }
         return response;
       } catch {
-        clearTimeout(timeout);
-        return (await caches.match("./index.html")) ||
-          (await caches.match("./")) ||
-          new Response("AM sedang tidak dapat terhubung. Periksa koneksi lalu coba lagi.", {
-            status: 503,
-            headers: { "Content-Type": "text/plain; charset=utf-8" }
-          });
+        return cached || await cache.match("./") || new Response(
+          "AM sedang tidak dapat terhubung. Periksa koneksi lalu coba lagi.",
+          { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } }
+        );
       }
     })());
     return;
   }
 
-  // Keep app assets stable during in-app menu changes. The new cache version
-  // is populated during install; updates are picked up when the new worker activates.
-  const isStaticAsset = /\\.(?:css|js|mjs|png|jpe?g|webp|svg|ico|woff2?|ttf)$/i.test(url.pathname);
   if (isStaticAsset) {
     event.respondWith((async () => {
-      const cached = await caches.match(request) ||
-        await caches.match(request, { ignoreSearch: true });
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match(request, { ignoreSearch: true });
       if (cached) return cached;
-      const response = await fetch(request);
-      if (response && response.ok) {
-        const cache = await caches.open(CACHE_NAME);
-        await cache.put(request, response.clone());
+      try {
+        const response = await fetch(request, { signal: AbortSignal.timeout(7000) });
+        if (response && response.ok) {
+          event.waitUntil(cache.put(request, response.clone()).catch(() => {}));
+        }
+        return response;
+      } catch {
+        return new Response("Aset AM belum tersedia. Muat ulang halaman.", {
+          status: 503,
+          headers: { "Content-Type": "text/plain; charset=utf-8" }
+        });
       }
-      return response;
     })());
   }
 });
