@@ -1211,3 +1211,59 @@ body,body.dark{
 @media(max-width:480px){
   .generator-modes button{min-height:41px;padding:9px 7px!important;font-size:9px!important}
 }
+
+
+/* ANNOUNCEMENT POPUP — compact modern dark orange */
+.announcement-popup{
+  width:min(330px,calc(100vw - 32px))!important;
+  padding:13px!important;
+  background:#1b1e22!important;
+  color:#f1f2f3!important;
+  border:1px solid #34383d!important;
+  border-radius:15px!important;
+  box-shadow:0 14px 34px rgba(0,0,0,.38)!important;
+  overflow:hidden;
+}
+.announcement-popup-head{
+  margin-bottom:7px!important;
+  color:#f1f2f3!important;
+  font:700 10px var(--mono)!important;
+  letter-spacing:.55px!important;
+}
+.announcement-popup-badge{
+  background:rgba(255,146,46,.15)!important;
+  color:#ffad59!important;
+  border:1px solid rgba(255,146,46,.32)!important;
+  border-radius:6px!important;
+}
+.announcement-popup-close{
+  width:25px!important;height:25px!important;
+  border:1px solid #414750!important;border-radius:8px!important;
+  background:#242930!important;color:#f1f2f3!important;
+}
+.announcement-popup-marquee{
+  padding:8px 0!important;margin-bottom:8px!important;
+  border-color:#34383d!important;
+}
+.announcement-popup-track{
+  font:650 13px/1.5 var(--body)!important;
+  color:#f1f2f3!important;
+}
+.announcement-popup .announcement-read-button,
+.announcement-popup .button{
+  border:0!important;border-radius:8px!important;
+  background:#ff922e!important;color:#17191c!important;
+  padding:8px 10px!important;font:750 9px var(--mono)!important;
+}
+.announcement-popup-note{
+  margin-top:7px!important;color:#858c95!important;
+  font:7px var(--mono)!important;letter-spacing:.45px!important;
+}
+.notification-announcement-note{
+  margin:0!important;padding:10px 0!important;
+  color:#858c95!important;font-size:11px!important;
+}
+@media(max-width:600px){
+ .announcement-popup{width:min(310px,calc(100vw - 28px))!important;right:14px!important;top:112px!important;bottom:auto!important;padding:11px!important}
+ .announcement-popup-track{font-size:12px!important}
+}
