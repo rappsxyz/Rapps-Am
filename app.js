@@ -860,14 +860,35 @@ function showAnnouncementPopup(item){
  closeAnnouncementPopup();announcementPopupId=item.id;markPopupSeen(item.id);tag.replaceChildren(document.createTextNode("[ PENGUMUMAN ]"));
  if(item.role==="DEVELOPER"){const badge=document.createElement("span");badge.className="announcement-popup-badge";badge.textContent="DEVELOPER ✓";tag.append(badge);}
  track.textContent=String(item.message||"");p.classList.add("is-visible");
- button.onclick=async()=>{const id=announcementPopupId;if(!id)return;button.disabled=true;try{await api("/announcements/read",{method:"POST",auth:true,body:JSON.stringify({id})});closeAnnouncementPopup();await loadAnnouncements(false);toast("Pengumuman ditandai sudah dibaca.");}catch(e){toast(e.message||"Gagal memperbarui notifikasi.");}finally{button.disabled=false;}};
+ button.onclick=()=>markAnnouncementRead(announcementPopupId,button,true);
  announcementPopupTimer=setTimeout(closeAnnouncementPopup,60000);
+}
+async function markAnnouncementRead(id,button,fromPopup=false){
+ if(!id||button?.disabled)return;
+ if(button)button.disabled=true;
+ try{
+  await api("/announcements/read",{
+   method:"POST",auth:true,body:JSON.stringify({id}),
+   signal:AbortSignal.timeout(10000)
+  });
+  if(announcementPopupId===id)closeAnnouncementPopup();
+  activeAnnouncementTab="read";
+  await loadAnnouncements(false);
+  toast("Pengumuman ditandai sudah dibaca.");
+ }catch(error){
+  const message=error.name==="TimeoutError"||error.name==="AbortError"
+   ?"Server notifikasi terlalu lama merespons. Coba lagi."
+   :(error.message||"Gagal memperbarui notifikasi.");
+  toast(message);
+ }finally{
+  if(button)button.disabled=false;
+ }
 }
 async function loadAnnouncements(allowPopup=true){
  if(!currentUser?.token)return;
  const loadId=++announcementLoadSequence;
  try{
-  const d=await api("/announcements",{auth:true});
+  const d=await api("/announcements",{auth:true,signal:AbortSignal.timeout(10000)});
   // Polling berkala dan klik tab bisa berjalan bersamaan. Abaikan respons lama
   // agar tidak menimpa daftar yang sudah dirender oleh permintaan terbaru.
   if(loadId!==announcementLoadSequence||!currentUser?.token)return;
@@ -894,7 +915,7 @@ async function loadAnnouncements(allowPopup=true){
    const time=document.createElement("time");time.textContent=new Date(Number(x.created_at)||Date.now()).toLocaleString("id-ID");
    const state=document.createElement("span");state.className="announcement-read-state";state.textContent=x.read?"SUDAH DIBACA":"BELUM DIBACA";
    card.append(tag,message,author,time,state);
-   if(!x.read){const readButton=document.createElement("button");readButton.className="announcement-read-button";readButton.textContent="TANDAI SUDAH DIBACA";readButton.addEventListener("click",async()=>{readButton.disabled=true;try{await api("/announcements/read",{method:"POST",auth:true,body:JSON.stringify({id:x.id})});if(announcementPopupId===x.id)closeAnnouncementPopup();await loadAnnouncements(false);}catch(e){toast(e.message);}finally{readButton.disabled=false;}});card.append(readButton);}
+   if(!x.read){const readButton=document.createElement("button");readButton.className="announcement-read-button";readButton.textContent="TANDAI SUDAH DIBACA";readButton.addEventListener("click",()=>markAnnouncementRead(x.id,readButton,false));card.append(readButton);}
    const hide=document.createElement("button");hide.className="announcement-delete announcement-hide-button";hide.textContent="HAPUS DARI RIWAYAT SAYA";hide.addEventListener("click",async()=>{if(!confirm("Hapus notifikasi ini dari riwayat akun lu? Notifikasi pengguna lain tidak terpengaruh."))return;hide.disabled=true;try{await api("/announcements/hide",{method:"POST",auth:true,body:JSON.stringify({id:x.id})});if(announcementPopupId===x.id)closeAnnouncementPopup();toast("Notifikasi dihapus dari riwayat akun.");await loadAnnouncements(false);}catch(e){toast(e.message);}finally{hide.disabled=false;}});
    card.append(hide);
    if(x.can_delete){const del=document.createElement("button");del.className="announcement-delete announcement-global-delete";del.textContent="HAPUS GLOBAL";del.addEventListener("click",async()=>{if(!confirm("Hapus pengumuman ini untuk SEMUA pengguna?"))return;del.disabled=true;try{const result=await api("/announcements/"+encodeURIComponent(x.id),{method:"DELETE",auth:true});toast(result.deleted_count?"Pengumuman berhasil dihapus untuk semua pengguna.":"Pengumuman tidak ditemukan.");await loadAnnouncements(false);await loadGlobalActivity();}catch(e){toast("Gagal hapus global: "+e.message);}finally{del.disabled=false;}});card.append(del);}
