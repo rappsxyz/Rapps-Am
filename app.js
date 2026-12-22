@@ -801,7 +801,10 @@ window.addEventListener("focus", loadStats);
     if (path === "/" && pagePaths[legacyHash]) return legacyHash;
     return pathPages[path] || "home";
   };
-  let activePageId = routeFromLocation();
+  // Start unset so the first showPage() call always activates the initial page.
+  // Initializing this from the URL made showPage() treat first render as a no-op,
+  // leaving every .page-view hidden because none had the .active class yet.
+  let activePageId = null;
   let pendingNavigation = null;
   let navigationFrame = 0;
   const showPage=(id,updateUrl=true)=>{
