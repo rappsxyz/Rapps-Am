@@ -1,4 +1,4 @@
-const CACHE_NAME = "am-shell-v24-icon-only-orange-fiber";
+const CACHE_NAME = "am-shell-v25-transparent-am-mark";
 const CACHE_PREFIX = "am-shell-";
 
 const APP_SHELL = [
