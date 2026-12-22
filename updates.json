@@ -1,10 +1,10 @@
 [
   {
-    "id": "am-pembaruan-response-guard-2026-12-22-v16",
-    "version": "AM Stability Fix v16",
-    "date": "2026-12-22T17:30:00+07:00",
-    "title": "Menjaga respons Pembaruan tetap ringan",
-    "type": "fix",
-    "message": "Respons pengumuman akun dibaca dengan batas ukuran aman dan hanya data yang diperlukan yang diproses agar halaman Pembaruan lebih stabil di perangkat mobile."
+    "id": "am-success-modal-modern-dark-2026-12-22-v17",
+    "version": "AM UI Update v17",
+    "date": "2026-12-22T18:23:00+07:00",
+    "title": "Memperbarui tampilan hasil AM Premium",
+    "type": "update",
+    "message": "Halaman hasil berhasil kini memakai tampilan Modern Dark dengan aksen oranye, status proses yang lebih jelas, dan tata letak rincian yang dirapikan."
   }
 ]
