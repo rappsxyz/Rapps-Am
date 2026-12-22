@@ -1419,3 +1419,29 @@ dialog::backdrop{background:rgba(4,6,8,.76);backdrop-filter:blur(10px);-webkit-b
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+
+
+/* AM ORANGE FIBER — one hero service panel only */
+.service-main{
+  position:relative!important;isolation:isolate;overflow:hidden;
+  border-color:rgba(255,154,61,.2)!important;
+  background:
+    radial-gradient(ellipse at 12% 115%,rgba(255,111,24,.42),transparent 48%),
+    radial-gradient(ellipse at 72% -20%,rgba(255,126,35,.2),transparent 52%),
+    repeating-linear-gradient(132deg,rgba(255,166,83,.075) 0 1px,transparent 1px 8px),
+    repeating-linear-gradient(132deg,transparent 0 17px,rgba(8,9,11,.23) 17px 20px,transparent 20px 34px),
+    linear-gradient(118deg,#71300f 0%,#3b1c10 43%,#17191c 100%)!important;
+  box-shadow:0 12px 34px rgba(0,0,0,.24)!important;
+}
+.service-main::before{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(112deg,rgba(255,129,39,.2),transparent 42%,rgba(0,0,0,.18) 100%);
+  opacity:.9;
+}
+.service-main>*{position:relative;z-index:1}
+.service-main .service-number{color:rgba(255,239,225,.7)!important}
+.service-main h3{color:#fff!important}
+.service-main p{color:rgba(255,239,225,.78)!important}
+.service-main .service-graphic{background:rgba(17,19,22,.72)!important;border-color:rgba(255,255,255,.16)!important}
+.service-main .button{background:#ff9a3d!important;border-color:#ff9a3d!important;color:#17191c!important}
+@media(max-width:760px){.service-main{background-position:center!important}}
