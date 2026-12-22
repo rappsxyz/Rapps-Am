@@ -131,7 +131,6 @@ async function loadDashboard() {
     if (window.lucide) window.lucide.createIcons();
     $("planValue").textContent = me.unlimited ? role + " · UNLIMITED" : "FREE";
     updateRoleToolsNav(role);
-    loadAnnouncements();
     if (rank >= 2) loadAdminUsers();
     $("telegramValue").textContent = "WEB ACCOUNT";
     $("quotaUsed").textContent = me.unlimited ? "∞" : (me.used_today ?? 0);
@@ -142,7 +141,6 @@ async function loadDashboard() {
     $("quotaRing").style.strokeDashoffset = String(ringLength * (1 - quotaPercent / 100));
     $("quotaRing").setAttribute("aria-valuenow", String(Math.round(quotaPercent)));
     $("quotaReset").textContent = "RESETS DAILY · ASIA/JAKARTA";
-    $("notificationList").innerHTML = '<p class="empty-state">Memuat pengumuman…</p>';
     $("jobList").innerHTML = '<p class="empty-state">Riwayat proses akan muncul di sini.</p>';
   } catch (error) {
     console.warn("Dashboard refresh failed:", error);
@@ -936,6 +934,7 @@ function renderAnnouncementTabs(){
 
 async function loadAnnouncements(allowPopup=true){
  if(announcementLoadInFlight)return;
+ if(announcementItemsCache.length&&Date.now()-(window.amAnnouncementsFetchedAt||0)<30000){renderAnnouncementTabs();return;}
  announcementLoadInFlight=true;
  const loadId=++announcementLoadSequence;
  try{
@@ -955,13 +954,14 @@ async function loadAnnouncements(allowPopup=true){
    try{
     const d=await api("/announcements",{auth:true,signal:AbortSignal.timeout(7000)});
     if(loadId!==announcementLoadSequence)return;
-    const serverUpdates=Array.isArray(d.announcements)?d.announcements.slice(0,50):[];
+    const serverUpdates=Array.isArray(d.announcements)?d.announcements.slice(0,20):[];
     const merged=[...localItems,...serverUpdates];
     announcementItemsCache=merged.sort((a,b)=>{
      const da=new Date(a.date||a.created_at||a.createdAt||a.timestamp||0).getTime()||0;
      const db=new Date(b.date||b.created_at||b.createdAt||b.timestamp||0).getTime()||0;
      return db-da;
     }).slice(0,20);
+    window.amAnnouncementsFetchedAt=Date.now();
     renderAnnouncementTabs();
     const latest=announcementItemsCache[0];
     if(allowPopup&&latest&&!popupSeenIds().includes(latest.id))showAnnouncementPopup(latest);
