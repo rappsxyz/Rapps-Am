@@ -1521,3 +1521,35 @@ dialog::backdrop{background:rgba(4,6,8,.76);backdrop-filter:blur(10px);-webkit-b
   .service-main h3{font-size:17px!important}
   .service-main p{font-size:8px!important}
 }
+
+
+/* AM v23 — tighter mobile service card */
+@media(max-width:600px){
+  .service-main{
+    height:218px!important;
+    min-height:218px!important;
+    max-height:218px!important;
+    grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr)!important;
+    gap:9px!important;
+    padding:30px 12px 12px!important;
+  }
+  .service-main>.service-graphic{
+    height:94px!important;
+    border-radius:13px!important;
+  }
+  .service-main>.service-graphic>img.service-app-icon{
+    width:clamp(66px,19vw,86px)!important;
+    height:clamp(66px,19vw,86px)!important;
+  }
+  .service-main .service-number{top:11px!important;left:13px!important;font-size:8px!important}
+  .service-main h3{font-size:clamp(17px,4.4vw,20px)!important;line-height:1.02!important;margin:5px 0 6px!important}
+  .service-main p{font-size:8px!important;line-height:1.4!important;margin:0 0 7px!important}
+  .service-main .button{min-height:32px!important;font-size:8px!important;padding:7px 8px!important}
+}
+@media(max-width:360px){
+  .service-main{height:206px!important;min-height:206px!important;max-height:206px!important;gap:7px!important;padding-inline:9px!important}
+  .service-main>.service-graphic{height:84px!important}
+  .service-main>.service-graphic>img.service-app-icon{width:62px!important;height:62px!important}
+  .service-main h3{font-size:16px!important}
+  .service-main p{font-size:7.5px!important}
+}
