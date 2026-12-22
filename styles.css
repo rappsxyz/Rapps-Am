@@ -1553,3 +1553,44 @@ dialog::backdrop{background:rgba(4,6,8,.76);backdrop-filter:blur(10px);-webkit-b
   .service-main h3{font-size:16px!important}
   .service-main p{font-size:7.5px!important}
 }
+
+
+/* AM v24 — icon-only presentation and stronger service title */
+.service-main .service-graphic{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  transform:none!important;
+  overflow:visible!important;
+}
+.service-main .service-graphic .service-app-icon{
+  mix-blend-mode:lighten!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+@media(max-width:600px){
+  .service-main>.service-graphic{
+    background:transparent!important;
+    border:0!important;
+    box-shadow:none!important;
+    height:118px!important;
+  }
+  .service-main>.service-graphic>img.service-app-icon{
+    width:clamp(105px,30vw,132px)!important;
+    height:clamp(105px,30vw,132px)!important;
+    mix-blend-mode:lighten!important;
+    border-radius:0!important;
+  }
+  .service-main h3{
+    font-size:clamp(22px,6.2vw,27px)!important;
+    line-height:.98!important;
+    letter-spacing:-.6px!important;
+    margin:6px 0 8px!important;
+  }
+}
+@media(max-width:360px){
+  .service-main>.service-graphic{height:104px!important}
+  .service-main>.service-graphic>img.service-app-icon{width:96px!important;height:96px!important}
+  .service-main h3{font-size:21px!important}
+}
