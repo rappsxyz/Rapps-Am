@@ -1,5 +1,13 @@
 [
   {
+    "id": "am-initial-navigation-fix-2026-12-22",
+    "version": "Navigation Fix",
+    "date": "2026-12-22T17:05:00+07:00",
+    "title": "Perbaikan halaman awal",
+    "type": "fix",
+    "message": "Memperbaiki inisialisasi navigasi agar halaman pertama selalu diaktifkan saat AM dibuka. Sebelumnya sistem dapat menganggap halaman sudah aktif sebelum kelas tampil diterapkan, sehingga konten halaman tidak muncul."
+  },
+  {
     "id": "am-navigation-stability-2026-12-22",
     "version": "Navigation Stability",
     "date": "2026-12-22T16:45:00+07:00",
