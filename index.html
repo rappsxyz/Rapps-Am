@@ -16,8 +16,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=am-modern-dark-v15">
-  <link rel="stylesheet" href="./tools.css?v=am-modern-dark-v15">
+  <link rel="stylesheet" href="./styles.css?v=am-modern-dark-v16">
+  <link rel="stylesheet" href="./tools.css?v=am-modern-dark-v16">
 
   <style>
     .christmas-popup-backdrop{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.72);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);opacity:0;visibility:hidden;transition:opacity .28s ease,visibility .28s ease}
@@ -126,18 +126,31 @@
   </dialog>
   
   <dialog id="generatorSuccessDialog" class="auth-dialog generator-success-dialog">
-    <div class="eyebrow">ALIGHT MOTION / SELESAI</div>
-    <h2>PROSES<br><span>BERHASIL.</span></h2>
+    <div class="success-modal-topline">
+      <span class="success-kicker">AM / GENERATOR</span>
+      <span class="success-state"><i></i> COMPLETED</span>
+    </div>
+    <div class="success-heading">
+      <span class="success-index">01 — RESULT</span>
+      <h2>PROSES<br><span>BERHASIL.</span></h2>
+      <p>Permintaan selesai diproses. Rincian hasil tersimpan di bawah.</p>
+    </div>
     <section class="generator-success-card">
-      <strong class="generator-success-title">✓ AM PREMIUM BERHASIL</strong>
-      <small>PROSES SELESAI · DETAIL PEMBUATAN</small>
+      <div class="success-card-head">
+        <div class="success-check" aria-hidden="true">✓</div>
+        <div>
+          <strong class="generator-success-title">AM PREMIUM BERHASIL</strong>
+          <small>STATUS PEMBUATAN <b>SUCCESS</b></small>
+        </div>
+      </div>
       <pre id="generatorSuccessDetails" class="generator-success-details"></pre>
-      <button type="button" class="button button-outline full" id="generatorSuccessCopy">SALIN HASIL ↗</button>
+      <button type="button" class="button button-outline full" id="generatorSuccessCopy"><span>SALIN RINCIAN</span><span aria-hidden="true">↗</span></button>
     </section>
     <div class="generator-success-actions">
-      <button type="button" class="button button-red" id="generatorCreateAgain">BUAT LAGI ↻</button>
-      <button type="button" class="button button-dark" id="generatorSuccessBack">KEMBALI</button>
+      <button type="button" class="button button-red" id="generatorCreateAgain">BUAT LAGI <span aria-hidden="true">↻</span></button>
+      <button type="button" class="button button-dark" id="generatorSuccessBack">KEMBALI <span aria-hidden="true">←</span></button>
     </div>
+    <div class="success-modal-footer"><span>AM MULTI SERVICE</span><span>CREATED BY RAPPSXYZ</span></div>
   </dialog>
 
   <div class="christmas-popup-backdrop" id="christmasPopup" aria-hidden="true">
@@ -172,14 +185,14 @@
   <div id="toast" class="toast" role="status"></div>
   <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-  <script type="module" src="./app.js?v=am-modern-dark-v15"></script>
-  <script type="module" src="./preset-player.js?v=am-modern-dark-v15"></script>
-  <script type="module" src="./tools.js?v=am-modern-dark-v15"></script>
+  <script type="module" src="./app.js?v=am-modern-dark-v16"></script>
+  <script type="module" src="./preset-player.js?v=am-modern-dark-v16"></script>
+  <script type="module" src="./tools.js?v=am-modern-dark-v16"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", async () => {
         try {
-          const registration = await navigator.serviceWorker.register("./service-worker.js?v=am-modern-dark-v15", {
+          const registration = await navigator.serviceWorker.register("./service-worker.js?v=am-modern-dark-v16", {
             scope: "./",
             updateViaCache: "none"
           });
