@@ -1,10 +1,10 @@
 [
   {
-    "id": "am-success-modal-modern-dark-2026-12-22-v17",
-    "version": "AM UI Update v17",
+    "id": "am-success-modal-soft-dark-2026-12-22-v18",
+    "version": "AM UI Update v18",
     "date": "2026-12-22T18:23:00+07:00",
-    "title": "Memperbarui tampilan hasil AM Premium",
+    "title": "Melembutkan tampilan hasil AM Premium",
     "type": "update",
-    "message": "Halaman hasil berhasil kini memakai tampilan Modern Dark dengan aksen oranye, status proses yang lebih jelas, dan tata letak rincian yang dirapikan."
+    "message": "Popup hasil AM Premium kini memakai sudut membulat, border halus, dan tanpa bayangan keras bergaya Manga."
   }
 ]
