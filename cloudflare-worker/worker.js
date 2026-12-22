@@ -188,7 +188,25 @@ export default {async fetch(request,env){
   }
   return json({error:"Not found"},404);
  }catch(e){console.error("[AM API ERROR]",{url:new URL(request.url).pathname,message:String(e?.message||e),stack:e?.stack||null});return json({error:"Terjadi kesalahan pada server."},500);}
-}};
+},
+async scheduled(controller,env){
+ try{
+  const d=await readDB(env),now=Date.now(),expiry=86400000;let changed=false;
+  for(const user of d.users){
+   const readAt=user.read_announcements_at&&typeof user.read_announcements_at==="object"&&!Array.isArray(user.read_announcements_at)?{...user.read_announcements_at}:{};
+   const legacy=Array.isArray(user.read_announcements)?user.read_announcements:[];
+   for(const id of legacy)if(!Object.prototype.hasOwnProperty.call(readAt,id)){readAt[id]=now;changed=true;}
+   const hidden=new Set(Array.isArray(user.hidden_announcements)?user.hidden_announcements:[]);
+   for(const [id,at] of Object.entries(readAt))if(!Number.isFinite(Number(at))||now-Number(at)>=expiry){delete readAt[id];hidden.add(id);changed=true;}
+   const next=Object.keys(readAt);if(JSON.stringify(legacy)!==JSON.stringify(next))changed=true;
+   if(legacy.length||Object.keys(readAt).length||user.read_announcements_at){user.read_announcements_at=readAt;user.read_announcements=next;}
+   if(JSON.stringify(user.hidden_announcements||[])!==JSON.stringify([...hidden]))changed=true;
+   user.hidden_announcements=[...hidden];
+  }
+  if(changed)await writeDB(env,d);
+ }catch(error){console.error("[AM ANNOUNCEMENT CLEANUP]",String(error?.message||error));}
+}
+};
 function getRole(user){if(!user)return "MEMBER";if(String(user.username||"").toLowerCase()==="rappsxyz00")return "DEVELOPER";const role=String(user.role||"MEMBER").toUpperCase();return ["MEMBER","PREMIUM","MODERATOR","ADMIN","DEVELOPER"].includes(role)?role:"MEMBER";}
 function roleRank(role){return ({MEMBER:0,PREMIUM:1,MODERATOR:2,ADMIN:3,DEVELOPER:4})[role]??0;}
 function announcementLabel(x){const role=String(x.role||"MEMBER").toUpperCase(),message=String(x.message||"").slice(0,500);return role==="DEVELOPER"?"[ PENGUMUMAN RESMI ] "+message+" [ DEVELOPER ]":"[ "+role+" ] "+message;}
