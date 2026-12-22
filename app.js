@@ -878,6 +878,7 @@ function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;",
 
 let announcementPopupTimer=null,announcementPopupId=null;
 let announcementLoadSequence=0;
+let announcementLoadInFlight=false;
 const ANNOUNCEMENT_POPUP_SEEN="am_announcement_popup_seen_v1";
 function popupSeenIds(){try{return JSON.parse(sessionStorage.getItem(ANNOUNCEMENT_POPUP_SEEN)||"[]")}catch{return[]}}
 function markPopupSeen(id){const ids=popupSeenIds();if(!ids.includes(id))ids.push(id);sessionStorage.setItem(ANNOUNCEMENT_POPUP_SEEN,JSON.stringify(ids.slice(-100)));}
@@ -1068,4 +1069,4 @@ loadSupportLinks();
 window.addEventListener("am:auth",()=>{const panel=$("supportLinksPanel");if(panel){const isOwner=String(currentUser?.username||"").toLowerCase()==="rappsxyz00"&&currentRole==="DEVELOPER";panel.classList.toggle("hidden",!isOwner);if(isOwner)loadSupportEditor();}});
 
 loadGlobalActivity();setInterval(loadGlobalActivity,15000);
-setInterval(()=>{if(currentUser?.token&&!document.hidden)loadAnnouncements();},15000);
+setInterval(()=>{if(currentUser?.token&&!document.hidden&&document.getElementById("page-inbox")?.classList.contains("active"))loadAnnouncements(false);},60000);
