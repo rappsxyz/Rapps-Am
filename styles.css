@@ -914,3 +914,25 @@ dialog.generator-success-dialog::backdrop{
   dialog.generator-success-dialog{padding:22px!important}
   .generator-success-actions{grid-template-columns:1fr 1fr}
 }
+
+
+/* Global scroll lock: dialogs and the navigation drawer must not move the page behind them. */
+html:has(body.modal-open),
+html:has(body.menu-open){
+  overflow:hidden!important;
+  overscroll-behavior:none!important;
+}
+body.modal-open,
+body.menu-open{
+  overflow:hidden!important;
+  overscroll-behavior:none!important;
+  touch-action:pan-x!important;
+}
+body.modal-open dialog[open]{
+  overscroll-behavior:contain;
+  touch-action:pan-y;
+}
+body.menu-open .menu-drawer{
+  overscroll-behavior:contain!important;
+  touch-action:pan-y;
+}
