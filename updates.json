@@ -1,10 +1,10 @@
 [
   {
-    "id": "am-orange-fiber-hero-2026-12-22-v20",
-    "version": "AM UI Update v20",
-    "date": "2026-12-22T19:30:00+07:00",
-    "title": "Aksen Orange Fiber pada panel utama",
-    "type": "update",
-    "message": "Panel layanan utama mendapat tekstur diagonal oranye gelap bercampur hitam. Kartu lain tetap menggunakan warna dark charcoal agar aksen tidak berlebihan."
+    "id": "am-orange-fiber-mobile-layout-2026-12-22-v21",
+    "version": "AM UI Update v21",
+    "date": "2026-12-22T20:00:00+07:00",
+    "title": "Memperbaiki layout panel layanan di HP",
+    "type": "fix",
+    "message": "Memperbaiki susunan panel Alight Motion di layar kecil agar ikon dan deskripsi tampil berdampingan, tidak bertumpuk atau terpotong. Tekstur Orange Fiber tetap dipertahankan."
   }
 ]
