@@ -1476,3 +1476,48 @@ dialog::backdrop{background:rgba(4,6,8,.76);backdrop-filter:blur(10px);-webkit-b
   .service-main h3{font-size:18px!important}
   .service-main p{font-size:9px!important}
 }
+
+
+/* AM v22 — compact mobile service panel; explicit grid prevents stacked oversized layout. */
+@media(max-width:600px){
+  .service-main{
+    display:grid!important;
+    grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr)!important;
+    grid-template-rows:minmax(0,1fr)!important;
+    align-items:center!important;
+    align-content:center!important;
+    gap:12px!important;
+    height:270px!important;
+    min-height:270px!important;
+    max-height:270px!important;
+    padding:38px 14px 16px!important;
+  }
+  .service-main>.service-graphic{
+    display:grid!important;
+    width:100%!important;
+    height:118px!important;
+    min-height:0!important;
+    margin:0!important;
+    transform:none!important;
+    overflow:hidden!important;
+    border-radius:16px!important;
+    box-shadow:none!important;
+  }
+  .service-main>.service-graphic>img.service-app-icon{
+    width:clamp(78px,23vw,102px)!important;
+    height:clamp(78px,23vw,102px)!important;
+    max-width:100%!important;
+    max-height:100%!important;
+    object-fit:contain!important;
+  }
+  .service-main>div:last-child{min-width:0!important;padding:0!important}
+  .service-main h3{font-size:clamp(18px,4.8vw,22px)!important;line-height:1.02!important;margin:7px 0!important}
+  .service-main p{font-size:9px!important;line-height:1.45!important;margin:0 0 9px!important}
+  .service-main .button{min-height:36px!important;font-size:8px!important;padding:8px 9px!important;gap:5px!important;white-space:nowrap}
+}
+@media(max-width:360px){
+  .service-main{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)!important;gap:8px!important;padding-inline:10px!important}
+  .service-main>.service-graphic{height:108px!important}
+  .service-main h3{font-size:17px!important}
+  .service-main p{font-size:8px!important}
+}
