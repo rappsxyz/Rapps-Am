@@ -1,4 +1,4 @@
-const CACHE_NAME = "am-shell-v3";
+const CACHE_NAME = "am-shell-v4";
 const CACHE_PREFIX = "am-shell-";
 
 const APP_SHELL = [
@@ -30,22 +30,6 @@ self.addEventListener("activate", (event) => {
   })());
 });
 
-async function networkFirst(request, cacheKey = request) {
-  const cache = await caches.open(CACHE_NAME);
-  try {
-    // Revalidate with the server so installed PWAs do not keep old assets.
-    const response = await fetch(request, { cache: "no-cache" });
-    if (response && response.ok && (response.type === "basic" || response.type === "default")) {
-      await cache.put(cacheKey, response.clone());
-    }
-    return response;
-  } catch (error) {
-    const cached = await cache.match(request) || await cache.match(request, { ignoreSearch: true }) || await cache.match(cacheKey);
-    if (cached) return cached;
-    throw error;
-  }
-}
-
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET") return;
@@ -53,20 +37,41 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Never cache API, authentication, or other user-specific responses.
   const path = url.pathname.replace(/\\/+$/, "") || "/";
   if (path === "/api" || path.startsWith("/api/") ||
       path === "/auth" || path.startsWith("/auth/")) return;
 
+  // App navigation: try the live page first, keep the cached shell for offline use.
   if (request.mode === "navigate") {
-    event.respondWith(networkFirst(request, "./index.html").catch(async () =>
-      (await caches.match("./index.html")) || (await caches.match("./"))));
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(request, { cache: "no-cache" });
+        if (response && response.ok) {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put("./index.html", response.clone());
+        }
+        return response;
+      } catch {
+        return (await caches.match("./index.html")) || (await caches.match("./"));
+      }
+    })());
     return;
   }
 
-  // Static same-origin assets use network-first with an offline cache fallback.
+  // Keep app assets stable during in-app menu changes. The new cache version
+  // is populated during install; updates are picked up when the new worker activates.
   const isStaticAsset = /\\.(?:css|js|mjs|png|jpe?g|webp|svg|ico|woff2?|ttf)$/i.test(url.pathname);
   if (isStaticAsset) {
-    event.respondWith(networkFirst(request));
+    event.respondWith((async () => {
+      const cached = await caches.match(request) ||
+        await caches.match(request, { ignoreSearch: true });
+      if (cached) return cached;
+      const response = await fetch(request);
+      if (response && response.ok) {
+        const cache = await caches.open(CACHE_NAME);
+        await cache.put(request, response.clone());
+      }
+      return response;
+    })());
   }
 });
