@@ -901,6 +901,30 @@ function showAnnouncementPopup(item){
  track.textContent=String(item.message||"");p.classList.add("is-visible");
  announcementPopupTimer=setTimeout(closeAnnouncementPopup,60000);
 }
+async function readAnnouncementJsonLimited(response,maxBytes=131072){
+ const declared=Number(response.headers.get("content-length")||0);
+ if(declared>maxBytes)throw new Error("Respons pengumuman terlalu besar.");
+ if(!response.body?.getReader){
+  const raw=await response.text();
+  if(new TextEncoder().encode(raw).byteLength>maxBytes)throw new Error("Respons pengumuman terlalu besar.");
+  return JSON.parse(raw||"{}");
+ }
+ const reader=response.body.getReader(),decoder=new TextDecoder();
+ let total=0,raw="";
+ try{
+  while(true){
+   const part=await reader.read();
+   if(part.done)break;
+   total+=part.value.byteLength;
+   if(total>maxBytes){await reader.cancel();throw new Error("Respons pengumuman melewati batas aman.");}
+   raw+=decoder.decode(part.value,{stream:true});
+  }
+  raw+=decoder.decode();
+  return JSON.parse(raw||"{}");
+ }finally{
+  try{reader.releaseLock();}catch{}
+ }
+}
 let announcementItemsCache=[];
 function renderAnnouncementTabs(){
  const box=$("notificationList");if(!box)return;
@@ -949,21 +973,22 @@ async function loadAnnouncements(allowPopup=true,force=false){
   const localLatest=announcementItemsCache[0];
   if(allowPopup&&localLatest&&!popupSeenIds().includes(localLatest.id))showAnnouncementPopup(localLatest);
 
-  // TEMP DIAGNOSTIC: isolate the authenticated announcements API from the mobile freeze.
-  // Keep the local updates.json feed available while testing.
-  window.amAnnouncementsFetchedAt=Date.now();
-  return;
-
   // Load signed-in announcements only after the local feed is already visible.
   if(currentUser?.token){
    try{
-    const d=await api("/announcements",{auth:true,signal:AbortSignal.timeout(7000)});
+    const response=await fetch(API+"/announcements",{cache:"no-store",signal:AbortSignal.timeout(7000),headers:{Authorization:"Bearer "+currentUser.token}});
+    if(!response.ok)throw new Error("Announcements HTTP "+response.status);
+    const d=await readAnnouncementJsonLimited(response);
     if(loadId!==announcementLoadSequence)return;
-    const serverUpdates=Array.isArray(d.announcements)?d.announcements.slice(0,20):[];
+    const serverUpdates=Array.isArray(d.announcements)?d.announcements.slice(0,20).map(item=>({
+     id:String(item?.id||"").slice(0,100),
+     message:String(item?.message||"").slice(0,500),
+     created_at:Number(item?.created_at)||0
+    })).filter(item=>item.id||item.message):[];
     const merged=[...localItems,...serverUpdates];
     announcementItemsCache=merged.sort((a,b)=>{
-     const da=new Date(a.date||a.created_at||a.createdAt||a.timestamp||0).getTime()||0;
-     const db=new Date(b.date||b.created_at||b.createdAt||b.timestamp||0).getTime()||0;
+     const da=Number(a.created_at)||new Date(a.date||a.createdAt||a.timestamp||0).getTime()||0;
+     const db=Number(b.created_at)||new Date(b.date||b.createdAt||b.timestamp||0).getTime()||0;
      return db-da;
     }).slice(0,20);
     window.amAnnouncementsFetchedAt=Date.now();
