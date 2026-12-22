@@ -16,8 +16,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=am-orange-fiber-v23">
-  <link rel="stylesheet" href="./tools.css?v=am-orange-fiber-v23">
+  <link rel="stylesheet" href="./styles.css?v=am-orange-fiber-v24">
+  <link rel="stylesheet" href="./tools.css?v=am-orange-fiber-v24">
 
   <style>
     .christmas-popup-backdrop{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.72);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);opacity:0;visibility:hidden;transition:opacity .28s ease,visibility .28s ease}
@@ -185,14 +185,14 @@
   <div id="toast" class="toast" role="status"></div>
   <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-  <script type="module" src="./app.js?v=am-orange-fiber-v23"></script>
-  <script type="module" src="./preset-player.js?v=am-orange-fiber-v23"></script>
-  <script type="module" src="./tools.js?v=am-orange-fiber-v23"></script>
+  <script type="module" src="./app.js?v=am-orange-fiber-v24"></script>
+  <script type="module" src="./preset-player.js?v=am-orange-fiber-v24"></script>
+  <script type="module" src="./tools.js?v=am-orange-fiber-v24"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", async () => {
         try {
-          const registration = await navigator.serviceWorker.register("./service-worker.js?v=am-orange-fiber-v23", {
+          const registration = await navigator.serviceWorker.register("./service-worker.js?v=am-orange-fiber-v24", {
             scope: "./",
             updateViaCache: "none"
           });
