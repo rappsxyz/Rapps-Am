@@ -1637,3 +1637,47 @@ dialog::backdrop{background:rgba(4,6,8,.76);backdrop-filter:blur(10px);-webkit-b
   .service-main>.service-graphic{height:88px!important;min-height:88px!important}
   .service-main>.service-graphic>img.service-app-icon{width:78px!important;height:78px!important;max-width:78px!important;max-height:78px!important}
 }
+
+
+/* AM v27 — restore the original Alight Motion artwork exactly. */
+.service-main .service-graphic{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  overflow:visible!important;
+}
+.service-main .service-graphic .service-app-icon{
+  display:block!important;
+  width:112px!important;
+  height:112px!important;
+  max-width:112px!important;
+  max-height:112px!important;
+  object-fit:contain!important;
+  mix-blend-mode:normal!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+@media(max-width:600px){
+  .service-main>.service-graphic{
+    height:132px!important;
+    min-height:132px!important;
+    background:transparent!important;
+    border:0!important;
+    box-shadow:none!important;
+    overflow:visible!important;
+  }
+  .service-main>.service-graphic>img.service-app-icon{
+    width:112px!important;
+    height:112px!important;
+    max-width:112px!important;
+    max-height:112px!important;
+    mix-blend-mode:normal!important;
+    border-radius:0!important;
+  }
+}
+@media(max-width:360px){
+  .service-main>.service-graphic{height:120px!important;min-height:120px!important}
+  .service-main>.service-graphic>img.service-app-icon{width:104px!important;height:104px!important;max-width:104px!important;max-height:104px!important}
+}
