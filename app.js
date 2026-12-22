@@ -900,35 +900,13 @@ async function markAnnouncementRead(id,button,fromPopup=false){
 let announcementItemsCache=[];
 function renderAnnouncementTabs(){
  const box=$("notificationList");if(!box)return;
- const items=announcementItemsCache,unread=items.filter(x=>!x.read),read=items.filter(x=>x.read);
  box.replaceChildren();
- const count=document.createElement("span");count.className="notification-unread-count";count.textContent=unread.length+" BELUM DIBACA";box.append(count);
- const tabs=document.createElement("div");tabs.className="notification-tabs";
- [["unread","Belum dibaca",unread.length],["read","Sudah dibaca",read.length]].forEach(([key,label,total])=>{
-  const tab=document.createElement("button");tab.type="button";tab.className="notification-tab"+(activeAnnouncementTab===key?" active":"");tab.textContent=label+" · "+total;
-  tab.setAttribute("aria-pressed",String(activeAnnouncementTab===key));
-  tab.addEventListener("click",()=>{if(activeAnnouncementTab===key)return;activeAnnouncementTab=key;renderAnnouncementTabs();});tabs.append(tab);
- });
- box.append(tabs);
- const scroll=document.createElement("div");scroll.className="notification-items-scroll";box.append(scroll);
- const visible=activeAnnouncementTab==="unread"?unread:read;
- if(!visible.length){const empty=document.createElement("p");empty.className="empty-state";empty.textContent=activeAnnouncementTab==="unread"?"Tidak ada notifikasi yang belum dibaca.":"Belum ada notifikasi yang sudah dibaca.";scroll.append(empty);}
- visible.forEach(x=>{
-  const card=document.createElement("article");card.className="notification-item announcement-item "+(x.read?"is-read":"is-unread");
-  const tag=document.createElement("div");tag.className="announcement-tag";tag.textContent=x.role==="DEVELOPER"?"[ PENGUMUMAN ]":"[ "+String(x.role||"MEMBER")+" ]";
-  if(x.role==="DEVELOPER"){const badge=document.createElement("span");badge.className="announcement-inline-badge";badge.textContent="DEVELOPER ✓";tag.append(" ",badge);}
-  const message=document.createElement("strong");message.textContent=String(x.message||"");
-  const author=document.createElement("p");author.textContent=String(x.username||"")+" · "+String(x.role||"");
-  const time=document.createElement("time");time.textContent=new Date(Number(x.created_at)||Date.now()).toLocaleString("id-ID");
-  const state=document.createElement("span");state.className="announcement-read-state";state.textContent=x.read?"SUDAH DIBACA":"BELUM DIBACA";
-  card.append(tag,message,author,time,state);
-  if(!x.read){const readButton=document.createElement("button");readButton.className="announcement-read-button";readButton.textContent="TANDAI SUDAH DIBACA";readButton.addEventListener("click",()=>markAnnouncementRead(x.id,readButton,false));card.append(readButton);}
-  const hide=document.createElement("button");hide.className="announcement-delete announcement-hide-button";hide.textContent="HAPUS DARI RIWAYAT SAYA";hide.addEventListener("click",async()=>{if(!confirm("Hapus notifikasi ini dari riwayat akun lu? Notifikasi pengguna lain tidak terpengaruh."))return;hide.disabled=true;try{await api("/announcements/hide",{method:"POST",auth:true,body:JSON.stringify({id:x.id})});if(announcementPopupId===x.id)closeAnnouncementPopup();toast("Notifikasi dihapus dari riwayat akun.");await loadAnnouncements(false);}catch(e){toast(e.message);}finally{hide.disabled=false;}});
-  card.append(hide);
-  if(x.can_delete){const del=document.createElement("button");del.className="announcement-delete announcement-global-delete";del.textContent="HAPUS GLOBAL";del.addEventListener("click",async()=>{if(!confirm("Hapus pengumuman ini untuk SEMUA pengguna?"))return;del.disabled=true;try{const result=await api("/announcements/"+encodeURIComponent(x.id),{method:"DELETE",auth:true});toast(result.deleted_count?"Pengumuman berhasil dihapus untuk semua pengguna.":"Pengumuman tidak ditemukan.");await loadAnnouncements(false);await loadGlobalActivity();}catch(e){toast("Gagal hapus global: "+e.message);}finally{del.disabled=false;}});card.append(del);}
-  scroll.append(card);
- });
+ const note=document.createElement("p");
+ note.className="empty-state notification-announcement-note";
+ note.textContent="Pengumuman terbaru akan muncul sebagai pop-up.";
+ box.append(note);
 }
+
 async function loadAnnouncements(allowPopup=true){
  if(!currentUser?.token)return;
  const loadId=++announcementLoadSequence;
