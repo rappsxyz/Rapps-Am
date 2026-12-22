@@ -1,10 +1,10 @@
 [
   {
-    "id": "am-latest-update-only-2026-12-22",
-    "version": "AM Recovery v9",
-    "date": "2026-12-22T17:12:00+07:00",
-    "title": "Pemulihan AM dan sistem pembaruan",
+    "id": "am-mobile-inbox-render-fix-2026-12-22",
+    "version": "AM Mobile Fix v10",
+    "date": "2026-12-22T18:00:00+07:00",
+    "title": "Perbaikan halaman Pembaruan di HP",
     "type": "fix",
-    "message": "Deployment AM sudah berhasil diperbaiki dan cache PWA diperbarui ke v9. Pusat Pembaruan kini hanya menyimpan satu catatan terbaru; saat ada pembaruan berikutnya, catatan sebelumnya akan digantikan agar daftar tidak menumpuk."
+    "message": "Daftar pembaruan lokal kini ditampilkan lebih dulu tanpa menunggu API akun. Pengumuman server dimuat setelahnya, dengan batas tampilan agar halaman lebih ringan di perangkat mobile."
   }
 ]
