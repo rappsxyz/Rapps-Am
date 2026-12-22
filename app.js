@@ -836,6 +836,7 @@ function updateRoleToolsNav(role){
 function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 
 let announcementPopupTimer=null,announcementPopupId=null;
+let announcementLoadSequence=0;
 const ANNOUNCEMENT_POPUP_SEEN="am_announcement_popup_seen_v1";
 function popupSeenIds(){try{return JSON.parse(sessionStorage.getItem(ANNOUNCEMENT_POPUP_SEEN)||"[]")}catch{return[]}}
 function markPopupSeen(id){const ids=popupSeenIds();if(!ids.includes(id))ids.push(id);sessionStorage.setItem(ANNOUNCEMENT_POPUP_SEEN,JSON.stringify(ids.slice(-100)));}
@@ -864,8 +865,13 @@ function showAnnouncementPopup(item){
 }
 async function loadAnnouncements(allowPopup=true){
  if(!currentUser?.token)return;
+ const loadId=++announcementLoadSequence;
  try{
-  const d=await api("/announcements",{auth:true}),items=Array.isArray(d.announcements)?d.announcements:[],box=$("notificationList");if(!box)return;
+  const d=await api("/announcements",{auth:true});
+  // Polling berkala dan klik tab bisa berjalan bersamaan. Abaikan respons lama
+  // agar tidak menimpa daftar yang sudah dirender oleh permintaan terbaru.
+  if(loadId!==announcementLoadSequence||!currentUser?.token)return;
+  const items=Array.isArray(d.announcements)?d.announcements:[],box=$("notificationList");if(!box)return;
   const unread=items.filter(x=>!x.read),read=items.filter(x=>x.read);
   box.replaceChildren();
   const count=document.createElement("div");count.className="notification-unread-count";count.textContent=unread.length+" BELUM DIBACA";box.append(count);
