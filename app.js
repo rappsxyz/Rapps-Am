@@ -434,7 +434,7 @@ $("generatorForm").addEventListener("submit", async (event) => {
   }
 });
 
-$("themeToggle").addEventListener("click", () => { document.body.classList.toggle("dark"); if(window.lucide)window.lucide.createIcons(); });
+// AM now uses one permanent Modern Dark theme; no legacy light/dark toggle.
 setAuthMode(false);
 setSignedIn(null, false);
 async function restoreSession() {
