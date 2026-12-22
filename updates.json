@@ -1,10 +1,10 @@
 [
   {
-    "id": "am-restore-original-service-icon-2026-12-22-v26",
-    "version": "AM UI Update v26",
-    "date": "2026-12-22T21:55:00+07:00",
-    "title": "Mengembalikan ikon AM asli",
+    "id": "am-restore-exact-original-icon-2026-12-22-v27",
+    "version": "AM UI Update v27",
+    "date": "2026-12-22T22:05:00+07:00",
+    "title": "Memulihkan tampilan ikon AM asli",
     "type": "fix",
-    "message": "Mengembalikan gambar ikon layanan Alight Motion ke aset asli. Tidak mengganti desain atau bentuk ikon; hanya mempertahankan pengaturan ukuran agar tetap proporsional di kartu."
+    "message": "Memulihkan gambar ikon AM asli tanpa efek blending atau perubahan bentuk. Menghapus tampilan mark alternatif dari kartu layanan dan memaksa pemuatan ulang aset ikon asli."
   }
 ]
