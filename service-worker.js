@@ -1,4 +1,6 @@
-const CACHE_NAME = "am-shell-v2";
+const CACHE_NAME = "am-shell-v3";
+const CACHE_PREFIX = "am-shell-";
+
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -11,59 +13,60 @@ const APP_SHELL = [
 ];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_SHELL))
-      .then(() => self.skipWaiting())
-  );
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await cache.addAll(APP_SHELL);
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(
-        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
-      ))
-      .then(() => self.clients.claim())
-  );
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys
+      .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
+      .map((key) => caches.delete(key)));
+    await self.clients.claim();
+  })());
 });
+
+async function networkFirst(request, cacheKey = request) {
+  const cache = await caches.open(CACHE_NAME);
+  try {
+    // Revalidate with the server so installed PWAs do not keep old assets.
+    const response = await fetch(request, { cache: "no-cache" });
+    if (response && response.ok && (response.type === "basic" || response.type === "default")) {
+      await cache.put(cacheKey, response.clone());
+    }
+    return response;
+  } catch (error) {
+    const cached = await cache.match(request) || await cache.match(cacheKey);
+    if (cached) return cached;
+    throw error;
+  }
+}
 
 self.addEventListener("fetch", (event) => {
   const request = event.request;
+  if (request.method !== "GET") return;
+
   const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
 
-  if (request.method !== "GET" || url.origin !== self.location.origin) return;
-
-  // Never cache API/auth responses or user-specific data.
-  const pathParts = url.pathname.split("/").filter(Boolean);
-  if (pathParts[0] === "api" || pathParts[0] === "auth") return;
+  // Never cache API, authentication, or other user-specific responses.
+  const path = url.pathname.replace(/\\/+$/, "") || "/";
+  if (path === "/api" || path.startsWith("/api/") ||
+      path === "/auth" || path.startsWith("/auth/")) return;
 
   if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copy));
-          }
-          return response;
-        })
-        .catch(async () => (await caches.match("./index.html")) || (await caches.match("./")))
-    );
+    event.respondWith(networkFirst(request, "./index.html").catch(async () =>
+      (await caches.match("./index.html")) || (await caches.match("./"))));
     return;
   }
 
-  // Cache only static same-origin assets; always prefer the cached shell.
-  const extension = url.pathname.split(".").pop().toLowerCase();
-  if (["css", "js", "png", "svg", "webp", "ico", "woff", "woff2"].includes(extension)) {
-    event.respondWith(
-      caches.match(request).then((cached) => cached || fetch(request).then((response) => {
-        if (response.ok) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-        }
-        return response;
-      }))
-    );
+  // Static same-origin assets use network-first with an offline cache fallback.
+  const isStaticAsset = /\\.(?:css|js|mjs|png|jpe?g|webp|svg|ico|woff2?|ttf)$/i.test(url.pathname);
+  if (isStaticAsset) {
+    event.respondWith(networkFirst(request));
   }
 });
