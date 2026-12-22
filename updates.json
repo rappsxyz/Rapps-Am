@@ -1,5 +1,13 @@
 [
   {
+    "id": "am-navigation-stability-2026-12-22",
+    "version": "Navigation Stability",
+    "date": "2026-12-22T16:45:00+07:00",
+    "title": "Optimasi perpindahan menu",
+    "type": "fix",
+    "message": "Navigasi kini menggabungkan tap yang sangat berdekatan dalam satu frame, menghindari render ulang halaman yang sama, dan hanya memperbarui elemen halaman yang berubah. Tujuannya mengurangi pekerjaan browser saat berpindah menu dengan cepat."
+  },
+  {
     "id": "am-mobile-render-stability-2026-12-22",
     "version": "Mobile Stability",
     "date": "2026-12-22T16:30:00+07:00",
