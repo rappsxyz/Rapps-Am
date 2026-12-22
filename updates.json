@@ -1,10 +1,10 @@
 [
   {
-    "id": "am-server-database-read-fix-2026-12-22-v13",
-    "version": "AM Server Fix v13",
-    "date": "2026-12-22T18:10:00+07:00",
-    "title": "Memperbaiki pembacaan database server",
+    "id": "am-android-navigation-performance-2026-12-22-v14",
+    "version": "AM Mobile Fix v14",
+    "date": "2026-12-22T18:30:00+07:00",
+    "title": "Meringankan animasi navigasi di Android",
     "type": "fix",
-    "message": "API AM kini membaca users.json sebagai konten JSON mentah dari GitHub dan memvalidasi respons sebelum diproses, untuk mencegah error server saat masuk dan memuat data akun."
+    "message": "Animasi blur dan transform berat pada pergantian halaman dinonaktifkan di perangkat mobile agar perpindahan menu Pembaruan dan halaman lain lebih ringan. Cache aset diperbarui."
   }
 ]
