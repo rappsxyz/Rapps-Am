@@ -40,7 +40,7 @@ async function networkFirst(request, cacheKey = request) {
     }
     return response;
   } catch (error) {
-    const cached = await cache.match(request) || await cache.match(cacheKey);
+    const cached = await cache.match(request) || await cache.match(request, { ignoreSearch: true }) || await cache.match(cacheKey);
     if (cached) return cached;
     throw error;
   }
