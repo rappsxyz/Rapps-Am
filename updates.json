@@ -1,10 +1,10 @@
 [
   {
-    "id": "am-mobile-inbox-render-fix-2026-12-22",
-    "version": "AM Mobile Fix v10",
+    "id": "am-mobile-inbox-stability-2026-12-22",
+    "version": "AM Mobile Fix v11",
     "date": "2026-12-22T18:00:00+07:00",
-    "title": "Perbaikan halaman Pembaruan di HP",
+    "title": "Stabilitas menu Pembaruan di HP",
     "type": "fix",
-    "message": "Daftar pembaruan lokal kini ditampilkan lebih dulu tanpa menunggu API akun. Pengumuman server dimuat setelahnya, dengan batas tampilan agar halaman lebih ringan di perangkat mobile."
+    "message": "Menu Pembaruan kini mengambil data akun hanya saat dibuka, memakai cache sementara, dan endpoint baca pengumuman tidak lagi menulis database saat GET. Tampilan lokal tetap tersedia sebagai cadangan."
   }
 ]
