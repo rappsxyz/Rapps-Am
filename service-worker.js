@@ -1,4 +1,4 @@
-const CACHE_NAME = "am-shell-v27-force-original-icon";
+const CACHE_NAME = "am-shell-v28-service-grid-position-fix";
 const CACHE_PREFIX = "am-shell-";
 
 const APP_SHELL = [
