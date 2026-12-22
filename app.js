@@ -935,6 +935,8 @@ function renderAnnouncementTabs(){
 }
 
 async function loadAnnouncements(allowPopup=true){
+ if(announcementLoadInFlight)return;
+ announcementLoadInFlight=true;
  const loadId=++announcementLoadSequence;
  try{
   const updateResponse=await fetch("./updates.json",{cache:"no-store"});
@@ -962,7 +964,11 @@ async function loadAnnouncements(allowPopup=true){
   const box=$("notificationList");
   if(box){box.replaceChildren();const note=document.createElement("p");note.className="empty-state notification-announcement-note";note.textContent="Pembaruan belum dapat dimuat. Coba muat ulang halaman.";box.append(note);}
  }
+ }finally{
+  announcementLoadInFlight=false;
+ }
 }
+window.addEventListener("am:page",event=>{if(event.detail?.page==="inbox")loadAnnouncements(false);});
 async function loadAdminUsers(){
  if(!currentUser?.token)return;
  try{const d=await api("/admin/users",{auth:true}),box=$("adminUserList");if(!box)return;
