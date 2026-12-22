@@ -1,10 +1,10 @@
 [
   {
-    "id": "am-orange-fiber-icon-only-title-2026-12-22-v24",
-    "version": "AM UI Update v24",
-    "date": "2026-12-22T21:30:00+07:00",
-    "title": "Merapikan ikon dan judul layanan",
-    "type": "update",
-    "message": "Menghilangkan panel gelap di belakang ikon Alight Motion agar tampil lebih menyatu dengan tekstur kartu, serta memperbesar judul layanan."
+    "id": "am-transparent-mark-no-square-2026-12-22-v25",
+    "version": "AM UI Update v25",
+    "date": "2026-12-22T21:45:00+07:00",
+    "title": "Menghilangkan kotak pada ikon AM",
+    "type": "fix",
+    "message": "Logo layanan kini memakai aset SVG transparan yang hanya menampilkan simbol AM, tanpa kotak hitam. Ukuran logo disesuaikan agar utuh dan tidak terpotong."
   }
 ]
