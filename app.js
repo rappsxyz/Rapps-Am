@@ -3,7 +3,6 @@ const SESSION_KEY = "am_premium_free_session_v1";
 const $ = (id) => document.getElementById(id);
 let currentUser = null;
 let currentRole = "GUEST";
-let activeAnnouncementTab = "unread";
 let isSignUp = false;
 let generatorStep = 0;
 let generatorMode = "personal";
@@ -493,7 +492,7 @@ window.addEventListener("focus", loadStats);
   const home = makePage("home","AM MULTI SERVICE / OVERVIEW","BERANDA <span>.</span>","STATUS AKUN<br>PEMAKAIAN HARIAN");
   const services = makePage("services","CHAPTER 01 / WORKSPACE","LAYANAN <span>.</span>","LAYANAN TERSEDIA<br>MULAI PROSES");
   const historyPage = makePage("history","CHAPTER 02 / ACTIVITY","RIWAYAT <span>.</span>","PERMINTAAN TERBARU<br>RIWAYAT PROSES");
-  const inbox = makePage("inbox","CHAPTER 03 / UPDATES","NOTIFIKASI <span>.</span>","INFO AKUN<br>DAN PENGUMUMAN");
+  const inbox = makePage("inbox","CHAPTER 03 / WHAT'S NEW","PEMBARUAN <span>.</span>","FITUR BARU<br>DAN PERBAIKAN");
   const system = makePage("system","SYSTEM / STATUS","SISTEM <span>.</span>","SERVER NETWORK<br>LIVE STATUS");
   const toolsPage = makePage("tools","CHAPTER 04 / PUBLIC API TOOLS","TOOLBOX <span>.</span>","ALAT BERBASIS API<br>RAPPSXYZ");
   const presetPlayerPage = makePage("preset-player","CHAPTER 05 / MOTION WORKSPACE","PRESET <span>PLAYER.</span>","PROYEK ALIGHT MOTION<br>RUANG EDITOR");
@@ -666,7 +665,7 @@ window.addEventListener("focus", loadStats);
   });
   if (window.lucide) window.lucide.createIcons();
   const managementPage = makePage("management","ROLE CONTROL / ADMINISTRATION","TOOLS <span>.</span>","ROLE MANAGEMENT<br>ANNOUNCEMENT CENTER");
-  managementPage.insertAdjacentHTML("beforeend", '<div class="role-tools-grid"><section class="comic-card"><div class="card-top"><span>ROLE MANAGEMENT</span><span class="card-symbol">◇</span></div><p class="role-tools-copy">Kelola akun sesuai tingkat akses role lu.</p><div id="adminUserList" class="admin-user-list"><p class="empty-state">Memuat pengguna…</p></div></section><section class="comic-card" id="announcementComposer"><div class="card-top"><span>ANNOUNCEMENT CENTER</span><span class="card-symbol">!</span></div><form id="announcementForm" class="announcement-form"><label for="announcementMessage">ISI PENGUMUMAN</label><textarea id="announcementMessage" maxlength="500" required placeholder="Tulis pengumuman…"></textarea><button class="button button-primary" type="submit">POST PENGUMUMAN ↗</button><p id="announcementStatus" class="empty-state"></p></form></section><section class="comic-card hidden" id="supportLinksPanel"><div class="card-top"><span>CS LINK CONFIGURATION</span><span class="card-symbol">↗</span></div><p class="role-tools-copy">Atur tautan WhatsApp dan Telegram yang tampil pada tombol CS di pojok kanan bawah website.</p><form id="supportLinksForm" class="announcement-form"><label for="supportWhatsapp">WHATSAPP CHANNEL</label><input id="supportWhatsapp" type="url" maxlength="300" required placeholder="https://whatsapp.com/channel/..."><label for="supportTelegram">TELEGRAM CHANNEL</label><input id="supportTelegram" type="url" maxlength="300" required placeholder="https://t.me/..."><button class="button button-primary" type="submit" id="supportLinksSave">SIMPAN LINK CS ↗</button><p id="supportLinksStatus" class="empty-state" role="status">Memuat konfigurasi…</p></form></section></div>');
+  managementPage.insertAdjacentHTML("beforeend", '<div class="role-tools-grid"><section class="comic-card"><div class="card-top"><span>ROLE MANAGEMENT</span><span class="card-symbol">◇</span></div><p class="role-tools-copy">Kelola akun sesuai tingkat akses role lu.</p><div id="adminUserList" class="admin-user-list"><p class="empty-state">Memuat pengguna…</p></div></section><section class="comic-card" id="announcementComposer"><div class="card-top"><span>UPDATE CENTER</span><span class="card-symbol">!</span></div><form id="announcementForm" class="announcement-form"><label for="announcementMessage">ISI PEMBARUAN</label><textarea id="announcementMessage" maxlength="500" required placeholder="Tulis detail pembaruan AM…"></textarea><button class="button button-primary" type="submit">POST PEMBARUAN ↗</button><p id="announcementStatus" class="empty-state"></p></form></section><section class="comic-card hidden" id="supportLinksPanel"><div class="card-top"><span>CS LINK CONFIGURATION</span><span class="card-symbol">↗</span></div><p class="role-tools-copy">Atur tautan WhatsApp dan Telegram yang tampil pada tombol CS di pojok kanan bawah website.</p><form id="supportLinksForm" class="announcement-form"><label for="supportWhatsapp">WHATSAPP CHANNEL</label><input id="supportWhatsapp" type="url" maxlength="300" required placeholder="https://whatsapp.com/channel/..."><label for="supportTelegram">TELEGRAM CHANNEL</label><input id="supportTelegram" type="url" maxlength="300" required placeholder="https://t.me/..."><button class="button button-primary" type="submit" id="supportLinksSave">SIMPAN LINK CS ↗</button><p id="supportLinksStatus" class="empty-state" role="status">Memuat konfigurasi…</p></form></section></div>');
   window.AMManagementNav = function(){ if(!navItems.some(x=>x[0]==="management")) navItems.push(["management","shield-check","TOOLS ROLE"]); renderNavItems(); };
 
 
@@ -761,7 +760,7 @@ window.addEventListener("focus", loadStats);
     ["home","house","Beranda"],
     ["services","layers","Layanan"],
     ["history","history","Riwayat"],
-    ["inbox","bell","Notifikasi"],
+    ["inbox","bell","Pembaruan"],
     ["system","server","Sistem"],
     ["tools","wrench","Toolbox"],
     ["media-storage","images","Media Storage"],
@@ -858,7 +857,7 @@ function ensureAnnouncementPopup(){
  let p=$("announcementPopup");if(p)return p;
  p=document.createElement("section");p.id="announcementPopup";p.className="announcement-popup";p.setAttribute("role","dialog");p.setAttribute("aria-live","polite");p.setAttribute("aria-label","Pengumuman terbaru");
  const head=document.createElement("div");head.className="announcement-popup-head";
- const tag=document.createElement("strong");tag.id="announcementPopupTag";tag.textContent="[ PENGUMUMAN ]";
+ const tag=document.createElement("strong");tag.id="announcementPopupTag";tag.textContent="[ PEMBARUAN AM ]";
  const close=document.createElement("button");close.type="button";close.className="announcement-popup-close";close.textContent="×";close.setAttribute("aria-label","Tutup pengumuman");close.addEventListener("click",closeAnnouncementPopup);
  head.append(tag,close);
  const marquee=document.createElement("div");marquee.className="announcement-popup-marquee";
@@ -869,9 +868,9 @@ function ensureAnnouncementPopup(){
 }
 function showAnnouncementPopup(item){
  if(!item||item.read||popupSeenIds().includes(item.id))return;
- ensureAnnouncementPopup();const p=$("announcementPopup"),tag=$("announcementPopupTag"),track=$("announcementPopupText"),button=$("announcementMarkRead");
- closeAnnouncementPopup();announcementPopupId=item.id;markPopupSeen(item.id);tag.replaceChildren(document.createTextNode("[ PENGUMUMAN ]"));
- if(item.role==="DEVELOPER"){const badge=document.createElement("span");badge.className="announcement-popup-badge";badge.textContent="DEVELOPER ✓";tag.append(badge);}
+ ensureAnnouncementPopup();const p=$("announcementPopup"),tag=$("announcementPopupTag"),track=$("announcementPopupText");
+ closeAnnouncementPopup();announcementPopupId=item.id;markPopupSeen(item.id);tag.replaceChildren(document.createTextNode("[ PEMBARUAN AM ]"));
+ if(item.role==="DEVELOPER"){const badge=document.createElement("span");badge.className="announcement-popup-badge";badge.textContent="UPDATE RESMI";tag.append(badge);}
  track.textContent=String(item.message||"");p.classList.add("is-visible");
  button.onclick=()=>markAnnouncementRead(announcementPopupId,button,true);
  announcementPopupTimer=setTimeout(closeAnnouncementPopup,60000);
@@ -901,10 +900,31 @@ let announcementItemsCache=[];
 function renderAnnouncementTabs(){
  const box=$("notificationList");if(!box)return;
  box.replaceChildren();
- const note=document.createElement("p");
- note.className="empty-state notification-announcement-note";
- note.textContent="Pengumuman terbaru akan muncul sebagai pop-up.";
- box.append(note);
+ if(!announcementItemsCache.length){
+  const note=document.createElement("p");
+  note.className="empty-state notification-announcement-note";
+  note.textContent="Belum ada pembaruan. Update AM terbaru akan muncul di sini.";
+  box.append(note);return;
+ }
+ announcementItemsCache.forEach(item=>{
+  const article=document.createElement("article");
+  article.className="notification-item update-item";
+  const tag=document.createElement("span");
+  tag.className="announcement-tag";
+  tag.textContent="PEMBARUAN AM";
+  const heading=document.createElement("strong");
+  heading.textContent="Apa yang baru?";
+  const message=document.createElement("p");
+  message.textContent=String(item.message||"");
+  const time=document.createElement("time");
+  const rawDate=item.created_at||item.createdAt||item.timestamp;
+  const date=rawDate?new Date(rawDate):null;
+  time.textContent=date&&!Number.isNaN(date.getTime())
+   ?date.toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"})
+   :"Update AM";
+  article.append(tag,heading,message,time);
+  box.append(article);
+ });
 }
 
 async function loadAnnouncements(allowPopup=true){
@@ -930,7 +950,7 @@ async function loadAdminUsers(){
 }
 async function postAnnouncement(e){
  e.preventDefault();const message=$("announcementMessage").value.trim(),status=$("announcementStatus"),btn=e.currentTarget.querySelector("button[type=submit]");if(!message)return;btn.disabled=true;status.textContent="Mengirim…";
- try{await api("/announcements",{method:"POST",auth:true,body:JSON.stringify({message})});$("announcementMessage").value="";status.textContent="Pengumuman berhasil diposting.";toast("Pengumuman terkirim.");loadAnnouncements();loadGlobalActivity();}
+ try{await api("/announcements",{method:"POST",auth:true,body:JSON.stringify({message})});$("announcementMessage").value="";status.textContent="Pembaruan berhasil diposting.";toast("Pembaruan berhasil diposting.");loadAnnouncements();loadGlobalActivity();}
  catch(err){status.textContent=err.message;toast(err.message);}finally{btn.disabled=false;}
 }
 
