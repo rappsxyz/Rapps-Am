@@ -1,10 +1,10 @@
 [
   {
-    "id": "am-transparent-mark-no-square-2026-12-22-v25",
-    "version": "AM UI Update v25",
-    "date": "2026-12-22T21:45:00+07:00",
-    "title": "Menghilangkan kotak pada ikon AM",
+    "id": "am-restore-original-service-icon-2026-12-22-v26",
+    "version": "AM UI Update v26",
+    "date": "2026-12-22T21:55:00+07:00",
+    "title": "Mengembalikan ikon AM asli",
     "type": "fix",
-    "message": "Logo layanan kini memakai aset SVG transparan yang hanya menampilkan simbol AM, tanpa kotak hitam. Ukuran logo disesuaikan agar utuh dan tidak terpotong."
+    "message": "Mengembalikan gambar ikon layanan Alight Motion ke aset asli. Tidak mengganti desain atau bentuk ikon; hanya mempertahankan pengaturan ukuran agar tetap proporsional di kartu."
   }
 ]
