@@ -16,8 +16,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=am-orange-fiber-v25">
-  <link rel="stylesheet" href="./tools.css?v=am-orange-fiber-v25">
+  <link rel="stylesheet" href="./styles.css?v=am-orange-fiber-v26">
+  <link rel="stylesheet" href="./tools.css?v=am-orange-fiber-v26">
 
   <style>
     .christmas-popup-backdrop{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.72);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);opacity:0;visibility:hidden;transition:opacity .28s ease,visibility .28s ease}
@@ -78,7 +78,7 @@
 
     <section class="section-head service-heading"><div><div class="eyebrow">CHAPTER 02 / SERVICES</div><h2>THE <span>WORKSHOP.</span></h2></div><div class="head-note">PILIH LAYANAN<br>YANG MAU DIPAKAI.</div></section>
     <section class="services-grid" id="services">
-      <article class="service-card service-main"><div class="service-number">SERVICE / 001</div><div class="service-graphic"><img class="service-app-icon" width="112" height="112" src="./assets/am-mark-only.svg" alt="Logo AM tanpa latar" loading="lazy"></div><div><h3>ALIGHT MOTION</h3><p>Gunakan layanan AM dengan akun Alight Motion milikmu. Jangan berikan kata sandi atau kode OTP kepada siapa pun.</p><button class="button button-dark" id="openGenerator">MULAI PROSES ↗</button></div></article>
+      <article class="service-card service-main"><div class="service-number">SERVICE / 001</div><div class="service-graphic"><img class="service-app-icon" width="112" height="112" src="./assets/am-theme-icon.png" alt="Ikon AM Multi Service" loading="lazy"></div><div><h3>ALIGHT MOTION</h3><p>Gunakan layanan AM dengan akun Alight Motion milikmu. Jangan berikan kata sandi atau kode OTP kepada siapa pun.</p><button class="button button-dark" id="openGenerator">MULAI PROSES ↗</button></div></article>
       <article class="service-card service-history"><div class="service-number">SERVICE / 002</div><div class="history-icon"><i data-lucide="history"></i></div><h3>RIWAYAT PROSES</h3><p>Daftar permintaan dan proses terakhirmu.</p><div id="jobList" class="job-list"><p class="empty-state">Belum ada riwayat proses.</p></div></article>
     </section>
 
@@ -185,14 +185,14 @@
   <div id="toast" class="toast" role="status"></div>
   <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-  <script type="module" src="./app.js?v=am-orange-fiber-v25"></script>
-  <script type="module" src="./preset-player.js?v=am-orange-fiber-v25"></script>
-  <script type="module" src="./tools.js?v=am-orange-fiber-v25"></script>
+  <script type="module" src="./app.js?v=am-orange-fiber-v26"></script>
+  <script type="module" src="./preset-player.js?v=am-orange-fiber-v26"></script>
+  <script type="module" src="./tools.js?v=am-orange-fiber-v26"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", async () => {
         try {
-          const registration = await navigator.serviceWorker.register("./service-worker.js?v=am-orange-fiber-v25", {
+          const registration = await navigator.serviceWorker.register("./service-worker.js?v=am-orange-fiber-v26", {
             scope: "./",
             updateViaCache: "none"
           });
