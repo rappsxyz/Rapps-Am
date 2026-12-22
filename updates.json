@@ -1,10 +1,10 @@
 [
   {
-    "id": "am-pembaruan-api-isolation-test-2026-12-22-v15",
-    "version": "AM Diagnostic v15",
-    "date": "2026-12-22T17:00:00+07:00",
-    "title": "Pengujian stabilitas halaman Pembaruan",
+    "id": "am-pembaruan-response-guard-2026-12-22-v16",
+    "version": "AM Stability Fix v16",
+    "date": "2026-12-22T17:30:00+07:00",
+    "title": "Menjaga respons Pembaruan tetap ringan",
     "type": "fix",
-    "message": "Pengambilan pengumuman akun dari server sementara diisolasi untuk menguji freeze pada Android. Daftar pembaruan lokal tetap tersedia."
+    "message": "Respons pengumuman akun dibaca dengan batas ukuran aman dan hanya data yang diperlukan yang diproses agar halaman Pembaruan lebih stabil di perangkat mobile."
   }
 ]
