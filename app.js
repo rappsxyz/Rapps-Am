@@ -866,7 +866,7 @@ function ensureAnnouncementPopup(){
  p.append(head,marquee,note);document.body.append(p);return p;
 }
 function showAnnouncementPopup(item){
- if(!item||item.read||popupSeenIds().includes(item.id))return;
+ if(!item||popupSeenIds().includes(item.id))return;
  ensureAnnouncementPopup();const p=$("announcementPopup"),tag=$("announcementPopupTag"),track=$("announcementPopupText");
  closeAnnouncementPopup();announcementPopupId=item.id;markPopupSeen(item.id);tag.replaceChildren(document.createTextNode("[ PEMBARUAN AM ]"));
  if(item.role==="DEVELOPER"){const badge=document.createElement("span");badge.className="announcement-popup-badge";badge.textContent="UPDATE RESMI";tag.append(badge);}
