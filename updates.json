@@ -1,0 +1,10 @@
+[
+  {
+    "id": "am-update-feed-2026-12-22",
+    "version": "Update Feed v1",
+    "date": "2026-12-22T00:00:00+07:00",
+    "title": "Apa yang baru?",
+    "type": "feature",
+    "message": "Menu Notifikasi kini menjadi Pembaruan. Halaman menampilkan catatan update AM tanpa tab Belum Dibaca/Sudah Dibaca dan tanpa tombol tandai sudah dibaca. Catatan pembaruan penting selanjutnya akan dicatat di pusat update ini."
+  }
+]
