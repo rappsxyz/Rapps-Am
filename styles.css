@@ -1279,3 +1279,21 @@ body,body.dark{
 #page-inbox .update-item p{margin:0 0 9px;color:#c1c7ce;font-size:12px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
 #page-inbox .update-item time{color:#858c95;font:9px var(--mono)}
 #page-inbox .notification-announcement-note{padding:14px!important;color:#929aa3!important}
+
+
+/* MOBILE PERFORMANCE PATCH — keep blank-area taps and page rendering lightweight. */
+.page-view,
+.page-view.active .page-heading,
+.page-view.active .comic-card,
+.page-view.active .service-card,
+.page-view.active .global-stats,
+.page-view.active .media-storage-shell,
+.page-view.active .role-tools-grid{
+  animation:none!important;
+  filter:none!important;
+}
+@media(max-width:760px){
+  .page-view{transform:none!important;}
+  button,.button,.drawer-link,.icon-btn,.menu-toggle,.pp-nav-item{transition:background-color .12s ease,border-color .12s ease,color .12s ease,opacity .12s ease!important;}
+  button:active,.button:active,.drawer-link:active,.icon-btn:active,.menu-toggle:active,.pp-nav-item:active{transform:none!important;}
+}
