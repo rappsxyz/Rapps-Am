@@ -1,10 +1,10 @@
 [
   {
-    "id": "am-android-navigation-performance-2026-12-22-v14",
-    "version": "AM Mobile Fix v14",
-    "date": "2026-12-22T18:30:00+07:00",
-    "title": "Meringankan animasi navigasi di Android",
+    "id": "am-pembaruan-api-isolation-test-2026-12-22-v15",
+    "version": "AM Diagnostic v15",
+    "date": "2026-12-22T17:00:00+07:00",
+    "title": "Pengujian stabilitas halaman Pembaruan",
     "type": "fix",
-    "message": "Animasi blur dan transform berat pada pergantian halaman dinonaktifkan di perangkat mobile agar perpindahan menu Pembaruan dan halaman lain lebih ringan. Cache aset diperbarui."
+    "message": "Pengambilan pengumuman akun dari server sementara diisolasi untuk menguji freeze pada Android. Daftar pembaruan lokal tetap tersedia."
   }
 ]
