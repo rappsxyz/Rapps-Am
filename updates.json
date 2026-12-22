@@ -1,10 +1,10 @@
 [
   {
-    "id": "am-soft-modern-dark-global-2026-12-22-v19",
-    "version": "AM UI Update v19",
-    "date": "2026-12-22T19:00:00+07:00",
-    "title": "Menyatukan desain Soft Modern Dark",
+    "id": "am-orange-fiber-hero-2026-12-22-v20",
+    "version": "AM UI Update v20",
+    "date": "2026-12-22T19:30:00+07:00",
+    "title": "Aksen Orange Fiber pada panel utama",
     "type": "update",
-    "message": "Penyegaran visual global untuk kartu, tombol, formulir, navigasi, dialog, dan Toolbox dengan sudut lembut, border tipis, serta menghilangkan bayangan keras bergaya Manga."
+    "message": "Panel layanan utama mendapat tekstur diagonal oranye gelap bercampur hitam. Kartu lain tetap menggunakan warna dark charcoal agar aksen tidak berlebihan."
   }
 ]
