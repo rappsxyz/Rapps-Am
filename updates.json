@@ -1,10 +1,10 @@
 [
   {
-    "id": "am-mobile-inbox-stability-2026-12-22-v12",
-    "version": "AM Mobile Fix v12",
-    "date": "2026-12-22T18:00:00+07:00",
-    "title": "Menghentikan polling Pembaruan otomatis",
+    "id": "am-server-database-read-fix-2026-12-22-v13",
+    "version": "AM Server Fix v13",
+    "date": "2026-12-22T18:10:00+07:00",
+    "title": "Memperbaiki pembacaan database server",
     "type": "fix",
-    "message": "Pembaruan kini hanya mengambil data saat menu dibuka. Polling database setiap 60 detik dihapus, cache sementara mengurangi permintaan berulang, dan endpoint GET pengumuman tidak mengubah database."
+    "message": "API AM kini membaca users.json sebagai konten JSON mentah dari GitHub dan memvalidasi respons sebelum diproses, untuk mencegah error server saat masuk dan memuat data akun."
   }
 ]
