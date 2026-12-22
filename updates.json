@@ -1,5 +1,13 @@
 [
   {
+    "id": "am-mobile-render-stability-2026-12-22",
+    "version": "Mobile Stability",
+    "date": "2026-12-22T16:30:00+07:00",
+    "title": "Optimasi respons sentuhan",
+    "type": "fix",
+    "message": "Mengurangi animasi blur, transform, dan efek transisi bertumpuk pada halaman mobile agar proses rendering lebih ringan saat layar disentuh berulang kali dan ketika berpindah halaman."
+  },
+  {
     "id": "am-update-feed-2026-12-22",
     "version": "Update Feed v1",
     "date": "2026-12-22T00:00:00+07:00",
