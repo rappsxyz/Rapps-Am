@@ -1,4 +1,4 @@
-const CACHE_NAME = "am-shell-v6";
+const CACHE_NAME = "am-shell-v7";
 const CACHE_PREFIX = "am-shell-";
 
 const APP_SHELL = [
@@ -70,6 +70,26 @@ self.addEventListener("fetch", (event) => {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
       const cached = await cache.match(request, { ignoreSearch: true });
+      const isCodeAsset = /\\.(?:css|js|mjs)$/i.test(url.pathname);
+      // Always try fresh code first so installed PWAs don't keep stale auth/UI logic.
+      if (isCodeAsset) {
+        try {
+          const response = await fetch(request, {
+            cache: "no-cache",
+            signal: AbortSignal.timeout(7000)
+          });
+          if (response && response.ok) {
+            event.waitUntil(cache.put(request, response.clone()).catch(() => {}));
+          }
+          return response;
+        } catch {
+          if (cached) return cached;
+          return new Response("Aset AM belum tersedia. Muat ulang halaman.", {
+            status: 503,
+            headers: { "Content-Type": "text/plain; charset=utf-8" }
+          });
+        }
+      }
       if (cached) return cached;
       try {
         const response = await fetch(request, { signal: AbortSignal.timeout(7000) });
