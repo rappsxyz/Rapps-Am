@@ -9,6 +9,19 @@ let generatorStep = 0;
 let generatorMode = "personal";
 let activeTempMailbox = null;
 const TEMP_MAIL_STORE = "rappsxyz_am_bulk_mailboxes_v1";
+
+// Keep the page behind native dialogs from scrolling (including on mobile/PWA).
+function syncModalScrollLock() {
+  const hasOpenDialog = [...document.querySelectorAll("dialog")].some(dialog => dialog.open);
+  document.body.classList.toggle("modal-open", hasOpenDialog);
+}
+const dialogScrollLockObserver = new MutationObserver(syncModalScrollLock);
+document.querySelectorAll("dialog").forEach(dialog => {
+  dialogScrollLockObserver.observe(dialog, { attributes: true, attributeFilter: ["open"] });
+  dialog.addEventListener("close", syncModalScrollLock);
+});
+syncModalScrollLock();
+
 let toastTimer;
 
 function toast(message) {
