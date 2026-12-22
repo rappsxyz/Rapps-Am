@@ -963,7 +963,6 @@ async function loadAnnouncements(allowPopup=true){
   console.warn("AM update log:",e);
   const box=$("notificationList");
   if(box){box.replaceChildren();const note=document.createElement("p");note.className="empty-state notification-announcement-note";note.textContent="Pembaruan belum dapat dimuat. Coba muat ulang halaman.";box.append(note);}
- }
  }finally{
   announcementLoadInFlight=false;
  }
