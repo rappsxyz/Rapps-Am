@@ -1,5 +1,13 @@
 [
   {
+    "id": "am-pages-deploy-and-pwa-cache-fix-2026-12-22",
+    "version": "Deployment Recovery v9",
+    "date": "2026-12-22T17:12:00+07:00",
+    "title": "Pemulihan deployment dan cache PWA",
+    "type": "fix",
+    "message": "Memperbaiki konfigurasi deployment GitHub Pages agar nama artefak unik pada setiap percobaan, lalu memperbarui cache PWA ke v9 supaya aplikasi terpasang mengambil aset terbaru dan tidak memakai shell lama."
+  },
+  {
     "id": "am-update-page-load-guard-2026-12-22",
     "version": "Update Page Stability",
     "date": "2026-12-22T17:00:00+07:00",
