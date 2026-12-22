@@ -1329,3 +1329,93 @@ body,body.dark{
   .page-view.active .comic-card,
   .page-view.active .service-card { will-change: auto !important; }
 }
+
+
+/* =========================================================
+   AM SOFT MODERN DARK — GLOBAL VISUAL SYSTEM
+   Visual-only layer. Keep existing layout and interactions.
+   ========================================================= */
+:root{
+  --am-bg:#111418;
+  --am-surface:#1a1f25;
+  --am-surface-2:#20262d;
+  --am-surface-3:#252d35;
+  --am-line:rgba(235,241,247,.085);
+  --am-line-strong:rgba(235,241,247,.13);
+  --am-text:#f1f3f5;
+  --am-muted:#9aa4ae;
+  --am-orange:#ff9a3d;
+  --am-orange-soft:rgba(255,154,61,.12);
+}
+html{background:var(--am-bg)}
+body{background:var(--am-bg);color:var(--am-text)}
+.page-view{color:var(--am-text)}
+/* Replace legacy comic panels and hard offset shadows with calm surfaces. */
+.comic-card,.service-card,.global-stats,.media-storage-shell,.role-tools-grid,
+.tool-panel,.tool-card,.generator-panel,.history-card,.stat-card,.profile-card,
+.announcement-card,.update-item,.notification-card,.storage-card,.role-card{
+  border:1px solid var(--am-line)!important;
+  border-radius:20px!important;
+  background:linear-gradient(155deg,rgba(34,40,47,.96),rgba(25,30,36,.98))!important;
+  box-shadow:0 8px 26px rgba(0,0,0,.16)!important;
+}
+.comic-card::before,.comic-card::after,.service-card::before,.service-card::after,
+.tool-panel::before,.tool-panel::after{box-shadow:none!important}
+.page-heading{letter-spacing:-.035em}
+.page-heading h1,.page-heading h2{letter-spacing:-.045em}
+.page-heading p,.page-description{color:var(--am-muted)}
+/* Buttons: soft edges, restrained accent, consistent touch size. */
+button,.button,.drawer-link,.icon-btn,.menu-toggle,.pp-nav-item{
+  border-radius:14px!important;
+  box-shadow:none!important;
+}
+.button-red,.button-primary,.primary-button,.generator-submit{
+  background:var(--am-orange)!important;border-color:var(--am-orange)!important;
+  color:#17191c!important;
+}
+.button-outline,.button-dark,.secondary-button{
+  border:1px solid var(--am-line-strong)!important;
+  background:var(--am-surface-2)!important;color:var(--am-text)!important;
+}
+button:focus-visible,.button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{
+  outline:2px solid rgba(255,154,61,.72)!important;outline-offset:3px!important;
+}
+/* Form controls. */
+input,textarea,select,.form-control{
+  border:1px solid var(--am-line-strong)!important;border-radius:14px!important;
+  background:#14191e!important;color:var(--am-text)!important;
+  box-shadow:none!important;
+}
+input::placeholder,textarea::placeholder{color:#77818b!important}
+/* Navigation and floating surfaces. */
+header,.topbar,.app-header,.bottom-nav,.drawer,.sidebar,.nav-drawer,
+.mobile-nav,.bottom-navigation{
+  border-color:var(--am-line)!important;
+  box-shadow:0 8px 28px rgba(0,0,0,.2)!important;
+}
+.drawer-link.active,.nav-item.active,.bottom-nav .active,.pp-nav-item.active{
+  border-color:rgba(255,154,61,.22)!important;
+  background:var(--am-orange-soft)!important;color:var(--am-orange)!important;
+}
+/* Dialogs and overlays. */
+dialog,.auth-dialog,.modal,.popup,.announcement-popup{
+  border:1px solid var(--am-line-strong)!important;border-radius:24px!important;
+  background:linear-gradient(155deg,#20262d,#171c22)!important;color:var(--am-text)!important;
+  box-shadow:0 24px 70px rgba(0,0,0,.48)!important;
+}
+dialog::backdrop{background:rgba(4,6,8,.76);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+/* Remove legacy manga offset shadows throughout app, including nested cards. */
+.comic-card,.service-card,.tool-panel,.generator-success-card,.role-tools-grid>*,
+.global-stats>*,.media-storage-shell>*{
+  text-shadow:none!important;
+}
+.comic-card,.service-card,.tool-panel,.generator-success-card{box-shadow:0 8px 26px rgba(0,0,0,.16)!important}
+@media(max-width:760px){
+  .comic-card,.service-card,.tool-panel,.global-stats,.media-storage-shell,.role-tools-grid{
+    border-radius:18px!important;box-shadow:0 6px 20px rgba(0,0,0,.14)!important;
+  }
+  button,.button,.drawer-link,.icon-btn,.menu-toggle{min-height:42px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
