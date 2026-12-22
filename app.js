@@ -932,9 +932,9 @@ function renderAnnouncementTabs(){
  });
 }
 
-async function loadAnnouncements(allowPopup=true){
+async function loadAnnouncements(allowPopup=true,force=false){
  if(announcementLoadInFlight)return;
- if(announcementItemsCache.length&&Date.now()-(window.amAnnouncementsFetchedAt||0)<30000){renderAnnouncementTabs();return;}
+ if(!force&&announcementItemsCache.length&&Date.now()-(window.amAnnouncementsFetchedAt||0)<30000){renderAnnouncementTabs();return;}
  announcementLoadInFlight=true;
  const loadId=++announcementLoadSequence;
  try{
@@ -989,7 +989,7 @@ async function loadAdminUsers(){
 }
 async function postAnnouncement(e){
  e.preventDefault();const message=$("announcementMessage").value.trim(),status=$("announcementStatus"),btn=e.currentTarget.querySelector("button[type=submit]");if(!message)return;btn.disabled=true;status.textContent="Mengirim…";
- try{await api("/announcements",{method:"POST",auth:true,body:JSON.stringify({message})});$("announcementMessage").value="";status.textContent="Pembaruan berhasil diposting.";toast("Pembaruan berhasil diposting.");loadAnnouncements();loadGlobalActivity();}
+ try{await api("/announcements",{method:"POST",auth:true,body:JSON.stringify({message})});$("announcementMessage").value="";status.textContent="Pembaruan berhasil diposting.";toast("Pembaruan berhasil diposting.");loadAnnouncements(true,true);loadGlobalActivity();}
  catch(err){status.textContent=err.message;toast(err.message);}finally{btn.disabled=false;}
 }
 
@@ -1084,4 +1084,4 @@ loadSupportLinks();
 window.addEventListener("am:auth",()=>{const panel=$("supportLinksPanel");if(panel){const isOwner=String(currentUser?.username||"").toLowerCase()==="rappsxyz00"&&currentRole==="DEVELOPER";panel.classList.toggle("hidden",!isOwner);if(isOwner)loadSupportEditor();}});
 
 loadGlobalActivity();setInterval(loadGlobalActivity,15000);
-setInterval(()=>{if(currentUser?.token&&!document.hidden&&document.getElementById("page-inbox")?.classList.contains("active"))loadAnnouncements(false);},60000);
+// Pembaruan hanya dimuat saat menu dibuka; tidak ada polling database berkala.
