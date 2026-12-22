@@ -71,3 +71,17 @@
 .tt-media-action{display:grid;gap:7px;min-width:0}
 .tt-direct-fallback{display:inline-flex;margin-top:8px;padding:8px 10px;background:var(--ink);color:var(--paper);font:9px var(--mono);text-decoration:underline}
 @media(max-width:480px){.tt-preview{padding:9px}.tt-preview-video{max-height:440px}.tt-media-actions{grid-template-columns:1fr}}
+
+
+/* AM SOFT MODERN DARK — TOOLBOX CONSISTENCY */
+.tool-panel,.tt-preview,.generator-result,.bulk-result,.finder-result,
+.generator-link-actions,.bulk-actions{
+  border-radius:18px!important;border-color:var(--am-line)!important;
+  box-shadow:0 7px 22px rgba(0,0,0,.14)!important;
+}
+.tt-preview{background:var(--am-surface)!important}
+.tt-preview-video{border-radius:14px}
+.tt-direct-fallback{border-radius:12px;text-decoration:none}
+.generator-modes button,.temp-link-actions button,.tt-media-action button{
+  border-radius:13px!important;box-shadow:none!important
+}
