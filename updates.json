@@ -1,10 +1,10 @@
 [
   {
-    "id": "am-orange-fiber-compact-service-panel-2026-12-22-v22",
-    "version": "AM UI Update v22",
-    "date": "2026-12-22T21:09:00+07:00",
-    "title": "Mengecilkan panel layanan di HP",
+    "id": "am-orange-fiber-smaller-mobile-panel-2026-12-22-v23",
+    "version": "AM UI Update v23",
+    "date": "2026-12-22T21:20:00+07:00",
+    "title": "Meringkas ukuran panel layanan",
     "type": "fix",
-    "message": "Memperbaiki panel Alight Motion agar kembali ringkas di layar HP. Ikon dan informasi ditampilkan berdampingan dengan ukuran lebih proporsional, sementara tekstur Orange Fiber tetap terbatas pada panel layanan utama."
+    "message": "Ukuran panel layanan di HP diperkecil lagi, termasuk tinggi kartu, logo, judul, deskripsi, dan tombol. Tekstur Orange Fiber tetap dipertahankan."
   }
 ]
