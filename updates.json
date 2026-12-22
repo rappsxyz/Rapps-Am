@@ -1,50 +1,10 @@
 [
   {
-    "id": "am-pages-deploy-and-pwa-cache-fix-2026-12-22",
-    "version": "Deployment Recovery v9",
+    "id": "am-latest-update-only-2026-12-22",
+    "version": "AM Recovery v9",
     "date": "2026-12-22T17:12:00+07:00",
-    "title": "Pemulihan deployment dan cache PWA",
+    "title": "Pemulihan AM dan sistem pembaruan",
     "type": "fix",
-    "message": "Memperbaiki konfigurasi deployment GitHub Pages agar nama artefak unik pada setiap percobaan, lalu memperbarui cache PWA ke v9 supaya aplikasi terpasang mengambil aset terbaru dan tidak memakai shell lama."
-  },
-  {
-    "id": "am-update-page-load-guard-2026-12-22",
-    "version": "Update Page Stability",
-    "date": "2026-12-22T17:00:00+07:00",
-    "title": "Optimasi menu Pembaruan",
-    "type": "fix",
-    "message": "Menghindari permintaan daftar pembaruan yang bertumpuk, memuat ulang daftar saat menu Pembaruan dibuka, dan membatasi pemeriksaan otomatis hanya ketika menu tersebut sedang aktif."
-  },
-  {
-    "id": "am-initial-navigation-fix-2026-12-22",
-    "version": "Navigation Fix",
-    "date": "2026-12-22T17:05:00+07:00",
-    "title": "Perbaikan halaman awal",
-    "type": "fix",
-    "message": "Memperbaiki inisialisasi navigasi agar halaman pertama selalu diaktifkan saat AM dibuka. Sebelumnya sistem dapat menganggap halaman sudah aktif sebelum kelas tampil diterapkan, sehingga konten halaman tidak muncul."
-  },
-  {
-    "id": "am-navigation-stability-2026-12-22",
-    "version": "Navigation Stability",
-    "date": "2026-12-22T16:45:00+07:00",
-    "title": "Optimasi perpindahan menu",
-    "type": "fix",
-    "message": "Navigasi kini menggabungkan tap yang sangat berdekatan dalam satu frame, menghindari render ulang halaman yang sama, dan hanya memperbarui elemen halaman yang berubah. Tujuannya mengurangi pekerjaan browser saat berpindah menu dengan cepat."
-  },
-  {
-    "id": "am-mobile-render-stability-2026-12-22",
-    "version": "Mobile Stability",
-    "date": "2026-12-22T16:30:00+07:00",
-    "title": "Optimasi respons sentuhan",
-    "type": "fix",
-    "message": "Mengurangi animasi blur, transform, dan efek transisi bertumpuk pada halaman mobile agar proses rendering lebih ringan saat layar disentuh berulang kali dan ketika berpindah halaman."
-  },
-  {
-    "id": "am-update-feed-2026-12-22",
-    "version": "Update Feed v1",
-    "date": "2026-12-22T00:00:00+07:00",
-    "title": "Apa yang baru?",
-    "type": "feature",
-    "message": "Menu Notifikasi kini menjadi Pembaruan. Halaman menampilkan catatan update AM tanpa tab Belum Dibaca/Sudah Dibaca dan tanpa tombol tandai sudah dibaca. Catatan pembaruan penting selanjutnya akan dicatat di pusat update ini."
+    "message": "Deployment AM sudah berhasil diperbaiki dan cache PWA diperbarui ke v9. Pusat Pembaruan kini hanya menyimpan satu catatan terbaru; saat ada pembaruan berikutnya, catatan sebelumnya akan digantikan agar daftar tidak menumpuk."
   }
 ]
