@@ -1,4 +1,4 @@
-name: Deploy AM Manga Website
+name: Deploy AM Website
 
 on:
   push:
@@ -33,7 +33,10 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
+          name: am-pages-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: am-pages-${{ github.run_id }}-${{ github.run_attempt }}
