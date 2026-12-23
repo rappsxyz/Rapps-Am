@@ -139,7 +139,7 @@ export default {async fetch(request,env){
   if(path==="/login"&&request.method==="POST"){
    const b=await request.json(),u=cleanUsername(b.username),d=await readDB(env),x=d.users.find(x=>String(x.username).toLowerCase()===String(u||"").toLowerCase());
    if(!x||!(await verifyPassword(String(b.password||""),x.password)))return json({error:"Username atau password salah."},401);
-   return json({ok:true,token:await createSession(x.username,env),username:x.username,total_success:Number(x.total_success)||0,daily_limit:dailyLimit(env)});
+   return json({ok:true,token:await createSession(x.username,env),username:x.username,total_success:Number(x.total_success)||0,daily_limit:roleDailyLimit(getRole(x)),unlimited:roleRank(getRole(x))>=3,role:getRole(x)});
   }
   if(path==="/pending"&&request.method==="GET"){
    const username=await authenticate(request,env);if(!username)return json({error:"Akses ditolak."},401);
@@ -153,7 +153,7 @@ export default {async fetch(request,env){
   if(path==="/me"&&request.method==="GET"){
    const u=await authenticate(request,env);if(!u)return json({error:"Akses ditolak."},401);
    const d=await readDB(env),x=d.users.find(x=>x.username===u);if(!x)return json({error:"Akun tidak ditemukan."},404);
-   const role=getRole(x),unlimited=roleRank(role)>=1;return json({username:u,total_success:Number(x.total_success)||0,used_today:x.usage_date===jakartaDate()?Number(x.used_today)||0:0,daily_limit:unlimited?null:dailyLimit(env),unlimited,role,verified:role!=="MEMBER"});
+   const role=getRole(x),unlimited=roleRank(role)>=3;return json({username:u,total_success:Number(x.total_success)||0,used_today:x.usage_date===jakartaDate()?Number(x.used_today)||0:0,daily_limit:unlimited?null:roleDailyLimit(role),unlimited,role,verified:role!=="MEMBER"});
   }
   if(path==="/generate"&&request.method==="POST"){
    const username=await authenticate(request,env);if(!username)return json({error:"Akses ditolak."},401);
@@ -163,7 +163,7 @@ export default {async fetch(request,env){
    if(action==="send-link"){
     const email=String(b.email||"").trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)return json({error:"Format email tidak valid."},400);
     if(user.usage_date!==jakartaDate()){user.usage_date=jakartaDate();user.used_today=0;}
-    const unlimited=roleRank(getRole(user))>=1,limit=dailyLimit(env),used=Number(user.used_today)||0;if(!unlimited&&used>=limit){await writeDB(env,d);return json({error:"Kuota harian sudah habis. Coba lagi setelah reset harian.",used_today:used,daily_limit:limit},429);}
+    const role=getRole(user),unlimited=roleRank(role)>=3,limit=roleDailyLimit(role),used=Number(user.used_today)||0;if(!unlimited&&used>=limit){await writeDB(env,d);return json({error:"Kuota harian sudah habis. Coba lagi setelah reset harian.",used_today:used,daily_limit:limit},429);}
     const cooldown=60000-(Date.now()-(Number(user.last_request_at)||0));if(!unlimited&&cooldown>0)return json({error:"Tunggu "+Math.ceil(cooldown/1000)+" detik sebelum meminta link baru."},429);
     const result=await providerRequest(serverId,"send",{email},server.ts);
     if(serverId==="server3"&&result.data?.status==="premium")return json({ok:true,already_premium:true,message:"Akun ini sudah berstatus premium."});
@@ -213,6 +213,7 @@ function announcementLabel(x){const role=String(x.role||"MEMBER").toUpperCase(),
 function addActivityEvent(d,event){d.activity_events=Array.isArray(d.activity_events)?d.activity_events:[];d.activity_events.push({label:event.label,username:event.username||"",action:event.action||"Berhasil Premium",source:event.source,created_at:Date.now()});if(d.activity_events.length>40)d.activity_events=d.activity_events.slice(-40);}
 function cleanUsername(v){v=String(v||"").trim();return /^[a-zA-Z0-9_]{3,24}$/.test(v)?v:null;}
 function dailyLimit(e){const n=Number(e.DAILY_LIMIT||10);return Number.isInteger(n)&&n>0?n:10;}
+function roleDailyLimit(role){return ({MEMBER:10,PREMIUM:50,MODERATOR:200,ADMIN:null,DEVELOPER:null})[role]??10;}
 function jakartaDate(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}
 function validSupportChannel(value,kind){try{const u=new URL(String(value||""));if(u.protocol!=="https:"||u.username||u.password)return false;return kind==="whatsapp"?/(^|\.)whatsapp\.com$/i.test(u.hostname)&&u.pathname.startsWith("/channel/"):/(^|\.)t\.me$/i.test(u.hostname)&&u.pathname.length>1;}catch{return false;}}
 function validMagicLink(v){try{const u=new URL(v);return u.protocol==="https:"&&u.hostname==="alight-creative.firebaseapp.com"&&!u.username&&!u.password;}catch{return false;}}
