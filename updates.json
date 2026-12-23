@@ -1,10 +1,10 @@
 [
   {
-    "id": "am-service-icon-vertical-alignment-2026-12-22-v28",
-    "version": "AM UI Update v28",
-    "date": "2026-12-22T22:15:00+07:00",
-    "title": "Memperbaiki posisi ikon layanan",
-    "type": "fix",
-    "message": "Memperbaiki grid kartu layanan di HP agar label SERVICE tidak mengambil ruang grid. Ikon asli kini sejajar vertikal dengan teks, berada di sisi kanan, dan tidak menempel di bagian atas kartu."
+    "id": "am-role-based-daily-limits-2026-12-23-v29",
+    "version": "AM UI Update v29",
+    "date": "2026-12-23T19:00:00+07:00",
+    "title": "Kuota harian berdasarkan role",
+    "type": "update",
+    "message": "Kuota harian kini berbeda sesuai role: Member 10, Premium 50, Moderator 200, sedangkan Admin dan Developer unlimited."
   }
 ]
