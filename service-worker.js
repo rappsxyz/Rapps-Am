@@ -1,4 +1,4 @@
-const CACHE_NAME = "am-shell-v29-role-daily-quotas";
+const CACHE_NAME = "am-shell-v30-intro-brand-morph";
 const CACHE_PREFIX = "am-shell-";
 
 const APP_SHELL = [
