@@ -271,7 +271,32 @@ $("signOut").addEventListener("click", () => {
   toast("Kamu sudah keluar dari akun.");
 });
 $("accountAction").addEventListener("click", () => currentUser ? window.scrollTo({ top: 0, behavior: "smooth" }) : openAuth());
-$("authMode").addEventListener("click", () => setAuthMode(!isSignUp));
+let authModeTransitioning = false;
+function transitionAuthMode(nextMode) {
+  if (authModeTransitioning || nextMode === isSignUp) return;
+  const dialog = $("authDialog");
+  if (!dialog?.open) { setAuthMode(nextMode); return; }
+  authModeTransitioning = true;
+
+  let overlay = document.querySelector(".auth-transition");
+  if (!overlay) {
+    overlay = document.createElement("div");
+    overlay.className = "auth-transition";
+    overlay.setAttribute("aria-hidden", "true");
+    overlay.innerHTML = '<i class="auth-shard shard-tl"></i><i class="auth-shard shard-tr"></i><i class="auth-shard shard-bl"></i><i class="auth-shard shard-br"></i>';
+    document.body.append(overlay);
+  }
+  overlay.className = "auth-transition is-closing";
+  window.setTimeout(() => {
+    setAuthMode(nextMode);
+    overlay.className = "auth-transition is-opening";
+    window.setTimeout(() => {
+      overlay.remove();
+      authModeTransitioning = false;
+    }, 430);
+  }, 390);
+}
+$("authMode").addEventListener("click", () => transitionAuthMode(!isSignUp));
 $("authForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   const username = $("usernameAuth").value.trim();
