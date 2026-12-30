@@ -278,23 +278,29 @@ function transitionAuthMode(nextMode) {
   if (!dialog?.open) { setAuthMode(nextMode); return; }
   authModeTransitioning = true;
 
-  let overlay = dialog.querySelector(".auth-transition");
-  if (!overlay) {
-    overlay = document.createElement("div");
-    overlay.className = "auth-transition";
-    overlay.setAttribute("aria-hidden", "true");
-    overlay.innerHTML = '<i class="auth-shard shard-tl"></i><i class="auth-shard shard-tr"></i><i class="auth-shard shard-bl"></i><i class="auth-shard shard-br"></i>';
-    dialog.append(overlay);
+  let morph = dialog.querySelector(".auth-morph");
+  if (!morph) {
+    morph = document.createElement("div");
+    morph.className = "auth-morph";
+    morph.setAttribute("aria-hidden", "true");
+    morph.innerHTML = '<span class="auth-morph-glow"></span>';
+    dialog.append(morph);
   }
-  overlay.className = "auth-transition is-closing";
+  dialog.classList.remove("auth-morphing-in");
+  dialog.classList.add("auth-morphing-out");
+  morph.className = "auth-morph is-covering";
+
   window.setTimeout(() => {
     setAuthMode(nextMode);
-    overlay.className = "auth-transition is-opening";
+    dialog.classList.remove("auth-morphing-out");
+    dialog.classList.add("auth-morphing-in");
+    morph.className = "auth-morph is-revealing";
     window.setTimeout(() => {
-      overlay.remove();
+      morph.remove();
+      dialog.classList.remove("auth-morphing-in");
       authModeTransitioning = false;
-    }, 450);
-  }, 400);
+    }, 620);
+  }, 520);
 }
 $("authMode").addEventListener("click", () => transitionAuthMode(!isSignUp));
 $("authForm").addEventListener("submit", async (event) => {
