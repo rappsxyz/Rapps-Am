@@ -278,13 +278,13 @@ function transitionAuthMode(nextMode) {
   if (!dialog?.open) { setAuthMode(nextMode); return; }
   authModeTransitioning = true;
 
-  let overlay = document.querySelector(".auth-transition");
+  let overlay = dialog.querySelector(".auth-transition");
   if (!overlay) {
     overlay = document.createElement("div");
     overlay.className = "auth-transition";
     overlay.setAttribute("aria-hidden", "true");
     overlay.innerHTML = '<i class="auth-shard shard-tl"></i><i class="auth-shard shard-tr"></i><i class="auth-shard shard-bl"></i><i class="auth-shard shard-br"></i>';
-    document.body.append(overlay);
+    dialog.append(overlay);
   }
   overlay.className = "auth-transition is-closing";
   window.setTimeout(() => {
@@ -293,8 +293,8 @@ function transitionAuthMode(nextMode) {
     window.setTimeout(() => {
       overlay.remove();
       authModeTransitioning = false;
-    }, 430);
-  }, 390);
+    }, 450);
+  }, 400);
 }
 $("authMode").addEventListener("click", () => transitionAuthMode(!isSignUp));
 $("authForm").addEventListener("submit", async (event) => {
