@@ -1756,3 +1756,29 @@ dialog::backdrop{background:rgba(4,6,8,.76);backdrop-filter:blur(10px);-webkit-b
 .am-intro-running{overflow:hidden!important}
 @media(max-width:420px){.brand-mark{width:40px;height:32px;padding:2px}}
 @media(prefers-reduced-motion:reduce){.am-intro-logo{transition-duration:1ms!important}}
+
+
+/* AM AUTH CORNER TRANSITION — login/register card swap */
+.auth-transition{
+  position:fixed;inset:0;z-index:10050;pointer-events:none;overflow:hidden;
+  contain:strict;
+}
+.auth-shard{
+  position:absolute;width:50.5vw;height:50.5vh;display:block;
+  background:linear-gradient(145deg,#ff9a3d 0%,#f47720 34%,#111418 35%,#080a0d 100%);
+  opacity:.98;transform:scale(0);will-change:transform;
+}
+.auth-shard.shard-tl{top:0;left:0;transform-origin:0 0;clip-path:polygon(0 0,100% 0,0 100%)}
+.auth-shard.shard-tr{top:0;right:0;transform-origin:100% 0;clip-path:polygon(0 0,100% 0,100% 100%)}
+.auth-shard.shard-bl{bottom:0;left:0;transform-origin:0 100%;clip-path:polygon(0 0,0 100%,100% 100%)}
+.auth-shard.shard-br{bottom:0;right:0;transform-origin:100% 100%;clip-path:polygon(100% 0,100% 100%,0 100%)}
+.auth-transition.is-closing .auth-shard{animation:amAuthCornerClose .38s cubic-bezier(.72,0,.2,1) both}
+.auth-transition.is-opening .auth-shard{animation:amAuthCornerOpen .42s cubic-bezier(.16,1,.3,1) both}
+.auth-transition.is-closing .shard-tr,.auth-transition.is-opening .shard-tr{animation-delay:25ms}
+.auth-transition.is-closing .shard-bl,.auth-transition.is-opening .shard-bl{animation-delay:45ms}
+.auth-transition.is-closing .shard-br,.auth-transition.is-opening .shard-br{animation-delay:70ms}
+@keyframes amAuthCornerClose{from{transform:scale(0)}to{transform:scale(1.55)}}
+@keyframes amAuthCornerOpen{from{transform:scale(1.55)}to{transform:scale(0)}}
+@media(prefers-reduced-motion:reduce){
+  .auth-transition.is-closing .auth-shard,.auth-transition.is-opening .auth-shard{animation-duration:1ms!important;animation-delay:0ms!important}
+}
