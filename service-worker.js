@@ -1,4 +1,4 @@
-const CACHE_NAME = "am-shell-v31-auth-corners";
+const CACHE_NAME = "am-shell-v32-auth-morph";
 const CACHE_PREFIX = "am-shell-";
 
 const APP_SHELL = [
